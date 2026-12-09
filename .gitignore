@@ -1,0 +1,13 @@
+node_modules/
+dist/
+tsconfig.tsbuildinfo
+.env
+.env.local
+.env.*.local
+.firebase/
+*.log
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+stitch_visualization_first_learning_platform/
+COMPLETE_CHANGED_FILES*.txt

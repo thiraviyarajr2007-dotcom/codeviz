@@ -1,0 +1,82 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Admin authorization is enforced strictly via server-issued Firebase Auth
+    // custom claims (`admin: true`), never via client-writable document fields.
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function hasNoPrivilegedUserFields(data) {
+      return !data.keys().hasAny(['role', 'admin', 'isAdmin', 'subscriptionTier', 'billingStatus', 'password']);
+    }
+
+    // Private per-user learning profile, progress, and quiz answers
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId)
+        && hasNoPrivilegedUserFields(request.resource.data);
+      allow delete: if isAdmin();
+
+      // Private per-user notifications
+      match /notifications/{notificationId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow update: if isOwner(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+        allow create, delete: if isAdmin();
+      }
+    }
+
+    // Public read-only course catalog; admin-only writes
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Public read-only internship listings; admin-only writes
+    match /internships/{listingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Internship applications: owner can create/read own; admin can read/update status
+    match /internshipApplications/{applicationId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.applicantUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.applicantUid == request.auth.uid
+        && request.resource.data.status == 'Submitted'
+        && request.resource.data.keys().hasAll(['applicantUid', 'applicantName', 'applicantEmail', 'company', 'role', 'location', 'track', 'status', 'appliedDate']);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Public read-only feature flags; admin-only writes (billing remains locked off)
+    match /platformConfig/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Support requests: signed-in user can submit own request; owner or admin can read
+    match /supportRequests/{requestId} {
+      allow create: if isSignedIn()
+        && request.resource.data.userUid == request.auth.uid;
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userUid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Default deny for everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
