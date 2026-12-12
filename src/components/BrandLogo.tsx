@@ -13,13 +13,20 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   className = '',
 }) => {
   const heightClass =
-    size === 'sm' ? 'h-7' : size === 'lg' ? 'h-10' : 'h-8';
+    size === 'sm' ? 'h-6 sm:h-7' : size === 'lg' ? 'h-9' : 'h-7 sm:h-8';
+
+  const ariaLabel =
+    to === '/dashboard'
+      ? 'CodeViz Dashboard'
+      : to === '/'
+      ? 'CodeViz Home'
+      : 'CodeViz';
 
   return (
     <Link
       to={to}
-      className={`inline-flex items-center gap-2 focus-visible:outline-primary rounded-lg shrink-0 ${className}`}
-      aria-label="CodeViz Home"
+      className={`inline-flex items-center gap-2 focus-visible:outline-primary rounded-lg shrink-0 active:scale-[0.97] transition-transform duration-100 ${className}`}
+      aria-label={ariaLabel}
     >
       <img
         src="/assets/code_viz_logo.png"

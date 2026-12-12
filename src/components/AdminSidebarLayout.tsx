@@ -42,7 +42,7 @@ export const AdminSidebarLayout: React.FC<AdminSidebarLayoutProps> = ({ children
           aria-label="Toggle admin navigation"
           className="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low"
         >
-          <span className="material-symbols-outlined">{mobileOpen ? 'close' : 'menu'}</span>
+          <span aria-hidden="true" className="material-symbols-outlined">{mobileOpen ? 'close' : 'menu'}</span>
         </button>
       </header>
 
@@ -55,16 +55,16 @@ export const AdminSidebarLayout: React.FC<AdminSidebarLayoutProps> = ({ children
               onClick={() => setMobileOpen(false)}
               className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium ${
                 isActive(item.to)
-                  ? 'bg-surface-container-low text-primary font-semibold'
+                  ? 'bg-surface-container-low text-primary-ink font-semibold'
                   : 'text-on-surface-variant hover:bg-surface-container-low'
               }`}
             >
               <span className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{item.icon}</span>
                 {item.label}
               </span>
               {item.badge !== undefined && (
-                <span className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary text-xs font-semibold">
+                <span className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary-ink text-xs font-semibold">
                   {item.badge}
                 </span>
               )}
@@ -73,7 +73,7 @@ export const AdminSidebarLayout: React.FC<AdminSidebarLayoutProps> = ({ children
           <Link
             to="/dashboard"
             onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-medium text-primary hover:bg-surface-container-low"
+            className="block px-3 py-2 rounded-lg text-sm font-medium text-primary-ink hover:bg-surface-container-low"
           >
             Back to Student App
           </Link>
@@ -100,7 +100,7 @@ export const AdminSidebarLayout: React.FC<AdminSidebarLayoutProps> = ({ children
                   aria-current={active ? 'page' : undefined}
                   className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-colors duration-150 active:scale-[0.98] ${
                     active
-                      ? 'bg-surface-container-low text-primary font-semibold'
+                      ? 'bg-surface-container-low text-primary-ink font-semibold'
                       : 'text-on-surface-variant font-medium hover:bg-surface-container-low hover:text-on-surface'
                   }`}
                 >
@@ -111,7 +111,7 @@ export const AdminSidebarLayout: React.FC<AdminSidebarLayoutProps> = ({ children
                     <span>{item.label}</span>
                   </div>
                   {item.badge !== undefined && (
-                    <span className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary font-mono text-xs font-semibold">
+                    <span className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary-ink font-mono text-xs font-semibold">
                       {item.badge}
                     </span>
                   )}
@@ -124,7 +124,7 @@ export const AdminSidebarLayout: React.FC<AdminSidebarLayoutProps> = ({ children
               className="flex items-center justify-between px-3 py-2.5 rounded-lg text-outline text-sm font-medium hover:bg-surface-container-low transition-colors"
             >
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[20px]">payments</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">payments</span>
                 <span>Revenue</span>
               </div>
               <span className="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-[11px] font-semibold">
@@ -138,7 +138,7 @@ export const AdminSidebarLayout: React.FC<AdminSidebarLayoutProps> = ({ children
               to="/dashboard"
               className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
             >
-              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_back</span>
               <span>Student Workspace</span>
             </Link>
           </div>
@@ -157,7 +157,7 @@ export const AdminSidebarLayout: React.FC<AdminSidebarLayoutProps> = ({ children
 
       <main className="flex-1 min-w-0 md:ml-64">
         <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 lg:px-8 py-2 text-xs text-amber-900 flex items-center gap-2">
-          <span className="material-symbols-outlined text-[16px] text-amber-700">info</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-amber-700">info</span>
           <span>
             <strong>Demo Admin Console:</strong> Changes are stored locally in browser state and do not enforce server-side authentication or production security.
           </span>

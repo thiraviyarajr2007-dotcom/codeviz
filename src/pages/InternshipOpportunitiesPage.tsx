@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StudentSidebarLayout } from '../components/StudentSidebarLayout';
-import { INTERNSHIP_LISTINGS } from '../data/catalog';
+import { COURSES, INTERNSHIP_LISTINGS, QUIZ_QUESTIONS, getOrderedCourseLessons } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
 
 export const InternshipOpportunitiesPage: React.FC = () => {
-  const { state, applyToInternship } = useAppState();
+  const { state, applyToInternship, isFirebaseConfigured } = useAppState();
   const [search, setSearch] = useState('');
   const [appliedMessage, setAppliedMessage] = useState('');
 
@@ -31,7 +31,7 @@ export const InternshipOpportunitiesPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-fade-slide-in">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="text-label-caps font-label-caps text-secondary uppercase">
+            <span className="text-label-caps font-label-caps text-secondary-ink uppercase">
               Career Bridge • Demo Portal
             </span>
             <h1 className="font-display-lg-mobile sm:font-display-lg text-display-lg-mobile sm:text-display-lg text-on-surface mt-1">
@@ -45,7 +45,7 @@ export const InternshipOpportunitiesPage: React.FC = () => {
             to="/internships/applications"
             className="px-4 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-sm font-semibold text-on-surface hover:bg-surface-container-low inline-flex items-center gap-2"
           >
-            <span className="material-symbols-outlined text-[18px] text-primary">assignment</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-primary-ink">assignment</span>
             <span>Application Status ({state.applications.length})</span>
           </Link>
         </header>
@@ -59,8 +59,12 @@ export const InternshipOpportunitiesPage: React.FC = () => {
           </div>
         )}
 
+        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+          <strong>Sample / Demo Listings:</strong> These internship tracks are curated prototype examples. Submitting records a local demo entry rather than sending an external employer application.
+        </div>
+
         <div className="relative max-w-md">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
+          <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
             search
           </span>
           <input
@@ -75,6 +79,11 @@ export const InternshipOpportunitiesPage: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filtered.map((item) => {
+            const courseSlugs = item.id === 'int-1' ? ['c-pointers'] : item.id === 'int-2' ? ['sql-postgresql'] : item.id === 'int-3' ? ['python', 'dsa'] : [];
+            const courses = COURSES.filter(course => courseSlugs.includes(course.slug));
+            const prerequisites = courses.flatMap(getOrderedCourseLessons).filter(lesson => lesson.availability !== 'planned');
+            const practice = courses.flatMap(course => course.codingProblems ?? []);
+            const checks = QUIZ_QUESTIONS.filter(question => courseSlugs.includes(question.courseSlug));
             const alreadyApplied = state.applications.some(
               (a) => a.company === item.company && a.role === item.role
             );
@@ -82,26 +91,31 @@ export const InternshipOpportunitiesPage: React.FC = () => {
             return (
               <article
                 key={item.id}
-                className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between space-y-4"
+                className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between space-y-4 depth-card"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="text-xs font-semibold text-primary uppercase">{item.company}</div>
-                      <h2 className="font-title-sm text-title-sm text-on-surface mt-0.5">{item.role}</h2>
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-lg bg-primary-fixed text-primary-ink flex items-center justify-center shrink-0 depth-cell">
+                        <span aria-hidden="true" className="material-symbols-outlined text-[20px]">work</span>
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-primary-ink uppercase">{item.company}</div>
+                        <h2 className="font-title-sm text-title-sm text-on-surface mt-0.5">{item.role}</h2>
+                      </div>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant text-xs font-medium text-on-surface-variant">
+                    <span className="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant text-xs font-medium text-on-surface-variant shrink-0">
                       {item.duration}
                     </span>
                   </div>
 
                   <div className="flex flex-wrap gap-3 text-xs text-on-surface-variant">
                     <span className="inline-flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[15px]">location_on</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[15px]">location_on</span>
                       {item.location}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[15px]">school</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[15px]">school</span>
                       {item.track}
                     </span>
                   </div>
@@ -116,13 +130,24 @@ export const InternshipOpportunitiesPage: React.FC = () => {
                       </span>
                     ))}
                   </div>
+                  <div className="text-xs text-on-surface-variant space-y-1" aria-label="Learning evidence">
+                    <h3 className="font-semibold text-on-surface">Learning evidence — sample prerequisites</h3>
+                    {courses.length ? <>
+                      <p>{prerequisites.filter(lesson => state.completedLessons.includes(lesson.id)).length}/{prerequisites.length} lessons marked complete (self-reported).</p>
+                      <p>{checks.filter(question => state.quizAnswers[question.id]?.isCorrect).length}/{checks.length} quiz questions answered correctly.</p>
+                      <p>{practice.filter(problem => state.completedProblems.includes(problem.id)).length}/{practice.length} practice problems marked complete (self-reported).</p>
+                      <p>Project requirement: build and explain an original project using these skills. Project review is unavailable.</p>
+                      {courses.map(course => <Link key={course.slug} className="block text-primary-ink underline" to={`/courses/${course.slug}`}>Review {course.title} prerequisites</Link>)}
+                    </> : <p>React and TypeScript prerequisites are not covered by the current curriculum.</p>}
+                    <p>This evidence is not a verified credential, employer assessment, or guarantee of readiness.</p>
+                  </div>
                 </div>
 
                 <div className="pt-4 border-t border-outline-variant/60 flex items-center justify-between">
                   <span className="text-xs text-outline">Deadline: {item.deadline}</span>
                   <button
                     type="button"
-                    disabled={alreadyApplied}
+                    disabled={alreadyApplied || isFirebaseConfigured}
                     onClick={() => handleApply(item)}
                     className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
                       alreadyApplied
@@ -130,7 +155,7 @@ export const InternshipOpportunitiesPage: React.FC = () => {
                         : 'bg-primary-container text-on-primary hover:bg-primary'
                     }`}
                   >
-                    {alreadyApplied ? 'Applied (Demo)' : 'Apply (Demo)'}
+                    {isFirebaseConfigured ? 'Sample only — applications unavailable' : alreadyApplied ? 'Applied (Demo)' : 'Apply (Demo)'}
                   </button>
                 </div>
               </article>

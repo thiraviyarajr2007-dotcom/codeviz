@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { VisualizerShell } from '../../components/VisualizerShell';
 
-type JoinType = 'INNER' | 'LEFT' | 'RIGHT';
+type JoinType = 'INNER' | 'LEFT' | 'RIGHT' | 'FULL OUTER' | 'CROSS';
 
 const STUDENTS = [
   { id: 1, name: 'Aarav' },
@@ -41,9 +41,9 @@ export const SqlJoinsPage: React.FC = () => {
 
     const collected: { student: string; course: string }[] = [];
 
-    if (joinType === 'INNER' || joinType === 'LEFT') {
+    if (joinType === 'INNER' || joinType === 'LEFT' || joinType === 'FULL OUTER' || joinType === 'CROSS') {
       STUDENTS.forEach((st) => {
-        const matches = ENROLLMENTS.map((e, idx) => ({ e, idx })).filter((x) => x.e.student_id === st.id);
+        const matches = ENROLLMENTS.map((e, idx) => ({ e, idx })).filter((x) => joinType === 'CROSS' || x.e.student_id === st.id);
         if (matches.length > 0) {
           matches.forEach(({ e, idx }) => {
             collected.push({ student: st.name, course: e.course });
@@ -52,10 +52,10 @@ export const SqlJoinsPage: React.FC = () => {
               activeEnrollmentIdx: idx,
               rows: [...collected],
               line: 3,
-              note: `Match! students.id=${st.id} (${st.name}) equals enrollments.student_id=${e.student_id} (${e.course}).`,
+              note: joinType === 'CROSS' ? `CROSS JOIN pairs ${st.name} with ${e.course}, regardless of keys.` : `Match! students.id=${st.id} (${st.name}) equals enrollments.student_id=${e.student_id} (${e.course}).`,
             });
           });
-        } else if (joinType === 'LEFT') {
+        } else if (joinType === 'LEFT' || joinType === 'FULL OUTER') {
           collected.push({ student: st.name, course: 'NULL' });
           out.push({
             activeStudentId: st.id,
@@ -99,6 +99,12 @@ export const SqlJoinsPage: React.FC = () => {
       });
     }
 
+    if (joinType === 'FULL OUTER') ENROLLMENTS.forEach((enrollment, index) => {
+      if (!STUDENTS.some(student => student.id === enrollment.student_id)) {
+        collected.push({ student: 'NULL', course: enrollment.course });
+        out.push({ activeStudentId: null, activeEnrollmentIdx: index, rows: [...collected], line: 3, note: 'FULL OUTER JOIN also preserves unmatched right rows with NULL student columns.' });
+      }
+    });
     return out;
   }, [joinType]);
 
@@ -109,7 +115,7 @@ export const SqlJoinsPage: React.FC = () => {
     'SELECT s.name, e.course',
     'FROM students s',
     `${joinType} JOIN enrollments e`,
-    '  ON s.id = e.student_id;',
+    ...(joinType === 'CROSS' ? [] : ['  ON s.id = e.student_id;']),
   ];
 
   return (
@@ -132,8 +138,8 @@ export const SqlJoinsPage: React.FC = () => {
       activeLine={step.line}
       explanation={step.note}
       extraControls={
-        <div className="flex items-center gap-1 bg-surface-container p-1 rounded-lg">
-          {(['INNER', 'LEFT', 'RIGHT'] as const).map((jt) => (
+        <div className="flex flex-wrap items-center gap-1 bg-surface-container p-1 rounded-lg">
+          {(['INNER', 'LEFT', 'RIGHT', 'FULL OUTER', 'CROSS'] as const).map((jt) => (
             <button
               key={jt}
               type="button"
@@ -143,7 +149,7 @@ export const SqlJoinsPage: React.FC = () => {
                 setStepIndex(0);
               }}
               className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
-                joinType === jt ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-on-surface-variant'
+                joinType === jt ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
               }`}
             >
               {jt} JOIN
@@ -167,7 +173,7 @@ export const SqlJoinsPage: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-outline-variant/50">
                 {STUDENTS.map((s) => (
-                  <tr key={s.id} className={step.activeStudentId === s.id ? 'bg-primary-fixed text-primary font-bold' : ''}>
+                  <tr key={s.id} className={step.activeStudentId === s.id ? 'bg-primary-fixed text-primary-ink font-bold' : ''}>
                     <td className="px-3 py-2">{s.id}</td>
                     <td className="px-3 py-2">{s.name}</td>
                   </tr>
@@ -189,7 +195,7 @@ export const SqlJoinsPage: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-outline-variant/50">
                 {ENROLLMENTS.map((e, i) => (
-                  <tr key={i} className={step.activeEnrollmentIdx === i ? 'bg-secondary-fixed text-secondary font-bold' : ''}>
+                  <tr key={i} className={step.activeEnrollmentIdx === i ? 'bg-secondary-fixed text-secondary-ink font-bold' : ''}>
                     <td className="px-3 py-2">{e.student_id}</td>
                     <td className="px-3 py-2">{e.course}</td>
                   </tr>
@@ -200,7 +206,7 @@ export const SqlJoinsPage: React.FC = () => {
         </div>
 
         <div className="border border-outline-variant rounded-xl overflow-hidden">
-          <div className="px-3 py-2 bg-primary-fixed/40 text-xs font-semibold text-primary">
+          <div className="px-3 py-2 bg-primary-fixed/40 text-xs font-semibold text-primary-ink">
             Result Set ({step.rows.length} rows)
           </div>
           <table className="w-full text-xs font-mono">

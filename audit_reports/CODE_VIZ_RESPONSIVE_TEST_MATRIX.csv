@@ -1,0 +1,17 @@
+route,viewport,layout_status,overflow_check,screenshot_status,notes
+/,375x812 (Mobile),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),Verified in JSDOM; responsive grid/flex classes in LandingPage.tsx
+/,768x1024 (Tablet),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),Verified in JSDOM; sm:/md: breakpoints
+/,1440x900 (Desktop),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),Verified in JSDOM; max-w-[1440px] container
+/courses,375x812 (Mobile),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),Responsive course card grid
+/courses,1440x900 (Desktop),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),Multi-column course catalog
+/workspace?course=dsa&lesson=dsa-1,375x812 (Mobile),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),Stacked mobile workspace layout + /workspace/mobile route
+/workspace?course=dsa&lesson=dsa-1,1440x900 (Desktop),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),Split-pane trace + code + scratchpad
+/workspace/mobile,375x812 (Mobile),Verified in qaFixes.test.tsx,Not measured live,BLOCKED (DevToolsActivePort unavailable),Includes Desktop View wayfinding link
+/visualize/bubble-sort,375x812 (Mobile),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),VisualizerShell responsive stepper bar + overflow-x-auto code
+/visualize/bubble-sort,1440x900 (Desktop),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),lg:grid-cols-12 split pane (5/7)
+/visualize/stack-queue-linked-list?mode=queue,375x812 (Mobile),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),Validated ?mode= query param + VisualizerShell
+/visualize/stack-queue-linked-list?mode=queue,1440x900 (Desktop),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),Validated ?mode= query param + VisualizerShell
+/visualize/postgresql,375x812 (Mobile),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),MVCC & B-Tree SVG responsive container
+/visualize/postgresql,1440x900 (Desktop),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),MVCC & B-Tree SVG diagram
+/practice,375x812 (Mobile),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),Quiz cards responsive layout
+/practice,1440x900 (Desktop),CSS responsive classes present,Not measured live,BLOCKED (DevToolsActivePort unavailable),Quiz cards desktop layout

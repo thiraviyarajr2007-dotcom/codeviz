@@ -1,126 +1,210 @@
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { BrandLogo } from '../components/BrandLogo';
+import { TraceEngineViewer } from '../components/TraceEngineViewer';
+import { COURSES, getOrderedCourseLessons } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
 
-interface SearchStep {
-  line: number;
-  low: number;
-  mid: number;
-  high: number;
-  foundIdx: number | null;
-  done: boolean;
-  note: string;
-}
-
-const SEARCH_ARRAY = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
-
-function generateBinarySearchSteps(arr: number[], target: number): SearchStep[] {
-  const steps: SearchStep[] = [];
-  let low = 0;
-  let high = arr.length - 1;
-  steps.push({
-    line: 2,
-    low,
-    mid: Math.floor((low + high) / 2),
-    high,
-    foundIdx: null,
-    done: false,
-    note: `Initialize low = 0, high = ${high}. Searching for target = ${target}.`,
-  });
-
-  while (low <= high) {
-    const mid = Math.floor((low + high) / 2);
-    steps.push({
-      line: 4,
-      low,
-      mid,
-      high,
-      foundIdx: null,
-      done: false,
-      note: `Compute mid = (${low} + ${high}) // 2 = ${mid}. arr[${mid}] is ${arr[mid]}.`,
-    });
-    if (arr[mid] === target) {
-      steps.push({
-        line: 6,
-        low,
-        mid,
-        high,
-        foundIdx: mid,
-        done: true,
-        note: `Match! arr[${mid}] == ${target}. Return index ${mid}.`,
-      });
-      return steps;
-    } else if (arr[mid] < target) {
-      low = mid + 1;
-      steps.push({
-        line: 8,
-        low,
-        mid,
-        high,
-        foundIdx: null,
-        done: false,
-        note: `arr[${mid}] (${arr[mid]}) < ${target}, so move low = mid + 1 = ${low}.`,
-      });
-    } else {
-      high = mid - 1;
-      steps.push({
-        line: 9,
-        low,
-        mid,
-        high,
-        foundIdx: null,
-        done: false,
-        note: `arr[${mid}] (${arr[mid]}) > ${target}, so move high = mid - 1 = ${high}.`,
-      });
-    }
-  }
-
-  steps.push({
-    line: 10,
-    low,
-    mid: -1,
-    high,
-    foundIdx: null,
-    done: true,
-    note: `low (${low}) > high (${high}). Target ${target} is not in the array; return -1.`,
-  });
-  return steps;
-}
+import { generateBinarySearchSteps, BINARY_SEARCH_CODE } from '../lib/binarySearch';
 
 interface LessonWorkspacePageProps {
   forceMobile?: boolean;
 }
 
 export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ forceMobile = false }) => {
-  const { state, toggleLessonComplete } = useAppState();
-  const [target, setTarget] = useState(23);
-  const [stepIdx, setStepIdx] = useState(0);
-  const [mobileTab, setMobileTab] = useState<'canvas' | 'code' | 'notes'>('canvas');
+  const { state, toggleLessonComplete, toggleProblemComplete, recordQuizAnswer, isFirebaseConfigured } = useAppState();
+  const [searchParams] = useSearchParams();
+  const courseParam = searchParams.get('course');
+  const lessonParam = searchParams.get('lesson');
 
-  const steps = useMemo(() => generateBinarySearchSteps(SEARCH_ARRAY, target), [target]);
+  // Bare /workspace keeps the legacy default (DSA course); an explicit but
+  // unknown course slug is reported instead of silently substituted.
+  const requestedSlug = courseParam ?? 'dsa';
+  const resolvedCourse = COURSES.find((c) => c.slug === requestedSlug);
+  const courseInvalid = !resolvedCourse;
+  const course = resolvedCourse ?? COURSES[0];
+
+  const allLessons = useMemo(() => getOrderedCourseLessons(course), [course]);
+  const orderedAvailable = useMemo(
+    () => allLessons.filter((l) => l.availability !== 'planned'),
+    [allLessons]
+  );
+
+  // Explicit lesson ids are validated against the canonical curriculum so a
+  // planned or mistyped id never silently opens an unrelated lesson.
+  const hasLessonParam = lessonParam !== null;
+  const requestedLesson = lessonParam
+    ? allLessons.find((l) => l.id === lessonParam)
+    : undefined;
+  const lessonUnavailable: 'invalid-course' | 'invalid-lesson' | 'planned' | null = courseInvalid
+    ? 'invalid-course'
+    : hasLessonParam && !requestedLesson
+      ? 'invalid-lesson'
+      : requestedLesson?.availability === 'planned'
+        ? 'planned'
+        : null;
+
+  const currentIdx = requestedLesson
+    ? Math.max(0, orderedAvailable.findIndex((l) => l.id === requestedLesson.id))
+    : 0;
+  const lesson = orderedAvailable[currentIdx] ?? orderedAvailable[0] ?? allLessons[0];
+  const currentModule = course.modules.find((m) => m.id === lesson.moduleId) ?? course.modules[0];
+  const currentSection = course.sections?.find((s) => s.id === lesson.sectionId);
+
+  const prevLesson = currentIdx > 0 ? orderedAvailable[currentIdx - 1] : null;
+  const nextLesson = currentIdx < orderedAvailable.length - 1 ? orderedAvailable[currentIdx + 1] : null;
+
+  const isBinarySearchLesson = lesson.id === 'dsa-1' || lesson.id === 'py-5';
+  const simSteps = lesson.visualSpec?.mode === 'simulation' ? lesson.visualSpec.steps ?? [] : [];
+
+  const sharedValues = searchParams.get('values');
+  const parsedShared = sharedValues === '' ? [] : (sharedValues ?? '').split(',').map(Number);
+  const initialArray = sharedValues !== null && sharedValues.length <= 100 && parsedShared.length <= 20 && parsedShared.every((n, i) => Number.isInteger(n) && n >= 0 && n <= 99 && (i === 0 || n >= parsedShared[i - 1])) ? parsedShared : [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
+  const sharedTarget = Number(searchParams.get('target') ?? 23);
+  const initialTarget = Number.isInteger(sharedTarget) && sharedTarget >= 0 && sharedTarget <= 99 ? sharedTarget : 23;
+  const [searchArray, setSearchArray] = useState(initialArray);
+  const [arrayInput, setArrayInput] = useState(initialArray.join(', '));
+  const [arrayError, setArrayError] = useState('');
+  const [target, setTarget] = useState(initialTarget);
+  const [targetInput, setTargetInput] = useState(String(initialTarget));
+  const [stepIdx, setStepIdx] = useState(0);
+  const [simIdx, setSimIdx] = useState(0);
+  const [simSpeed, setSimSpeed] = useState(1);
+  const [simPlaying, setSimPlaying] = useState(false);
+  const [mobileTab, setMobileTab] = useState<'canvas' | 'code' | 'notes'>('canvas');
+  const [detailTab, setDetailTab] = useState<'walkthrough' | 'mistake' | 'check'>('walkthrough');
+
+  const [qcChoice, setQcChoice] = useState<number | null>(null);
+  const [qcChecked, setQcChecked] = useState(false);
+
+  const moduleProblems = useMemo(() => {
+    const ids = lesson.problemIds ?? currentModule.problemIds ?? [];
+    return (course.codingProblems ?? []).filter((p) => ids.includes(p.id));
+  }, [course.codingProblems, lesson.problemIds, currentModule.problemIds]);
+
+  const [activeProbIdx, setActiveProbIdx] = useState(0);
+  const [draftCode, setDraftCode] = useState('');
+  const [showHint, setShowHint] = useState(false);
+  const [showWalkthrough, setShowWalkthrough] = useState(false);
+  const [showSolution, setShowSolution] = useState(false);
+
+  useEffect(() => {
+    const sharedStep = Number(searchParams.get('step') ?? 0);
+    setStepIdx(Number.isInteger(sharedStep) && sharedStep >= 0 ? Math.min(sharedStep, 200) : 0);
+    setSimIdx(0);
+    setSimPlaying(false);
+    const savedCheck = state.quizAnswers[`checkpoint:${lesson.id}`];
+    setQcChoice(savedCheck?.selectedIndex ?? null);
+    setQcChecked(Boolean(savedCheck));
+    setActiveProbIdx(0);
+    setDetailTab('walkthrough');
+    setShowHint(false);
+    setShowWalkthrough(false);
+    setShowSolution(false);
+  }, [lesson.id]);
+
+  const activeProblem = moduleProblems[activeProbIdx] ?? null;
+  const draftScope = isFirebaseConfigured ? `account:${state.user.uid ?? 'guest'}:` : '';
+  const draftKey = activeProblem ? `codeviz_draft_${draftScope}${activeProblem.id}` : '';
+
+
+  useEffect(() => {
+    if (!activeProblem) {
+      setDraftCode('');
+    } else {
+      try {
+        const saved = localStorage.getItem(draftKey);
+        setDraftCode(saved !== null ? saved : activeProblem.starterCode);
+      } catch {
+        setDraftCode(activeProblem.starterCode);
+      }
+    }
+    setShowHint(false);
+    setShowWalkthrough(false);
+    setShowSolution(false);
+  }, [activeProblem?.id, activeProblem?.starterCode, draftKey]);
+
+  useEffect(() => {
+    if (!simPlaying) return;
+    if (simIdx >= simSteps.length - 1) {
+      setSimPlaying(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSimIdx(simIdx + 1), 1200 / simSpeed);
+    return () => window.clearTimeout(timer);
+  }, [simPlaying, simIdx, simSteps.length, simSpeed, lesson.id]);
+
+  const steps = useMemo(() => generateBinarySearchSteps(searchArray, target), [searchArray, target]);
   const safeIdx = Math.min(stepIdx, steps.length - 1);
   const step = steps[safeIdx];
 
-  const isCompleted = state.completedLessons.includes('dsa-1');
+  const safeSimIdx = Math.min(simIdx, Math.max(0, simSteps.length - 1));
+  const simStep = simSteps[safeSimIdx];
 
-  const codeLines = [
-    'def binary_search(arr, target):',
-    '  low, high = 0, len(arr) - 1',
-    '  while low <= high:',
-    '    mid = (low + high) // 2',
-    '    if arr[mid] == target:',
-    '      return mid',
-    '    elif arr[mid] < target:',
-    '      low = mid + 1',
-    '    else: high = mid - 1',
-    '  return -1',
-  ];
+  const isCompleted = state.completedLessons.includes(lesson.id);
 
   const handleTargetChange = (newTarget: number) => {
-    setTarget(newTarget);
+    const clamped = Math.max(0, Math.min(99, newTarget));
+    setTarget(clamped);
+    setTargetInput(String(clamped));
     setStepIdx(0);
   };
+
+  const displayCodeLines = isBinarySearchLesson
+    ? BINARY_SEARCH_CODE
+    : (lesson.codeExample || '# Select a simulation or practice quiz below').split('\n');
+
+  const activeCodeLine = isBinarySearchLesson
+    ? step.line
+    : simStep?.activeLine ?? -1;
+
+  if (lessonUnavailable) {
+    const copy =
+      lessonUnavailable === 'invalid-course'
+        ? {
+            title: 'Course not found',
+            body: `There is no course with the slug "${requestedSlug}". It may have been renamed or the link is outdated.`,
+          }
+        : lessonUnavailable === 'invalid-lesson'
+          ? {
+              title: 'Lesson not found',
+              body: `"${lessonParam}" is not a lesson in the ${course.title} curriculum. Check the link or browse the course syllabus.`,
+            }
+          : {
+              title: 'Lesson planned',
+              body: `"${requestedLesson?.title ?? lessonParam}" is part of the ${course.title} roadmap but its content is not available yet.`,
+            };
+    return (
+      <div className="min-h-screen flex flex-col bg-background text-on-background">
+        <header className="border-b border-outline-variant/60 bg-surface-container-lowest">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center">
+            <BrandLogo to="/dashboard" size="sm" />
+          </div>
+        </header>
+        <main className="flex-1 flex items-center justify-center px-4 py-12">
+          <div className="max-w-md w-full bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 text-center space-y-4 depth-card">
+            <span aria-hidden="true" className="material-symbols-outlined text-[44px] text-secondary-ink">menu_book</span>
+            <h1 className="font-headline-md text-headline-md text-on-surface">{copy.title}</h1>
+            <p className="text-sm text-on-surface-variant leading-relaxed">{copy.body}</p>
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+              <Link
+                to={`/courses/${course.slug}`}
+                className="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold hover:bg-primary active:scale-[0.97] transition-transform duration-100"
+              >
+                Browse {course.title}
+              </Link>
+              <Link
+                to="/courses"
+                className="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-semibold text-on-surface hover:bg-surface-container-low active:scale-[0.97] transition-transform duration-100"
+              >
+                All Courses
+              </Link>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-on-background">
@@ -130,29 +214,36 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ forceM
           <div className="flex items-center gap-3 min-w-0">
             <BrandLogo to="/dashboard" size="sm" />
             <span className="text-outline-variant hidden sm:inline">/</span>
-            <span className="text-xs font-semibold text-primary hidden sm:inline">DSA — Linear</span>
+            <Link
+              to={`/courses/${course.slug}`}
+              className="text-xs font-semibold text-primary-ink hover:underline hidden sm:inline truncate"
+            >
+              {course.title}
+            </Link>
+            <span className="text-outline-variant hidden md:inline">/</span>
             <h1 className="text-sm font-semibold text-on-surface truncate">
-              Array &amp; Binary Search (Python)
+              {lesson.title}
             </h1>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => toggleLessonComplete('dsa-1')}
+              aria-label={isCompleted ? 'Mark lesson incomplete' : 'Mark lesson complete'}
+              onClick={() => toggleLessonComplete(lesson.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1.5 ${
                 isCompleted
                   ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                   : 'bg-surface-container-lowest border-outline-variant text-on-surface hover:bg-surface-container-low'
               }`}
             >
-              <span className="material-symbols-outlined text-[16px]">
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
                 {isCompleted ? 'check_circle' : 'radio_button_unchecked'}
               </span>
               <span className="hidden sm:inline">{isCompleted ? 'Completed' : 'Mark Complete'}</span>
             </button>
             <Link
-              to="/practice"
+              to={`/practice?course=${course.slug}&module=${currentModule.id}`}
               className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
             >
               Quiz
@@ -162,74 +253,175 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ forceM
       </header>
 
       <main
-        className={`flex-1 w-full mx-auto px-4 py-5 space-y-4 ${
+        className={`flex-1 w-full mx-auto px-4 py-5 space-y-5 ${
           forceMobile ? 'max-w-[440px]' : 'max-w-[1440px] sm:px-6'
         }`}
       >
-        {/* Stepper & Target Bar */}
-        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-on-surface-variant">Target:</span>
-            {[23, 12, 56, 40].map((val) => (
-              <button
-                key={val}
-                type="button"
-                onClick={() => handleTargetChange(val)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border transition-colors ${
-                  target === val
-                    ? 'bg-primary-fixed border-primary text-primary'
-                    : 'bg-surface-container-low border-outline-variant text-on-surface-variant'
-                }`}
-              >
-                {val}
-              </button>
-            ))}
+        {/* Lesson Context & Previous/Next Navigation Bar */}
+        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 depth-card">
+          <div className="space-y-0.5 min-w-0">
+            <button type="button" className="text-xs text-primary-ink underline" onClick={() => {
+              const content = [lesson.title, lesson.objective, lesson.explanation, '', lesson.codeExample ?? '', '', ...(lesson.walkthroughSteps ?? []), '', 'Code Viz educational simulation; not executed learner code.'].join('\n');
+              const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+              const link = document.createElement('a'); link.href = url; link.download = `${lesson.id}-notes.txt`; link.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }}>Download lesson notes</button>
+            <div className="text-xs font-semibold text-primary-ink">
+              {currentSection ? `${currentSection.title} • ` : ''}
+              {currentModule.title}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant">
+              <span>{lesson.type}</span>
+              <span>•</span>
+              <span>{lesson.duration}</span>
+              {lesson.availability === 'simulation' && (
+                <>
+                  <span>•</span>
+                  <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-semibold">
+                    Curated Simulation
+                  </span>
+                </>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setStepIdx((s) => Math.max(0, s - 1))}
-              disabled={safeIdx === 0}
-              aria-label="Previous Step"
-              className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant disabled:opacity-40 hover:bg-surface-container-low"
-            >
-              <span className="material-symbols-outlined text-[18px]">skip_previous</span>
-            </button>
-            <span className="font-mono text-xs font-semibold text-primary tabular-nums px-2">
-              Step {safeIdx + 1} / {steps.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => setStepIdx((s) => Math.min(steps.length - 1, s + 1))}
-              disabled={safeIdx >= steps.length - 1}
-              aria-label="Next Step"
-              className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg bg-primary-container text-on-primary disabled:opacity-40 hover:bg-primary"
-            >
-              <span className="material-symbols-outlined text-[18px]">skip_next</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setStepIdx(0)}
-              aria-label="Reset"
-              className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant hover:bg-surface-container-low"
-            >
-              <span className="material-symbols-outlined text-[18px]">replay</span>
-            </button>
+            {prevLesson ? (
+              <Link
+                to={`/workspace?course=${course.slug}&lesson=${prevLesson.id}`}
+                className="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+              >
+                ← Prev Lesson
+              </Link>
+            ) : (
+              <span className="px-3 py-1.5 rounded-lg border border-outline-variant/40 text-xs text-on-surface-variant opacity-50">
+                ← Prev Lesson
+              </span>
+            )}
+            {nextLesson ? (
+              <Link
+                to={`/workspace?course=${course.slug}&lesson=${nextLesson.id}`}
+                className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+              >
+                Next Lesson →
+              </Link>
+            ) : (
+              <Link
+                to={`/practice?course=${course.slug}`}
+                className="px-3 py-1.5 rounded-lg bg-secondary-ink text-on-secondary text-xs font-semibold"
+              >
+                Course Quiz →
+              </Link>
+            )}
           </div>
         </div>
 
-        {/* Mobile Segmented Tabs (shown on mobile or forceMobile) */}
+        {/* Binary Search Stepper Bar */}
+        {isBinarySearchLesson && (
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 depth-card">
+            <form className="w-full flex flex-wrap items-center gap-2" onSubmit={(event) => {
+              event.preventDefault();
+              const values = arrayInput.trim() === '' ? [] : arrayInput.split(',').map(value => value.trim() === '' ? NaN : Number(value));
+              if (values.length > 20 || values.some(value => !Number.isInteger(value) || value < 0 || value > 99) || values.some((value, index) => index > 0 && value < values[index - 1])) {
+                setArrayError('Use up to 20 sorted integers from 0 to 99, separated by commas.'); return;
+              }
+              setSearchArray(values); setStepIdx(0); setArrayError('');
+            }}>
+              <label htmlFor="search-array" className="text-xs font-semibold">Sorted array</label>
+              <input id="search-array" className="min-w-0 flex-1 rounded-lg border-outline-variant text-sm" value={arrayInput} onChange={event => setArrayInput(event.target.value)} aria-describedby="search-array-help" />
+              <button className="px-3 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold">Apply array</button>
+              <p id="search-array-help" className="w-full text-xs text-on-surface-variant">0–20 sorted integers, 0–99. Duplicates and empty arrays are supported.</p>
+              {arrayError && <p role="alert" className="text-xs text-error">{arrayError}</p>}
+            </form>
+            <a className="text-xs font-semibold text-primary-ink underline" href={`/workspace?${new URLSearchParams({ course: course.slug, lesson: lesson.id, values: searchArray.join(','), target: String(target), step: String(safeIdx) })}`}>Share this search state</a>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-on-surface-variant">Target:</span>
+              {[23, 12, 56, 40].map((val) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => handleTargetChange(val)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border transition-colors ${
+                    target === val
+                      ? 'bg-primary-fixed border-primary text-primary-ink'
+                      : 'bg-surface-container-low border-outline-variant text-on-surface-variant'
+                  }`}
+                >
+                  {val}
+                </button>
+              ))}
+              <label htmlFor="binary-search-target-input" className="text-xs text-on-surface-variant ml-1">
+                Custom:
+              </label>
+              <input
+                id="binary-search-target-input"
+                type="number"
+                min={0}
+                max={99}
+                aria-label="Custom target value (0-99)"
+                value={targetInput}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setTargetInput(raw);
+                  if (raw === '') return;
+                  const parsed = Number.parseInt(raw, 10);
+                  if (!Number.isNaN(parsed)) {
+                    const clamped = Math.max(0, Math.min(99, parsed));
+                    setTarget(clamped);
+                    setStepIdx(0);
+                  }
+                }}
+                onBlur={() => setTargetInput(String(target))}
+                className="w-16 px-2 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-mono text-on-surface"
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setStepIdx((s) => Math.max(0, s - 1))}
+                disabled={safeIdx === 0}
+                aria-label="Previous Step"
+                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant disabled:opacity-40 hover:bg-surface-container-low"
+              >
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">skip_previous</span>
+              </button>
+              <span className="font-mono text-xs font-semibold text-primary-ink tabular-nums px-2">
+                Step {safeIdx + 1} / {steps.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => setStepIdx((s) => Math.min(steps.length - 1, s + 1))}
+                disabled={safeIdx >= steps.length - 1}
+                aria-label="Next Step"
+                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg bg-primary-container text-on-primary disabled:opacity-40 hover:bg-primary"
+              >
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">skip_next</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setStepIdx(0)}
+                aria-label="Reset"
+                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant hover:bg-surface-container-low"
+              >
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">replay</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Mobile Segmented Tabs */}
         <div className={forceMobile ? 'flex' : 'flex md:hidden'}>
           <div className="w-full grid grid-cols-3 gap-1 p-1 rounded-xl bg-surface-container border border-outline-variant">
             {(['canvas', 'code', 'notes'] as const).map((t) => (
               <button
                 key={t}
                 type="button"
+                aria-pressed={mobileTab === t}
                 onClick={() => setMobileTab(t)}
                 className={`py-2 rounded-lg text-xs font-semibold capitalize transition-colors ${
                   mobileTab === t
-                    ? 'bg-surface-container-lowest text-primary shadow-sm'
+                    ? 'bg-surface-container-lowest text-primary-ink shadow-sm'
                     : 'text-on-surface-variant'
                 }`}
               >
@@ -239,23 +431,25 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ forceM
           </div>
         </div>
 
-        {/* Split Workspace */}
+        {/* Split Workspace: Code (5 cols) + Visual Centerpiece (7 cols) */}
         <div className={`grid gap-5 ${forceMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'}`}>
-          {/* Code Pane */}
+          {/* Code & Progressive Disclosure Notes Pane */}
           <section
-            className={`${forceMobile ? (mobileTab === 'code' ? 'block' : 'hidden') : mobileTab === 'code' ? 'block md:col-span-5' : 'hidden md:block md:col-span-5'} bg-surface-container-lowest border border-outline-variant rounded-xl p-5`}
+            className={`${forceMobile ? (mobileTab === 'code' ? 'block' : 'hidden') : mobileTab === 'code' ? 'block md:col-span-5' : 'hidden md:block md:col-span-5'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card`}
           >
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between">
               <span className="text-label-caps font-label-caps text-on-surface-variant uppercase">
-                binary_search.py
+                {isBinarySearchLesson ? 'binary_search.py' : `Code Example (${lesson.codeLanguage || 'python'})`}
               </span>
-              <span className="font-mono text-xs text-primary">Line {step.line}</span>
+              {activeCodeLine > 0 && (
+                <span className="font-mono text-xs text-primary-ink font-semibold">Line {activeCodeLine}</span>
+              )}
             </div>
-            <pre className="font-code-base text-code-base leading-relaxed overflow-x-auto bg-surface-container-low p-3 rounded-lg">
-              <code className="block space-y-0.5">
-                {codeLines.map((line, i) => {
+            <pre className="max-w-full font-code-base text-xs sm:text-code-base leading-relaxed overflow-x-auto bg-surface-container-low p-3 rounded-lg border border-outline-variant/60">
+              <code className="block space-y-0.5 min-w-max">
+                {displayCodeLines.map((line, i) => {
                   const num = i + 1;
-                  const active = num === step.line;
+                  const active = num === activeCodeLine;
                   return (
                     <div
                       key={num}
@@ -265,94 +459,437 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ forceM
                           : 'text-on-surface'
                       }`}
                     >
-                      <span className="text-outline select-none mr-3 tabular-nums">{num}</span>
+                      <span className="text-on-surface-variant select-none mr-3 tabular-nums">{num}</span>
                       <span>{line}</span>
                     </div>
                   );
                 })}
               </code>
             </pre>
-          </section>
 
-          {/* Canvas Pane */}
-          <section
-            className={`${forceMobile ? (mobileTab === 'canvas' ? 'block' : 'hidden') : mobileTab === 'canvas' ? 'block md:col-span-7' : 'hidden md:block md:col-span-7'} bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-5`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-label-caps font-label-caps text-on-surface-variant uppercase">
-                Array &amp; Pointer Canvas
-              </span>
-              <div className="flex flex-wrap gap-2">
-                <span className="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant font-mono text-xs tabular-nums">
-                  low = {step.low}
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-mono text-xs tabular-nums">
-                  mid = {step.mid >= 0 ? step.mid : '—'}
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant font-mono text-xs tabular-nums">
-                  high = {step.high}
-                </span>
-              </div>
-            </div>
+            {/* Progressive Disclosure Tabs for Walkthrough, Common Mistake, and Quick Check */}
+            {(lesson.walkthroughSteps || lesson.commonMistake || lesson.quickCheck) && (
+              <div className="pt-1 space-y-3">
+                <div className="flex flex-wrap gap-1 p-1 rounded-lg bg-surface-container border border-outline-variant">
+                  {lesson.walkthroughSteps && (
+                    <button
+                      type="button"
+                      onClick={() => setDetailTab('walkthrough')}
+                      className={`flex-1 py-1.5 px-2 rounded-md text-xs font-semibold transition-colors ${
+                        detailTab === 'walkthrough'
+                          ? 'bg-surface-container-lowest text-primary-ink shadow-sm'
+                          : 'text-on-surface-variant'
+                      }`}
+                    >
+                      Walkthrough
+                    </button>
+                  )}
+                  {lesson.commonMistake && (
+                    <button
+                      type="button"
+                      onClick={() => setDetailTab('mistake')}
+                      className={`flex-1 py-1.5 px-2 rounded-md text-xs font-semibold transition-colors ${
+                        detailTab === 'mistake'
+                          ? 'bg-surface-container-lowest text-amber-800 shadow-sm'
+                          : 'text-on-surface-variant'
+                      }`}
+                    >
+                      Mistake
+                    </button>
+                  )}
+                  {lesson.quickCheck && (
+                    <button
+                      type="button"
+                      onClick={() => setDetailTab('check')}
+                      className={`flex-1 py-1.5 px-2 rounded-md text-xs font-semibold transition-colors ${
+                        detailTab === 'check'
+                          ? 'bg-surface-container-lowest text-secondary-ink shadow-sm'
+                          : 'text-on-surface-variant'
+                      }`}
+                    >
+                      Quick Check
+                    </button>
+                  )}
+                </div>
 
-            <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
-              {SEARCH_ARRAY.map((val, idx) => {
-                const inRange = idx >= step.low && idx <= step.high;
-                const isMid = idx === step.mid;
-                const isFound = step.foundIdx === idx;
-                const tag = [
-                  idx === step.low ? 'L' : '',
-                  isMid ? 'M' : '',
-                  idx === step.high ? 'H' : '',
-                ]
-                  .filter(Boolean)
-                  .join('/');
+                {detailTab === 'walkthrough' && lesson.walkthroughSteps && (
+                  <ol className="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-on-surface-variant p-3 rounded-lg bg-surface-container-low/60 border border-outline-variant/60">
+                    {lesson.walkthroughSteps.map((ws, i) => (
+                      <li key={i}>{ws}</li>
+                    ))}
+                  </ol>
+                )}
 
-                return (
-                  <div
-                    key={idx}
-                    className={`flex flex-col items-center justify-center py-2.5 px-1 rounded-lg border transition-all ${
-                      isFound
-                        ? 'bg-emerald-50 border-emerald-600 text-emerald-900 font-bold'
-                        : isMid
-                        ? 'bg-secondary-fixed border-secondary text-on-secondary-fixed-variant font-semibold'
-                        : inRange
-                        ? 'bg-surface-container-lowest border-outline-variant text-on-surface'
-                        : 'bg-surface-container-low border-outline-variant/40 text-outline opacity-50'
-                    }`}
-                  >
-                    <span className="font-mono text-sm font-semibold tabular-nums">{val}</span>
-                    <span className="font-mono text-[11px] opacity-75 tabular-nums">[{idx}]</span>
-                    <span className="text-[11px] font-bold text-primary mt-1 h-4">{tag}</span>
+                {detailTab === 'mistake' && lesson.commonMistake && (
+                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                    <div className="grid grid-cols-1 gap-1.5 font-mono text-xs">
+                      <div className="p-2 rounded bg-error-container/50 text-on-error-container">
+                        <span className="font-bold">Avoid:</span> {lesson.commonMistake.wrongCode}
+                      </div>
+                      <div className="p-2 rounded bg-emerald-50 text-emerald-900">
+                        <span className="font-bold">Use:</span> {lesson.commonMistake.fixedCode}
+                      </div>
+                    </div>
+                    <p className="text-xs text-amber-900">{lesson.commonMistake.explanation}</p>
                   </div>
-                );
-              })}
-            </div>
+                )}
 
-            <div className="p-3.5 rounded-lg bg-primary-fixed/40 border border-primary-fixed-dim text-xs sm:text-sm text-on-primary-fixed">
-              {step.note}
-            </div>
+                {detailTab === 'check' && lesson.quickCheck && (
+                  <div className="border border-outline-variant rounded-xl p-3.5 space-y-3">
+                    <p className="text-xs sm:text-sm font-medium text-on-surface">{lesson.quickCheck.prompt}</p>
+                    <div className="space-y-1.5" role="radiogroup" aria-label="Lesson quick check">
+                      {lesson.quickCheck.options.map((opt, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          role="radio"
+                          aria-checked={qcChoice === idx}
+                          onClick={() => {
+                            setQcChoice(idx);
+                            setQcChecked(false);
+                          }}
+                          className={`w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors ${
+                            qcChoice === idx
+                              ? 'border-primary bg-primary-fixed/50 font-medium'
+                              : 'border-outline-variant hover:bg-surface-container-low'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={qcChoice === null}
+                        onClick={() => { setQcChecked(true); if (qcChoice !== null && lesson.quickCheck) recordQuizAnswer(`checkpoint:${lesson.id}`, qcChoice, qcChoice === lesson.quickCheck.correctIndex); }}
+                        className="px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold disabled:opacity-40"
+                      >
+                        Check Quick Answer
+                      </button>
+                      {qcChecked && qcChoice !== null && (
+                        <span
+                          className={`text-xs font-semibold ${
+                            qcChoice === lesson.quickCheck.correctIndex ? 'text-emerald-700' : 'text-error'
+                          }`}
+                        >
+                          {qcChoice === lesson.quickCheck.correctIndex ? 'Correct! ' : 'Not quite. '}
+                          {lesson.quickCheck.explanation}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </section>
 
-          {/* Notes Pane (visible on mobile notes tab or below on desktop) */}
+          {/* Visual Representation Centerpiece */}
           <section
-            className={`${forceMobile ? (mobileTab === 'notes' ? 'block' : 'hidden') : mobileTab === 'notes' ? 'block md:col-span-12' : 'hidden md:block md:col-span-12'} bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
+            className={`${forceMobile ? (mobileTab === 'canvas' ? 'block' : 'hidden') : mobileTab === 'canvas' ? 'block md:col-span-7' : 'hidden md:block md:col-span-7'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card`}
           >
-            <div className="space-y-1">
-              <h2 className="font-title-sm text-title-sm text-on-surface">Key Takeaway: Logarithmic Halving</h2>
-              <p className="text-sm text-on-surface-variant">
-                Every comparison eliminates half of the remaining search interval, giving O(log n) worst-case time complexity.
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Link to="/visualize/bubble-sort" className="px-3.5 py-2 rounded-lg border border-outline-variant text-xs font-semibold hover:bg-surface-container-low">
-                Next: Bubble Sort →
-              </Link>
-              {!forceMobile && (
-                <Link to="/workspace/mobile" className="px-3.5 py-2 rounded-lg bg-surface-container-low text-xs font-medium text-on-surface-variant hover:text-on-surface">
-                  Mobile View
+            {isBinarySearchLesson ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-label-caps font-label-caps text-on-surface-variant uppercase">
+                    Array &amp; Pointer Canvas
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    <span className="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant font-mono text-xs tabular-nums">
+                      low = {step.low}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-mono text-xs tabular-nums">
+                      mid = {step.mid >= 0 ? step.mid : '—'}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant font-mono text-xs tabular-nums">
+                      high = {step.high}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                  {searchArray.map((val, idx) => {
+                    const inRange = idx >= step.low && idx <= step.high;
+                    const isMid = idx === step.mid;
+                    const isFound = step.foundIdx === idx;
+                    const tag = [
+                      idx === step.low ? 'L' : '',
+                      isMid ? 'M' : '',
+                      idx === step.high ? 'H' : '',
+                    ]
+                      .filter(Boolean)
+                      .join('/');
+
+                    return (
+                      <div
+                        key={idx}
+                        className={`flex flex-col items-center justify-center py-2.5 px-1.5 rounded-lg border transition-all ${
+                          isFound
+                            ? 'bg-emerald-50 border-emerald-600 text-emerald-900 font-bold depth-cell-active'
+                            : isMid
+                            ? 'bg-secondary-fixed border-secondary text-on-secondary-fixed-variant font-semibold depth-cell-active'
+                            : inRange
+                            ? 'bg-surface-container-lowest border-outline-variant text-on-surface depth-cell'
+                            : 'bg-surface-container-low border-outline-variant/40 text-on-surface-variant opacity-45'
+                        }`}
+                      >
+                        <span className="font-mono text-sm font-semibold tabular-nums">{val}</span>
+                        <span className="font-mono text-[11px] opacity-75 tabular-nums">[{idx}]</span>
+                        <span className="text-[11px] font-bold text-primary-ink mt-1 h-4">{tag}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="p-3.5 rounded-lg bg-primary-fixed/40 border border-primary-fixed-dim text-xs sm:text-sm text-on-primary-fixed">
+                  {step.note}
+                </div>
+              </>
+            ) : (
+              <div className="space-y-4">
+                {lesson.conceptOneSentence && (
+                  <div className="p-3.5 rounded-xl bg-primary-fixed/40 border border-primary-fixed-dim">
+                    <div className="text-[11px] font-semibold uppercase text-primary-ink mb-0.5">
+                      Core Concept
+                    </div>
+                    <p className="text-sm font-medium text-on-primary-fixed">
+                      {lesson.conceptOneSentence}
+                    </p>
+                  </div>
+                )}
+
+                {lesson.visualSpec && (
+                  <TraceEngineViewer
+                    visualSpec={lesson.visualSpec}
+                    simIdx={safeSimIdx}
+                    simSpeed={simSpeed}
+                    simPlaying={simPlaying}
+                    onStepChange={(idx) => {
+                      setSimPlaying(false);
+                      setSimIdx(idx);
+                    }}
+                    onSpeedChange={setSimSpeed}
+                    onTogglePlay={() => setSimPlaying((p) => !p)}
+                    onReset={() => {
+                      setSimPlaying(false);
+                      setSimIdx(0);
+                    }}
+                  />
+                )}
+
+                {lesson.whyItMatters && (
+                  <details className="p-3 rounded-lg bg-surface-container-low border border-outline-variant/70 text-xs">
+                    <summary className="font-semibold text-on-surface cursor-pointer select-none">
+                      Why It Matters
+                    </summary>
+                    <p className="mt-2 text-on-surface-variant leading-relaxed">{lesson.whyItMatters}</p>
+                  </details>
+                )}
+
+                {lesson.visualizerRoute && (
+                  <div>
+                    <Link
+                      to={lesson.visualizerRoute}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary-ink text-on-secondary text-xs font-semibold hover:opacity-95 transition-opacity"
+                    >
+                      <span aria-hidden="true" className="material-symbols-outlined text-[16px]">play_circle</span>
+                      Open Standalone Interactive Visualizer
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* Module Coding Problems & Wayfinding Pane */}
+          <section
+            className={`${forceMobile ? (mobileTab === 'notes' ? 'block' : 'hidden') : mobileTab === 'notes' ? 'block md:col-span-12' : 'hidden md:block md:col-span-12'} space-y-4`}
+          >
+            {activeProblem && (
+              <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <span className="text-label-caps font-label-caps text-secondary-ink uppercase">
+                      Module Coding Practice ({moduleProblems.length} {moduleProblems.length === 1 ? 'problem' : 'problems'})
+                    </span>
+                    <h2 className="font-headline-md text-headline-md text-on-surface mt-0.5">
+                      {activeProblem.title}
+                    </h2>
+                  </div>
+
+                  {moduleProblems.length > 1 && (
+                    <div className="flex items-center gap-1.5">
+                      {moduleProblems.map((p, idx) => (
+                        <button
+                          key={p.id}
+                          aria-pressed={idx === activeProbIdx}
+                          type="button"
+                          onClick={() => setActiveProbIdx(idx)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                            idx === activeProbIdx
+                              ? 'bg-primary-container text-on-primary border-primary-container'
+                              : 'bg-surface-container-low border-outline-variant text-on-surface-variant'
+                          }`}
+                        >
+                          Problem {idx + 1}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                  <strong>Code Execution Unavailable:</strong> This client-only prototype does not execute learner code or auto-grade submissions. Use the starter code, sample walkthrough, hints, and reference solution for guided practice.
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                  <div className="lg:col-span-6 space-y-3 text-sm">
+                    <p className="text-on-surface">{activeProblem.statement}</p>
+                    <div className="text-xs text-on-surface-variant space-y-1">
+                      <div><strong>Input:</strong> {activeProblem.inputDescription}</div>
+                      <div><strong>Output:</strong> {activeProblem.outputDescription}</div>
+                      <div><strong>Constraints:</strong> {activeProblem.constraints.join(' • ')}</div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="text-xs font-semibold uppercase text-on-surface-variant">Samples</div>
+                      {activeProblem.samples.map((s, idx) => (
+                        <div key={idx} className="p-3 rounded-lg bg-surface-container-low border border-outline-variant text-xs font-mono space-y-1">
+                          <div><strong>Input:</strong> {s.input}</div>
+                          <div><strong>Output:</strong> {s.output}</div>
+                          <div className="font-sans text-on-surface-variant">{s.explanation}</div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="text-xs text-on-surface-variant">
+                      <strong>Edge Cases:</strong> {activeProblem.edgeCases.join(' ')}
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-6 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="problem-editor" className="block text-xs font-semibold uppercase text-on-surface-variant">
+                        {lesson.codeLanguage === 'python' ? 'Python ' : ''}Scratchpad (Not Auto-Evaluated)
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const starter = activeProblem.starterCode;
+                          setDraftCode(starter);
+                          try {
+                            localStorage.removeItem(draftKey);
+                          } catch {
+                            // ignore storage errors
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
+                      >
+                        Reset to Starter Code
+                      </button>
+                    </div>
+                    <textarea
+                      id="problem-editor"
+                      rows={6}
+                      value={draftCode}
+                      onChange={(e) => {
+                        const nextCode = e.target.value;
+                        setDraftCode(nextCode);
+                        try {
+                          localStorage.setItem(draftKey, nextCode);
+                        } catch {
+                          // ignore storage errors
+                        }
+                      }}
+                      className="w-full font-mono text-xs p-3 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface"
+                    />
+
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowHint((v) => !v)}
+                        className="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold hover:bg-surface-container-low"
+                      >
+                        {showHint ? 'Hide Hints' : 'Show Hints'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowWalkthrough((v) => !v)}
+                        className="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold hover:bg-surface-container-low"
+                      >
+                        {showWalkthrough ? 'Hide Visual Walkthrough' : 'Expected Visual Walkthrough'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowSolution((v) => !v)}
+                        className="px-3 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold"
+                      >
+                        {showSolution ? 'Hide Reference Solution' : 'Reveal Reference Solution'}
+                      </button>
+                    </div>
+
+                    {showHint && (
+                      <ul className="p-3 rounded-lg bg-primary-fixed/30 border border-primary-fixed-dim text-xs space-y-1 list-disc list-inside">
+                        {activeProblem.hints.map((h, i) => <li key={i}>{h}</li>)}
+                      </ul>
+                    )}
+
+                    {showWalkthrough && (
+                      <div className="p-3 rounded-lg bg-surface-container-low border border-outline-variant text-xs space-y-1">
+                        <div className="font-semibold text-on-surface">Expected Visual Walkthrough:</div>
+                        {activeProblem.visualWalkthrough.map((w, i) => (
+                          <div key={i} className="font-mono text-on-surface-variant">• {w}</div>
+                        ))}
+                      </div>
+                    )}
+
+                    {showSolution && (
+                      <pre className="p-3 rounded-lg bg-inverse-surface text-inverse-on-surface font-mono text-xs overflow-x-auto">
+                        <code>{activeProblem.referenceSolution}</code>
+                      </pre>
+                    )}
+
+                    <label className="inline-flex items-center gap-2 text-xs text-on-surface-variant pt-1">
+                      <input
+                        type="checkbox"
+                        checked={state.completedProblems.includes(activeProblem.id)}
+                        onChange={() => toggleProblemComplete(activeProblem.id)}
+                        className="h-4 w-4 rounded border-outline-variant text-primary-ink"
+                      />
+                      <span>Mark practice complete (self-reported, not auto-graded)</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-on-surface-variant">
+                <strong className="text-on-surface">Objective:</strong> {lesson.objective}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Link
+                  to={`/courses/${course.slug}`}
+                  className="px-3.5 py-2 rounded-lg border border-outline-variant text-xs font-semibold hover:bg-surface-container-low"
+                >
+                  Course Syllabus
                 </Link>
-              )}
+                {!forceMobile ? (
+                  <Link
+                    to={`/workspace/mobile?course=${course.slug}&lesson=${lesson.id}`}
+                    className="px-3.5 py-2 rounded-lg bg-surface-container-low text-xs font-medium text-on-surface-variant hover:text-on-surface"
+                  >
+                    Mobile View
+                  </Link>
+                ) : (
+                  <Link
+                    to={`/workspace?course=${course.slug}&lesson=${lesson.id}`}
+                    className="px-3.5 py-2 rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold hover:bg-primary-fixed-dim/60"
+                  >
+                    Desktop View
+                  </Link>
+                )}
+              </div>
             </div>
           </section>
         </div>

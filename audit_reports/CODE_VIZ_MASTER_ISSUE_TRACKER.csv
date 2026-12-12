@@ -1,0 +1,21 @@
+id,category,severity,title,status,owner,evidence
+MANUS-001,Deployment,High,SPA fallback routing for direct deep-link refreshes on Vercel,Resolved,Prior/Verifier,vercel.json rewrites /* to /index.html; verified in qaFixes.test.tsx
+MANUS-002,Visualization,High,PostgreSQL MVCC Step 3 visibility accuracy under READ COMMITTED,Resolved,Prior/Verifier,PostgresqlPage.tsx Step 3 marks v1 superseded and v2 visible; verified in qaFixes.test.tsx
+MANUS-003,Visualization,Medium,PostgreSQL B-Tree SVG parent-child connector edges,Resolved,Prior/Verifier,PostgresqlPage.tsx renders >=3 SVG line edges; verified in qaFixes.test.tsx
+MANUS-004,Visualization,High,Stack/Queue/Linked List stepper and manual ops synchronization,Resolved,Prior/Verifier,StackQueueLinkedListPage.tsx; verified in qaFixes.test.tsx
+MANUS-005,Navigation,Medium,Expose all 7 standalone visualizers on Landing Page,Resolved,Prior/Verifier,LandingPage.tsx & catalog.ts; verified in qaFixes.test.tsx
+MANUS-006,Visualization,High,Binary Search custom target input (0-99) and exact activeLine sync,Resolved,engine-viz,LessonWorkspacePage.tsx adds target input + while-loop line 3 steps
+MANUS-007,Accessibility,Medium,BrandLogo accessible label aligned with destination route,Resolved,Prior/Verifier,BrandLogo.tsx; verified in qaFixes.test.tsx
+MANUS-008,Navigation,Medium,Desktop View wayfinding from /workspace/mobile,Resolved,Prior/Verifier,LessonWorkspacePage.tsx; verified in qaFixes.test.tsx
+MANUS-009,Curriculum,High,Complete planned lesson c-8 (Debugging Leaks with Valgrind & ASan),Resolved,curriculum,cPointersCourse.ts c-8 availability=available + visualSpec; verified in curriculum.test.tsx
+MANUS-010,Curriculum,High,Complete planned lesson sql-6 (Composite Indexes & EXPLAIN ANALYZE),Resolved,curriculum,sqlPostgresCourse.ts sql-6 availability=available + visualSpec; verified in curriculum.test.tsx
+MANUS-011,Curriculum,Medium,C examples & problems NULL/overflow/header safety (F5),Resolved,curriculum,cPointersCourse.ts (c-2/c-7) & cProblems.ts (c-prob-1..4) updated
+MANUS-012,Curriculum,Medium,SQL transaction examples FOR UPDATE/balance/isolation notes (F6),Resolved,curriculum,sqlPostgresCourse.ts (sql-5) & sqlProblems.ts (sql-prob-3) updated
+MANUS-013,Curriculum,Medium,Expand DSA & SQL curriculum with original visual lessons,Resolved,curriculum,Added dsa-9, dsa-10, and sql-8 with simulation visualSpecs
+MANUS-014,Visualization,High,TraceEngineViewer Added/Changed/Removed/Unchanged variable diffing (F2),Resolved,engine-viz,TraceEngineViewer.tsx renders non-color badges + before->after; verified in qaFixes.test.tsx
+MANUS-015,Accessibility,Medium,TraceEngineViewer keyboard ArrowLeft/ArrowRight ignores inputs (F8),Resolved,engine-viz,TraceEngineViewer.tsx skips input/textarea/select/contentEditable
+MANUS-016,Workspace,High,Persist scratchpad draftCode per problemId with Reset button (F3),Resolved,engine-viz,LessonWorkspacePage.tsx uses codeviz_draft_<id>; verified in qaFixes.test.tsx
+MANUS-017,Visualization,Medium,Shareable validated ?mode= query param on Stack/Queue/Linked List,Resolved,engine-viz,StackQueueLinkedListPage.tsx uses useSearchParams + parseModeParam
+MANUS-018,State/Honesty,High,Persist self-reported problem completion without claiming auto-grading (F4),Resolved,engine-viz,AppContext.tsx completedProblems + toggleProblemComplete; honest UI label
+MANUS-019,Workspace,High,Honest Unavailable/Planned notice for invalid ?lesson= param (F7),Resolved,engine-viz,LessonWorkspacePage.tsx renders Lesson not found notice; verified in qaFixes.test.tsx
+MANUS-020,QA/Browser,Medium,Live Chrome viewport screenshot verification across breakpoints,Blocked,auditor,Blocked because DevToolsActivePort is unavailable in sandbox; JSDOM tests passed (66/66 runnable)

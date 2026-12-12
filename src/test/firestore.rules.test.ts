@@ -26,7 +26,7 @@ describe.skipIf(!RUN_EMULATOR_TESTS)('Firestore Security Rules (Emulator)', () =
         port: Number(portStr),
       },
     });
-  });
+  }, 30000);
 
   beforeEach(async () => {
     await testEnv.clearFirestore();
@@ -45,6 +45,24 @@ describe.skipIf(!RUN_EMULATOR_TESTS)('Firestore Security Rules (Emulator)', () =
       })
     );
     await assertSucceeds(getDoc(doc(aliceDb, 'users', 'alice')));
+  });
+
+  it('denies anonymous private reads and all privileged writes', async () => {
+    const anonymous = testEnv.unauthenticatedContext().firestore();
+    for (const collection of ['users', 'internshipApplications', 'supportRequests']) {
+      await assertFails(getDoc(doc(anonymous, collection, 'private')));
+    }
+    for (const collection of ['courses', 'internships', 'platformConfig']) {
+      await assertFails(setDoc(doc(anonymous, collection, 'injected'), { admin: true }));
+    }
+  });
+
+  it('denies forged ownership and elevated application status', async () => {
+    const student = testEnv.authenticatedContext('alice').firestore();
+    const application = { applicantUid: 'bob', applicantName: 'Alice', applicantEmail: 'a@example.test', company: 'Example', role: 'Intern', location: 'Remote', track: 'C', status: 'Submitted', appliedDate: '2026-12-12' };
+    await assertFails(setDoc(doc(student, 'internshipApplications', 'forged'), application));
+    await assertFails(setDoc(doc(student, 'internshipApplications', 'elevated'), { ...application, applicantUid: 'alice', status: 'Shortlisted' }));
+    await assertFails(setDoc(doc(student, 'supportRequests', 'forged'), { userUid: 'bob' }));
   });
 
   it('denies a user from writing privileged role/admin fields or reading another user doc', async () => {

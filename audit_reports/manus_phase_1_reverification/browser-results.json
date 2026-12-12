@@ -1,0 +1,1079 @@
+{
+  "matrix": [
+    {
+      "route": "/",
+      "width": 1920,
+      "height": 1080,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1920-0.png"
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=dsa-1",
+      "width": 1920,
+      "height": 1080,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1920-12.png"
+    },
+    {
+      "route": "/visualize/stack-queue-linked-list",
+      "width": 1920,
+      "height": 1080,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1920-28.png"
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-0.png"
+    },
+    {
+      "route": "/courses",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-1.png"
+    },
+    {
+      "route": "/courses/python",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-2.png"
+    },
+    {
+      "route": "/courses/dsa",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-3.png"
+    },
+    {
+      "route": "/courses/c-pointers",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-4.png"
+    },
+    {
+      "route": "/courses/sql-postgresql",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-5.png"
+    },
+    {
+      "route": "/login",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-6.png"
+    },
+    {
+      "route": "/signup",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-7.png"
+    },
+    {
+      "route": "/forgot-password",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-8.png"
+    },
+    {
+      "route": "/dashboard",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-9.png"
+    },
+    {
+      "route": "/my-learning",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-10.png"
+    },
+    {
+      "route": "/profile",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-11.png"
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=dsa-1",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-12.png"
+    },
+    {
+      "route": "/workspace/mobile",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-13.png"
+    },
+    {
+      "route": "/workspace?course=c-pointers&lesson=c-8",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-14.png"
+    },
+    {
+      "route": "/workspace?course=sql-postgresql&lesson=sql-6",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-15.png"
+    },
+    {
+      "route": "/practice",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-16.png"
+    },
+    {
+      "route": "/notifications",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-17.png"
+    },
+    {
+      "route": "/internships",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-18.png"
+    },
+    {
+      "route": "/internships/applications",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-19.png"
+    },
+    {
+      "route": "/support",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-20.png"
+    },
+    {
+      "route": "/pricing",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-21.png"
+    },
+    {
+      "route": "/checkout",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-22.png"
+    },
+    {
+      "route": "/admin",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-23.png"
+    },
+    {
+      "route": "/admin/courses",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-24.png"
+    },
+    {
+      "route": "/admin/internships",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-25.png"
+    },
+    {
+      "route": "/admin/settings",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-26.png"
+    },
+    {
+      "route": "/visualize/bubble-sort",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-27.png"
+    },
+    {
+      "route": "/visualize/stack-queue-linked-list",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-28.png"
+    },
+    {
+      "route": "/visualize/binary-trees-graph-traversal",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-29.png"
+    },
+    {
+      "route": "/visualize/python-tracing",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-30.png"
+    },
+    {
+      "route": "/visualize/c-pointers",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-31.png"
+    },
+    {
+      "route": "/visualize/sql-joins",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-32.png"
+    },
+    {
+      "route": "/visualize/postgresql",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-33.png"
+    },
+    {
+      "route": "/does-not-exist",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-34.png"
+    },
+    {
+      "route": "/workspace?course=unknown",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-35.png"
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=unknown",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1440-36.png"
+    },
+    {
+      "route": "/",
+      "width": 1366,
+      "height": 768,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1366-0.png"
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=dsa-1",
+      "width": 1366,
+      "height": 768,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1366-12.png"
+    },
+    {
+      "route": "/visualize/stack-queue-linked-list",
+      "width": 1366,
+      "height": 768,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1366-28.png"
+    },
+    {
+      "route": "/",
+      "width": 1024,
+      "height": 768,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1024-0.png"
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=dsa-1",
+      "width": 1024,
+      "height": 768,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1024-12.png"
+    },
+    {
+      "route": "/visualize/stack-queue-linked-list",
+      "width": 1024,
+      "height": 768,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/1024-28.png"
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "height": 1024,
+      "status": "FAIL",
+      "overflow": true,
+      "screenshot": "evidence/after/768-0.png"
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=dsa-1",
+      "width": 768,
+      "height": 1024,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/768-12.png"
+    },
+    {
+      "route": "/visualize/stack-queue-linked-list",
+      "width": 768,
+      "height": 1024,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/768-28.png"
+    },
+    {
+      "route": "/",
+      "width": 430,
+      "height": 932,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/430-0.png"
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=dsa-1",
+      "width": 430,
+      "height": 932,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/430-12.png"
+    },
+    {
+      "route": "/visualize/stack-queue-linked-list",
+      "width": 430,
+      "height": 932,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/430-28.png"
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "height": 844,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/390-0.png"
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=dsa-1",
+      "width": 390,
+      "height": 844,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/390-12.png"
+    },
+    {
+      "route": "/visualize/stack-queue-linked-list",
+      "width": 390,
+      "height": 844,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/390-28.png"
+    },
+    {
+      "route": "/",
+      "width": 360,
+      "height": 800,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/360-0.png"
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=dsa-1",
+      "width": 360,
+      "height": 800,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/360-12.png"
+    },
+    {
+      "route": "/visualize/stack-queue-linked-list",
+      "width": 360,
+      "height": 800,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/360-28.png"
+    },
+    {
+      "route": "/",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-0.png"
+    },
+    {
+      "route": "/courses",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-1.png"
+    },
+    {
+      "route": "/courses/python",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-2.png"
+    },
+    {
+      "route": "/courses/dsa",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-3.png"
+    },
+    {
+      "route": "/courses/c-pointers",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-4.png"
+    },
+    {
+      "route": "/courses/sql-postgresql",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-5.png"
+    },
+    {
+      "route": "/login",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-6.png"
+    },
+    {
+      "route": "/signup",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-7.png"
+    },
+    {
+      "route": "/forgot-password",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-8.png"
+    },
+    {
+      "route": "/dashboard",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-9.png"
+    },
+    {
+      "route": "/my-learning",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-10.png"
+    },
+    {
+      "route": "/profile",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-11.png"
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=dsa-1",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-12.png"
+    },
+    {
+      "route": "/workspace/mobile",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-13.png"
+    },
+    {
+      "route": "/workspace?course=c-pointers&lesson=c-8",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-14.png"
+    },
+    {
+      "route": "/workspace?course=sql-postgresql&lesson=sql-6",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-15.png"
+    },
+    {
+      "route": "/practice",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-16.png"
+    },
+    {
+      "route": "/notifications",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-17.png"
+    },
+    {
+      "route": "/internships",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-18.png"
+    },
+    {
+      "route": "/internships/applications",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-19.png"
+    },
+    {
+      "route": "/support",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-20.png"
+    },
+    {
+      "route": "/pricing",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-21.png"
+    },
+    {
+      "route": "/checkout",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-22.png"
+    },
+    {
+      "route": "/admin",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-23.png"
+    },
+    {
+      "route": "/admin/courses",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-24.png"
+    },
+    {
+      "route": "/admin/internships",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-25.png"
+    },
+    {
+      "route": "/admin/settings",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-26.png"
+    },
+    {
+      "route": "/visualize/bubble-sort",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-27.png"
+    },
+    {
+      "route": "/visualize/stack-queue-linked-list",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-28.png"
+    },
+    {
+      "route": "/visualize/binary-trees-graph-traversal",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-29.png"
+    },
+    {
+      "route": "/visualize/python-tracing",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-30.png"
+    },
+    {
+      "route": "/visualize/c-pointers",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-31.png"
+    },
+    {
+      "route": "/visualize/sql-joins",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-32.png"
+    },
+    {
+      "route": "/visualize/postgresql",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-33.png"
+    },
+    {
+      "route": "/does-not-exist",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-34.png"
+    },
+    {
+      "route": "/workspace?course=unknown",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-35.png"
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=unknown",
+      "width": 320,
+      "height": 568,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/320-36.png"
+    },
+    {
+      "route": "/",
+      "width": 844,
+      "height": 390,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/844-0.png"
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=dsa-1",
+      "width": 844,
+      "height": 390,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/844-12.png"
+    },
+    {
+      "route": "/visualize/stack-queue-linked-list",
+      "width": 844,
+      "height": 390,
+      "status": "PASS",
+      "overflow": false,
+      "screenshot": "evidence/after/844-28.png"
+    }
+  ],
+  "accessibility": [
+    {
+      "route": "/",
+      "violations": []
+    },
+    {
+      "route": "/workspace?course=dsa&lesson=dsa-1",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "fgColor": "#2563eb",
+                    "bgColor": "#dbe1ff",
+                    "contrastRatio": 3.99,
+                    "fontSize": "9.0pt (12px)",
+                    "fontWeight": "normal",
+                    "messageKey": null,
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<button type=\"button\" class=\"px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border transition-colors bg-primary-fixed border-primary text-primary\">23</button>",
+                      "target": [
+                        ".border-primary"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element has insufficient color contrast of 3.99 (foreground color: #2563eb, background color: #dbe1ff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<button type=\"button\" class=\"px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border transition-colors bg-primary-fixed border-primary text-primary\">23</button>",
+              "target": [
+                ".border-primary"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.99 (foreground color: #2563eb, background color: #dbe1ff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/support",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "fgColor": "#2563eb",
+                    "bgColor": "#e9edff",
+                    "contrastRatio": 4.43,
+                    "fontSize": "10.5pt (14px)",
+                    "fontWeight": "normal",
+                    "messageKey": null,
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a class=\"px-3 py-2 rounded-lg text-sm font-medium transition-colors bg-primary-fixed/60 text-primary font-semibold\" href=\"/support\">Support</a>",
+                      "target": [
+                        ".bg-primary-fixed\\/60"
+                      ]
+                    },
+                    {
+                      "html": "<header class=\"sticky top-0 z-40 glass-chrome border-b border-outline-variant/60\">",
+                      "target": [
+                        ".sticky"
+                      ]
+                    },
+                    {
+                      "html": "<div class=\"min-h-screen flex flex-col bg-background text-on-background\">",
+                      "target": [
+                        ".min-h-screen"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element has insufficient color contrast of 4.43 (foreground color: #2563eb, background color: #e9edff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<a class=\"px-3 py-2 rounded-lg text-sm font-medium transition-colors bg-primary-fixed/60 text-primary font-semibold\" href=\"/support\">Support</a>",
+              "target": [
+                ".bg-primary-fixed\\/60"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.43 (foreground color: #2563eb, background color: #e9edff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/visualize/stack-queue-linked-list",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "fgColor": "#2563eb",
+                    "bgColor": "#dbe1ff",
+                    "contrastRatio": 3.99,
+                    "fontSize": "10.5pt (14px)",
+                    "fontWeight": "normal",
+                    "messageKey": null,
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"px-4 py-2.5 rounded-lg border text-center font-mono text-sm font-semibold flex items-center justify-between transition-all bg-primary-fixed border-primary text-primary depth-cell-active\">",
+                      "target": [
+                        ".border-primary"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element has insufficient color contrast of 3.99 (foreground color: #2563eb, background color: #dbe1ff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"tabular-nums\">38</span>",
+              "target": [
+                ".border-primary > .tabular-nums"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.99 (foreground color: #2563eb, background color: #dbe1ff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "fgColor": "#2563eb",
+                    "bgColor": "#dbe1ff",
+                    "contrastRatio": 3.99,
+                    "fontSize": "7.5pt (10px)",
+                    "fontWeight": "bold",
+                    "messageKey": null,
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"px-4 py-2.5 rounded-lg border text-center font-mono text-sm font-semibold flex items-center justify-between transition-all bg-primary-fixed border-primary text-primary depth-cell-active\">",
+                      "target": [
+                        ".border-primary"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element has insufficient color contrast of 3.99 (foreground color: #2563eb, background color: #dbe1ff, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"text-[10px] uppercase font-sans font-bold\">TOP</span>",
+              "target": [
+                ".text-\\[10px\\]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.99 (foreground color: #2563eb, background color: #dbe1ff, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "failedRequests": [
+    {
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/47D1E95F-B3B4-4753-AF4E-D652440A0D3A/45932CC8-F5A0-457D-A104-5F1F271A88A7/to/abn.statInfo?tm=2026-12-12T04%3A29%3A38.906Z",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://gc.kis.v2.scr.kaspersky-labs.com/47D1E95F-B3B4-4753-AF4E-D652440A0D3A/D157D55A-F889-46E4-95C3-FA5F65079A81/longpooling?get&nocache=12a0e&tm=2026-12-12T04%3A30%3A46.843Z",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://gc.kis.v2.scr.kaspersky-labs.com/47D1E95F-B3B4-4753-AF4E-D652440A0D3A/89E7B029-52FA-4CA0-817C-47D7B49C1C9E/longpooling?get&nocache=11bb6&tm=2026-12-12T04%3A30%3A48.583Z",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://static.ads-twitter.com/uwt.js",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://px.ads.linkedin.com/wa/?medium=fetch&fmt=g",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://www.google.com/ccm/collect?rcb=2&frm=0&apvc=1&auid=282620596.1797049861&dt=Log2Base2%20%7C%20World%27s%20First%20Visual%20Learning%20Platform&tid=AW-449769229&en=page_view&dl=https%3A%2F%2Flog2base2.com%2F&scrsrc=www.googletagmanager.com&rnd=415502262.1797049861&navt=n&npa=0&did=dNjAwYj&gdid=dNjAwYj&_tu=CA&gtm=45be6c91v896122126za208xecxf1&gcs=G111&gcd=13v3v3v3v5l1&dma=0&tag_exp=115938466~115938469~117776796~118012009~118131808~120213116~120385422~123322201~124706729~124706737~124896446&tft=1797049861334&tfd=11599&tids=AW-449769229&fmt=8",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://www.google.com/rmkt/collect/449769229/?random=1797049861297&cv=11&fst=1797049861297&fmt=8&bg=ffffff&guid=ON&async=1&en=view_item&gtm=45be6c91v896122126za200xecxf1&gcd=13v3v3v3v5l1&dma=0&tag_exp=115938466~115938469~117776796~118012009~118131808~120213116~120385422~123322201~124706729~124706737~124896446&u_w=720&u_h=450&url=https%3A%2F%2Flog2base2.com%2F&rcb=2&frm=0&tiba=Log2Base2%20%7C%20World%27s%20First%20Visual%20Learning%20Platform&did=dNjAwYj&gdid=dNjAwYj&value=4999&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=282620596.1797049861&uaa=x86&uab=64&uafvl=Not%253AA-Brand%3B8.0.0.0%7CChromium%3B156.0.8078.4&uamb=0&uam=&uap=Windows&uapv=19.0.0&uaw=0&_tu=CA&data=event%3Dview_item%3Bgoogle_business_vertical%3Deducation%3Bid%3DHOME&ept=68&gcp=5",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://www.google.com/rmkt/collect/449769229/?random=1797049861194&cv=11&fst=1797049861194&fmt=8&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be6c91v896122126za208xecxf1&gcd=13v3v3v3v5l1&dma=0&tag_exp=115938466~115938469~117776796~118012009~118131808~120213116~120385422~123322201~124706729~124706737~124896446&u_w=720&u_h=450&url=https%3A%2F%2Flog2base2.com%2F&rcb=2&frm=0&tiba=Log2Base2%20%7C%20World%27s%20First%20Visual%20Learning%20Platform&did=dNjAwYj&gdid=dNjAwYj&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=282620596.1797049861&uaa=x86&uab=64&uafvl=Not%253AA-Brand%3B8.0.0.0%7CChromium%3B156.0.8078.4&uamb=0&uam=&uap=Windows&uapv=19.0.0&uaw=0&_tu=CA&data=event%3Dgtag.config&ept=68&gcp=5",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://www.google.com/ccm/collect?rcb=2&frm=0&apvc=0&auid=282620596.1797049861&dt=Log2Base2%20%7C%20World%27s%20First%20Visual%20Learning%20Platform&tid=AW-449769229&en=view_item&dl=https%3A%2F%2Flog2base2.com%2F&scrsrc=www.googletagmanager.com&rnd=415502262.1797049861&navt=n&npa=0&ep.value=4999&did=dNjAwYj&gdid=dNjAwYj&_tu=CA&gtm=45be6c91v896122126za200xecxf1&gcs=G111&gcd=13v3v3v3v5l1&dma=0&tag_exp=115938466~115938469~117776796~118012009~118131808~120213116~120385422~123322201~124706729~124706737~124896446&tft=1797049861338&tfd=11603&tids=AW-449769229&fmt=8",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "reducedMotion": true,
+  "zoomReflowOverflow": false,
+  "deployed": [
+    {
+      "url": "https://codeviz-roan.vercel.app/courses",
+      "status": 404,
+      "title": "404: NOT_FOUND",
+      "text": "This page doesn’t exist\n\nIt may have been moved, removed, or never existed.\n\n404 NOT_FOUND\n\nbom1::8vgzq-1797049845720-300c4ab61497\n\nVIEW DOCUMENTATION\nCOPY DEBUG PROMPT"
+    },
+    {
+      "url": "https://codeviz-roan.vercel.app/workspace?course=dsa&lesson=dsa-1",
+      "status": 404,
+      "title": "404: NOT_FOUND",
+      "text": "This page doesn’t exist\n\nIt may have been moved, removed, or never existed.\n\nGo back\n\n404 NOT_FOUND\n\nbom1::9h9h4-1797049847472-51a42837a6a1\n\nVIEW DOCUMENTATION\nCOPY DEBUG PROMPT"
+    },
+    {
+      "url": "https://log2base2.com/",
+      "error": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://log2base2.com/\", waiting until \"load\"\u001b[22m\n"
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StudentSidebarLayout } from '../components/StudentSidebarLayout';
-import { COURSES } from '../data/catalog';
+import { TopicVisual } from '../components/TopicVisual';
+import { COURSES, getContinueLesson, getCourseStats } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
 
 export const MyLearningPage: React.FC = () => {
@@ -21,13 +22,13 @@ export const MyLearningPage: React.FC = () => {
             <h1 className="font-display-lg-mobile sm:font-display-lg text-display-lg-mobile sm:text-display-lg text-on-surface">
               My Learning
             </h1>
-            <p className="text-body-base text-on-surface-variant mt-1">
-              Manage your enrolled tracks, saved courses, and local progress.
+            <p className="text-sm text-on-surface-variant mt-1">
+              Your enrolled courses, saved tracks, and next lessons.
             </p>
           </div>
           <Link
             to="/courses"
-            className="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold hover:bg-primary"
+            className="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold hover:bg-primary active:scale-[0.97] transition-transform duration-100"
           >
             Browse Catalog
           </Link>
@@ -39,7 +40,7 @@ export const MyLearningPage: React.FC = () => {
             onClick={() => setTab('enrolled')}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
               tab === 'enrolled'
-                ? 'bg-primary-fixed text-primary'
+                ? 'bg-primary-fixed text-primary-ink'
                 : 'text-on-surface-variant hover:bg-surface-container-low'
             }`}
           >
@@ -50,7 +51,7 @@ export const MyLearningPage: React.FC = () => {
             onClick={() => setTab('bookmarked')}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
               tab === 'bookmarked'
-                ? 'bg-secondary-fixed text-secondary'
+                ? 'bg-secondary-fixed text-secondary-ink'
                 : 'text-on-surface-variant hover:bg-surface-container-low'
             }`}
           >
@@ -75,24 +76,24 @@ export const MyLearningPage: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {list.map((course) => {
-              const allIds = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
-              const done = allIds.filter((id) => state.completedLessons.includes(id)).length;
-              const pct = allIds.length > 0 ? Math.round((done / allIds.length) * 100) : 0;
+              const stats = getCourseStats(course, state.completedLessons);
+              const nextLesson = getContinueLesson(course, state.completedLessons);
               const bookmarked = state.bookmarkedCourses.includes(course.slug);
 
               return (
                 <div
                   key={course.slug}
-                  className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between space-y-4"
+                  className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col justify-between space-y-4 depth-card"
                 >
-                  <div>
+                  <div className="space-y-3">
+                    <TopicVisual slug={course.slug} />
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
-                          <span className="material-symbols-outlined">{course.icon}</span>
+                        <div className="w-10 h-10 rounded-lg bg-primary-fixed text-primary-ink flex items-center justify-center depth-cell">
+                          <span aria-hidden="true" className="material-symbols-outlined">{course.icon}</span>
                         </div>
                         <div>
-                          <div className="text-xs font-semibold text-primary uppercase">{course.category}</div>
+                          <div className="text-xs font-semibold text-primary-ink uppercase">{course.category}</div>
                           <h2 className="font-title-sm text-title-sm text-on-surface">{course.title}</h2>
                         </div>
                       </div>
@@ -102,30 +103,32 @@ export const MyLearningPage: React.FC = () => {
                         aria-label="Toggle bookmark"
                         className="p-1.5 rounded-lg hover:bg-surface-container-low"
                       >
-                        <span className={`material-symbols-outlined ${bookmarked ? 'fill-icon text-secondary' : 'text-outline'}`}>
+                        <span className={`material-symbols-outlined ${bookmarked ? 'fill-icon text-secondary' : 'text-on-surface-variant'}`}>
                           bookmark
                         </span>
                       </button>
                     </div>
-                    <p className="text-sm text-on-surface-variant mt-3">{course.subtitle}</p>
+                    <p className="text-xs sm:text-sm text-on-surface-variant">{course.subtitle}</p>
                   </div>
 
                   <div className="space-y-3">
                     <div>
                       <div className="flex justify-between text-xs text-on-surface-variant mb-1">
-                        <span>{done} / {allIds.length} lessons completed</span>
-                        <span className="font-mono font-semibold tabular-nums">{pct}%</span>
+                        <span>
+                          {stats.completedCount} / {stats.completableLessons} available lessons
+                        </span>
+                        <span className="font-mono font-semibold tabular-nums">{stats.progressPct}%</span>
                       </div>
                       <div className="h-2 rounded-full bg-surface-container overflow-hidden">
-                        <div className="h-full bg-primary-container rounded-full" style={{ width: `${pct}%` }} />
+                        <div className="h-full bg-primary-container rounded-full" style={{ width: `${stats.progressPct}%` }} />
                       </div>
                     </div>
                     <div className="flex items-center justify-between pt-2 border-t border-outline-variant/60">
-                      <Link to={course.visualizerRoute} className="text-xs font-semibold text-secondary hover:underline">
-                        Open Visualizer
+                      <Link to={`/courses/${course.slug}`} className="text-xs font-semibold text-secondary-ink hover:underline">
+                        View Syllabus
                       </Link>
                       <Link
-                        to={`/courses/${course.slug}`}
+                        to={nextLesson?.route || `/courses/${course.slug}`}
                         className="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
                       >
                         Continue Learning

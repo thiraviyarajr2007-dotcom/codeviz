@@ -34,7 +34,7 @@ export const PublicNavbar: React.FC = () => {
                 to={item.to}
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   isActive(item.to)
-                    ? 'bg-primary-fixed/60 text-primary font-semibold'
+                    ? 'bg-primary-fixed/60 text-primary-ink font-semibold'
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low'
                 }`}
               >
@@ -50,7 +50,7 @@ export const PublicNavbar: React.FC = () => {
             aria-label="Notifications"
             className="relative p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors"
           >
-            <span className="material-symbols-outlined text-[20px]">notifications</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">notifications</span>
             {unreadCount > 0 && (
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container" />
             )}
@@ -62,7 +62,7 @@ export const PublicNavbar: React.FC = () => {
                 to="/dashboard"
                 className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold hover:bg-primary transition-colors shadow-sm active:scale-[0.97]"
               >
-                <span className="material-symbols-outlined text-[18px]">dashboard</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">dashboard</span>
                 <span>Dashboard</span>
               </Link>
               <Link
@@ -96,7 +96,7 @@ export const PublicNavbar: React.FC = () => {
             aria-expanded={mobileOpen}
             className="md:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low"
           >
-            <span className="material-symbols-outlined">{mobileOpen ? 'close' : 'menu'}</span>
+            <span aria-hidden="true" className="material-symbols-outlined">{mobileOpen ? 'close' : 'menu'}</span>
           </button>
         </div>
       </div>
@@ -110,7 +110,7 @@ export const PublicNavbar: React.FC = () => {
               onClick={() => setMobileOpen(false)}
               className={`block px-3 py-2.5 rounded-lg text-sm font-medium ${
                 isActive(item.to)
-                  ? 'bg-primary-fixed/60 text-primary font-semibold'
+                  ? 'bg-primary-fixed/60 text-primary-ink font-semibold'
                   : 'text-on-surface-variant hover:bg-surface-container-low'
               }`}
             >

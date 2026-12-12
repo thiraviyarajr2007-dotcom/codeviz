@@ -39,7 +39,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <div className="max-w-md w-full bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4 text-center shadow-sm">
-          <span className="material-symbols-outlined text-[40px] text-error">lock</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[40px] text-error">lock</span>
           <h1 className="font-headline-md text-headline-md text-on-surface">
             Admin Authorization Required
           </h1>

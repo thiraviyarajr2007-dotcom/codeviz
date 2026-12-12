@@ -66,13 +66,13 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-surface text-on-surface font-body-base antialiased min-h-screen flex flex-col justify-center items-center px-4 py-10">
+    <div className="viz-grid-bg text-on-surface font-body-base antialiased min-h-screen flex flex-col justify-center items-center px-4 py-10">
       <main className="w-full max-w-[420px] flex flex-col items-center">
         <div className="mb-6">
           <BrandLogo to="/" size="lg" />
         </div>
 
-        <div className="w-full bg-surface-container-lowest border border-outline-variant/70 rounded-xl p-6 sm:p-8 animate-fade-slide-in shadow-md">
+        <div className="w-full bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-6 sm:p-8 animate-fade-slide-in hero-stage">
           <div className="text-center mb-6">
             <h1 className="font-headline-md text-headline-md text-on-surface mb-1">Welcome back</h1>
             <p className="text-sm text-on-surface-variant">
@@ -98,7 +98,7 @@ export const LoginPage: React.FC = () => {
                 Email
               </label>
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">
+                <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">
                   mail
                 </span>
                 <input
@@ -122,13 +122,13 @@ export const LoginPage: React.FC = () => {
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-medium text-primary hover:underline"
+                  className="text-xs font-medium text-primary-ink hover:underline"
                 >
                   Forgot password?
                 </Link>
               </div>
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">
+                <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">
                   lock
                 </span>
                 <input
@@ -148,7 +148,7 @@ export const LoginPage: React.FC = () => {
                   aria-label="Toggle password visibility"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-1 rounded"
                 >
-                  <span className="material-symbols-outlined text-[18px]">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
                     {showPassword ? 'visibility_off' : 'visibility'}
                   </span>
                 </button>
@@ -197,7 +197,7 @@ export const LoginPage: React.FC = () => {
 
         <p className="mt-6 text-xs text-on-surface-variant text-center">
           Don&apos;t have an account?{' '}
-          <Link to="/signup" className="font-semibold text-primary hover:underline">
+          <Link to="/signup" className="font-semibold text-primary-ink hover:underline">
             Sign up
           </Link>
         </p>

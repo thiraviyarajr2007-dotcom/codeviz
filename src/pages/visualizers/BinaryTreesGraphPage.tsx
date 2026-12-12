@@ -98,7 +98,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
               setStepIndex(0);
             }}
             className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
-              mode === 'bfs' ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-on-surface-variant'
+              mode === 'bfs' ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
             }`}
           >
             BFS (Queue)
@@ -111,7 +111,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
               setStepIndex(0);
             }}
             className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
-              mode === 'dfs' ? 'bg-surface-container-lowest text-secondary shadow-sm' : 'text-on-surface-variant'
+              mode === 'dfs' ? 'bg-surface-container-lowest text-secondary-ink shadow-sm' : 'text-on-surface-variant'
             }`}
           >
             DFS (Pre-order)
@@ -120,7 +120,10 @@ export const BinaryTreesGraphPage: React.FC = () => {
       }
     >
       <div className="space-y-5">
-        <div className="bg-surface-container-low rounded-xl border border-outline-variant p-4 flex justify-center">
+        <div className="bg-surface-container-low rounded-xl border border-outline-variant p-4 flex flex-col items-center gap-2">
+          <div className="text-[11px] font-medium text-on-surface-variant">
+            Curated 7-node Binary Tree Simulation (BFS Queue vs Pre-order DFS Stack)
+          </div>
           <svg viewBox="0 0 400 225" className="w-full max-w-[460px] h-auto" role="img" aria-label="Binary tree traversal diagram">
             {TREE_NODES.map((n) => (
               <React.Fragment key={`edges-${n.id}`}>
@@ -168,7 +171,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
             <span className="font-semibold text-on-surface-variant uppercase block mb-1">Visited Order</span>
-            <span className="font-mono font-semibold text-primary">
+            <span className="font-mono font-semibold text-primary-ink">
               [{step.visited.join(' → ')}]
             </span>
           </div>
@@ -176,7 +179,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
             <span className="font-semibold text-on-surface-variant uppercase block mb-1">
               {mode === 'bfs' ? 'Queue Frontier' : 'Call Stack'}
             </span>
-            <span className="font-mono font-semibold text-secondary">
+            <span className="font-mono font-semibold text-secondary-ink">
               [{step.frontier.join(', ')}]
             </span>
           </div>

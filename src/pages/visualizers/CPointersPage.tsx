@@ -105,7 +105,7 @@ export const CPointersPage: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-label-caps font-label-caps text-primary uppercase">Stack Frame (main)</span>
+            <span className="text-label-caps font-label-caps text-primary-ink uppercase">Stack Frame (main)</span>
             <span className="text-xs font-mono text-outline">High → Low</span>
           </div>
           <div className="space-y-2.5">
@@ -114,15 +114,15 @@ export const CPointersPage: React.FC = () => {
                 key={slot.name}
                 className={`p-3 rounded-xl border ${
                   slot.isPointer
-                    ? 'bg-secondary-fixed/50 border-secondary/40'
-                    : 'bg-surface-container-low border-outline-variant'
+                    ? 'bg-secondary-fixed/50 border-secondary/40 depth-cell-active'
+                    : 'bg-surface-container-low border-outline-variant depth-cell'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-mono mb-1">
                   <span className="font-bold text-on-surface">{slot.name}</span>
-                  <span className="text-secondary">{slot.addr}</span>
+                  <span className="text-secondary-ink">{slot.addr}</span>
                 </div>
-                <div className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-mono text-sm font-semibold text-primary">
+                <div className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-mono text-sm font-semibold text-primary-ink">
                   {slot.val}
                 </div>
               </div>
@@ -132,7 +132,7 @@ export const CPointersPage: React.FC = () => {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-label-caps font-label-caps text-secondary uppercase">Heap Segment</span>
+            <span className="text-label-caps font-label-caps text-secondary-ink uppercase">Heap Segment</span>
             <span className="text-xs font-mono text-outline">malloc / free</span>
           </div>
           {step.heap.length === 0 ? (
@@ -145,12 +145,12 @@ export const CPointersPage: React.FC = () => {
                 key={blk.addr}
                 className={`p-4 rounded-xl border ${
                   blk.freed
-                    ? 'bg-error-container/40 border-error/40 opacity-75'
-                    : 'bg-secondary-fixed/40 border-secondary'
+                    ? 'bg-error-container/40 border-error/40 opacity-75 depth-cell'
+                    : 'bg-secondary-fixed/40 border-secondary depth-cell-active'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-mono mb-2">
-                  <span className="font-semibold text-secondary">{blk.addr}</span>
+                  <span className="font-semibold text-secondary-ink">{blk.addr}</span>
                   <span className="text-on-surface-variant">{blk.label}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">

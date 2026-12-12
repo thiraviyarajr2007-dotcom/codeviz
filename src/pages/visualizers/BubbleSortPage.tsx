@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { VisualizerShell } from '../../components/VisualizerShell';
 
 interface SortStep {
@@ -50,6 +51,8 @@ function buildBubbleSortSteps(initial: number[]): SortStep[] {
         note: `Compare arr[${j}] (${arr[j]}) and arr[${j + 1}] (${arr[j + 1]}).`,
       });
       if (arr[j] > arr[j + 1]) {
+        const left = arr[j];
+        const right = arr[j + 1];
         [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
         swaps++;
         steps.push({
@@ -60,7 +63,7 @@ function buildBubbleSortSteps(initial: number[]): SortStep[] {
           line: 5,
           comparisons,
           swaps,
-          note: `Swap! ${arr[j + 1]} > ${arr[j]}, so they trade places.`,
+          note: `Swap! ${left} > ${right}, so they trade places.`,
         });
       }
     }
@@ -80,16 +83,62 @@ function buildBubbleSortSteps(initial: number[]): SortStep[] {
   return steps;
 }
 
+/** Validate a shared ?input= value with the same rules as the custom form. */
+export function parseBubbleSortInputParam(raw: string | null): number[] | null {
+  if (!raw || raw.length > 64) return null;
+  const parsed = raw
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map((s) => Number(s));
+  if (parsed.length < 2 || parsed.length > 8 || parsed.some((n) => !Number.isInteger(n) || n < 1 || n > 99)) {
+    return null;
+  }
+  return parsed;
+}
+
 export const BubbleSortPage: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sharedInput = parseBubbleSortInputParam(searchParams.get('input'));
+  const sharedStep = Number(searchParams.get('step'));
+
   const [presetKey, setPresetKey] = useState<string>('Classic [5, 1, 4, 2, 8]');
-  const [stepIndex, setStepIndex] = useState(0);
+  const [customArray, setCustomArray] = useState<number[] | null>(sharedInput);
+  const [customInput, setCustomInput] = useState(sharedInput ? sharedInput.join(', ') : '5, 1, 4, 2, 8');
+  const [inputError, setInputError] = useState(
+    searchParams.has('input') && !sharedInput ? 'Shared input was invalid and ignored. Enter 2 to 8 integers between 1 and 99.' : ''
+  );
+  const [stepIndex, setStepIndex] = useState(Number.isInteger(sharedStep) && sharedStep > 0 ? sharedStep : 0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
 
-  const steps = useMemo(() => buildBubbleSortSteps(PRESETS[presetKey]), [presetKey]);
+  const activeInput = customArray ?? PRESETS[presetKey];
+  const steps = useMemo(() => buildBubbleSortSteps(activeInput), [activeInput]);
   const safeIdx = Math.min(stepIndex, steps.length - 1);
   const step = steps[safeIdx];
   const maxVal = Math.max(...step.array, 1);
+
+  const writeShareParams = (input: number[], stepIdx: number) => {
+    setSearchParams({ input: input.join(','), step: String(stepIdx) }, { replace: true });
+  };
+
+  const handleStepChange = (idx: number) => {
+    setStepIndex(idx);
+    writeShareParams(activeInput, idx);
+  };
+
+  const applyCustomArray = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = parseBubbleSortInputParam(customInput);
+    if (!parsed) {
+      setInputError('Enter 2 to 8 integers between 1 and 99.');
+      return;
+    }
+    setInputError('');
+    setPlaying(false);
+    setCustomArray(parsed);
+    setStepIndex(0);
+    writeShareParams(parsed, 0);
+  };
 
   const codeLines = [
     'def bubble_sort(arr):',
@@ -109,33 +158,60 @@ export const BubbleSortPage: React.FC = () => {
       totalSteps={steps.length}
       playing={playing}
       speed={speed}
-      onStepChange={(idx) => setStepIndex(idx)}
+      onStepChange={handleStepChange}
       onTogglePlay={() => setPlaying((p) => !p)}
       onReset={() => {
         setPlaying(false);
         setStepIndex(0);
+        writeShareParams(activeInput, 0);
       }}
       onSpeedChange={setSpeed}
       codeLines={codeLines}
       activeLine={step.line}
       explanation={step.note}
+      modeLabel="Input-Driven Simulation"
       extraControls={
-        <select
-          aria-label="Select input array preset"
-          value={presetKey}
-          onChange={(e) => {
-            setPlaying(false);
-            setPresetKey(e.target.value);
-            setStepIndex(0);
-          }}
-          className="rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium py-1 px-2.5"
-        >
-          {Object.keys(PRESETS).map((k) => (
-            <option key={k} value={k}>
-              {k}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Select input array preset"
+            value={customArray ? '__custom__' : presetKey}
+            onChange={(e) => {
+              if (e.target.value === '__custom__') return;
+              setPlaying(false);
+              setCustomArray(null);
+              setInputError('');
+              setPresetKey(e.target.value);
+              setCustomInput(PRESETS[e.target.value].join(', '));
+              setStepIndex(0);
+              writeShareParams(PRESETS[e.target.value], 0);
+            }}
+            className="rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium py-1 px-2.5"
+          >
+            {Object.keys(PRESETS).map((k) => (
+              <option key={k} value={k}>
+                {k}
+              </option>
+            ))}
+            {customArray && <option value="__custom__">Custom [{customArray.join(', ')}]</option>}
+          </select>
+          <form onSubmit={applyCustomArray} className="flex items-center gap-1.5">
+            <input
+              type="text"
+              aria-label="Custom array values"
+              value={customInput}
+              onChange={(e) => setCustomInput(e.target.value)}
+              placeholder="e.g. 8, 3, 5, 1"
+              className="w-32 sm:w-36 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-mono py-1 px-2"
+            />
+            <button
+              type="submit"
+              className="px-2.5 py-1 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold hover:bg-secondary-fixed-dim/70 active:scale-[0.97] transition-transform duration-100"
+            >
+              Apply
+            </button>
+          </form>
+          {inputError && <span className="text-[11px] text-error font-medium">{inputError}</span>}
+        </div>
       }
     >
       <div className="space-y-6">
@@ -144,10 +220,10 @@ export const BubbleSortPage: React.FC = () => {
             Bar Visualization
           </span>
           <div className="flex items-center gap-3 text-xs font-mono">
-            <span className="px-2.5 py-1 rounded-full bg-primary-fixed text-primary font-semibold tabular-nums">
+            <span className="px-2.5 py-1 rounded-full bg-primary-fixed text-primary-ink font-semibold tabular-nums">
               Comparisons: {step.comparisons}
             </span>
-            <span className="px-2.5 py-1 rounded-full bg-secondary-fixed text-secondary font-semibold tabular-nums">
+            <span className="px-2.5 py-1 rounded-full bg-secondary-fixed text-secondary-ink font-semibold tabular-nums">
               Swaps: {step.swaps}
             </span>
           </div>
@@ -165,12 +241,12 @@ export const BubbleSortPage: React.FC = () => {
                 <div
                   className={`w-full rounded-t-lg transition-all duration-200 ${
                     isSorted
-                      ? 'bg-emerald-500'
+                      ? 'bg-emerald-500 depth-cell'
                       : isComparing && step.swapped
-                      ? 'bg-secondary-container'
+                      ? 'bg-secondary-container depth-cell-active'
                       : isComparing
-                      ? 'bg-primary-container'
-                      : 'bg-outline-variant'
+                      ? 'bg-primary-container depth-cell-active'
+                      : 'bg-outline-variant depth-cell'
                   }`}
                   style={{ height: `${Math.max(18, heightPct)}%` }}
                 />

@@ -1,18 +1,25 @@
 import React from 'react';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppProvider } from '../state/AppContext';
 import { AppRoutes } from '../App';
 
-function renderRoute(initialRoute: string) {
-  return render(
+async function renderRoute(initialRoute: string) {
+  const res = render(
     <AppProvider>
       <MemoryRouter initialEntries={[initialRoute]}>
         <AppRoutes />
       </MemoryRouter>
     </AppProvider>
   );
+  await waitFor(
+    () => {
+      expect(screen.queryByText('Loading workspace...')).not.toBeInTheDocument();
+    },
+    { timeout: 20000 }
+  );
+  return res;
 }
 
 describe('CodeViz Functional Prototype', () => {
@@ -52,49 +59,49 @@ describe('CodeViz Functional Prototype', () => {
     '/checkout',
   ];
 
-  it.each(allRoutes)('renders route %s without crashing', (route) => {
-    renderRoute(route);
+  it.each(allRoutes)('renders route %s without crashing', async (route) => {
+    await renderRoute(route);
     expect(document.body.textContent?.trim().length).toBeGreaterThan(20);
   });
 
-  it('steps through the Landing Page Binary Search preview', () => {
-    renderRoute('/');
+  it('steps through the Landing Page Binary Search preview', async () => {
+    await renderRoute('/');
     expect(screen.getByText('Step 1 of 4')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next Step' }));
     expect(screen.getByText('Step 2 of 4')).toBeInTheDocument();
   });
 
-  it('filters courses in the catalog', () => {
-    renderRoute('/courses');
+  it('filters courses in the catalog', async () => {
+    await renderRoute('/courses');
     const search = screen.getByLabelText('Search courses');
     fireEvent.change(search, { target: { value: 'PostgreSQL' } });
     expect(screen.getByText('SQL Joins & PostgreSQL Internals')).toBeInTheDocument();
     expect(screen.queryByText('C Pointers & Memory Allocation')).not.toBeInTheDocument();
   });
 
-  it('evaluates quiz answers and shows explanation', () => {
-    renderRoute('/practice');
+  it('evaluates quiz answers and shows explanation', async () => {
+    await renderRoute('/practice');
     fireEvent.click(screen.getByRole('radio', { name: /Index 3 \(value 18\)/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
     expect(screen.getByText('Correct!')).toBeInTheDocument();
   });
 
-  it('steps through Bubble Sort visualizer deterministically', () => {
-    renderRoute('/visualize/bubble-sort');
+  it('steps through Bubble Sort visualizer deterministically', async () => {
+    await renderRoute('/visualize/bubble-sort');
     expect(screen.getByText(/Step 1 \//)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next Step' }));
     expect(screen.getByText(/Step 2 \//)).toBeInTheDocument();
     expect(screen.getByText(/Comparisons: 1/)).toBeInTheDocument();
   });
 
-  it('keeps future revenue checkout disabled and inactive', () => {
-    renderRoute('/checkout');
+  it('keeps future revenue checkout disabled and inactive', async () => {
+    await renderRoute('/checkout');
     const payBtn = screen.getByRole('button', { name: /Payment Disabled/i });
     expect(payBtn).toBeDisabled();
   });
 
-  it('does not store passwords in localStorage on demo login', () => {
-    renderRoute('/login');
+  it('does not store passwords in localStorage on demo login', async () => {
+    await renderRoute('/login');
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'student@example.com' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret1234' } });
     fireEvent.click(screen.getByRole('button', { name: /Log in/i }));

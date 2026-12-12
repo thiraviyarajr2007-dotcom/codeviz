@@ -1,224 +1,72 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { VisualizerShell } from '../../components/VisualizerShell';
-
-interface PyStep {
-  line: number;
-  vars: { name: string; value: string; refAddr: string; changed?: boolean }[];
-  stdout: string[];
-  activeIdx: number | null;
-  note: string;
-}
-
-const PY_STEPS: PyStep[] = [
-  {
-    line: 1,
-    vars: [{ name: 'nums', value: '[2, 4, 6, 8]', refAddr: '0x104A20', changed: true }],
-    stdout: [],
-    activeIdx: null,
-    note: 'Create list object [2, 4, 6, 8] in heap and bind name nums to it.',
-  },
-  {
-    line: 2,
-    vars: [
-      { name: 'nums', value: '[2, 4, 6, 8]', refAddr: '0x104A20' },
-      { name: 'total', value: '0', refAddr: '0x100010', changed: true },
-    ],
-    stdout: [],
-    activeIdx: null,
-    note: 'Bind total to int object 0.',
-  },
-  {
-    line: 3,
-    vars: [
-      { name: 'nums', value: '[2, 4, 6, 8]', refAddr: '0x104A20' },
-      { name: 'total', value: '0', refAddr: '0x100010' },
-      { name: 'n', value: '2', refAddr: '0x100030', changed: true },
-    ],
-    stdout: [],
-    activeIdx: 0,
-    note: 'Iteration 1: loop variable n binds to nums[0] = 2.',
-  },
-  {
-    line: 4,
-    vars: [
-      { name: 'nums', value: '[2, 4, 6, 8]', refAddr: '0x104A20' },
-      { name: 'total', value: '2', refAddr: '0x100030', changed: true },
-      { name: 'n', value: '2', refAddr: '0x100030' },
-    ],
-    stdout: [],
-    activeIdx: 0,
-    note: 'total = 0 + 2 = 2. total rebinds to int object 2.',
-  },
-  {
-    line: 3,
-    vars: [
-      { name: 'nums', value: '[2, 4, 6, 8]', refAddr: '0x104A20' },
-      { name: 'total', value: '2', refAddr: '0x100030' },
-      { name: 'n', value: '4', refAddr: '0x100050', changed: true },
-    ],
-    stdout: [],
-    activeIdx: 1,
-    note: 'Iteration 2: n binds to nums[1] = 4.',
-  },
-  {
-    line: 4,
-    vars: [
-      { name: 'nums', value: '[2, 4, 6, 8]', refAddr: '0x104A20' },
-      { name: 'total', value: '6', refAddr: '0x100070', changed: true },
-      { name: 'n', value: '4', refAddr: '0x100050' },
-    ],
-    stdout: [],
-    activeIdx: 1,
-    note: 'total = 2 + 4 = 6.',
-  },
-  {
-    line: 3,
-    vars: [
-      { name: 'nums', value: '[2, 4, 6, 8]', refAddr: '0x104A20' },
-      { name: 'total', value: '6', refAddr: '0x100070' },
-      { name: 'n', value: '6', refAddr: '0x100070', changed: true },
-    ],
-    stdout: [],
-    activeIdx: 2,
-    note: 'Iteration 3: n binds to nums[2] = 6.',
-  },
-  {
-    line: 4,
-    vars: [
-      { name: 'nums', value: '[2, 4, 6, 8]', refAddr: '0x104A20' },
-      { name: 'total', value: '12', refAddr: '0x1000D0', changed: true },
-      { name: 'n', value: '6', refAddr: '0x100070' },
-    ],
-    stdout: [],
-    activeIdx: 2,
-    note: 'total = 6 + 6 = 12.',
-  },
-  {
-    line: 3,
-    vars: [
-      { name: 'nums', value: '[2, 4, 6, 8]', refAddr: '0x104A20' },
-      { name: 'total', value: '12', refAddr: '0x1000D0' },
-      { name: 'n', value: '8', refAddr: '0x100090', changed: true },
-    ],
-    stdout: [],
-    activeIdx: 3,
-    note: 'Iteration 4: n binds to nums[3] = 8.',
-  },
-  {
-    line: 4,
-    vars: [
-      { name: 'nums', value: '[2, 4, 6, 8]', refAddr: '0x104A20' },
-      { name: 'total', value: '20', refAddr: '0x100150', changed: true },
-      { name: 'n', value: '8', refAddr: '0x100090' },
-    ],
-    stdout: [],
-    activeIdx: 3,
-    note: 'total = 12 + 8 = 20.',
-  },
-  {
-    line: 5,
-    vars: [
-      { name: 'nums', value: '[2, 4, 6, 8]', refAddr: '0x104A20' },
-      { name: 'total', value: '20', refAddr: '0x100150' },
-      { name: 'n', value: '8', refAddr: '0x100090' },
-    ],
-    stdout: ['Sum = 20'],
-    activeIdx: null,
-    note: 'Loop finished! Print "Sum = 20" to stdout.',
-  },
-];
+import { PYTHON_EXAMPLES } from '../../data/courses/python/traceExamples';
 
 export const PythonTracingPage: React.FC = () => {
-  const [stepIndex, setStepIndex] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const selected = params.get('example') ?? 'loop';
+  const exampleId = Object.prototype.hasOwnProperty.call(PYTHON_EXAMPLES, selected) ? selected : 'loop';
+  return <PythonPlayer key={exampleId} exampleId={exampleId} selectExample={id => setParams({ example: id })} />;
+};
+
+function PythonPlayer({ exampleId, selectExample }: { exampleId: string; selectExample: (id: string) => void }) {
+  const example = PYTHON_EXAMPLES[exampleId];
+  const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
-
-  const step = PY_STEPS[stepIndex];
-  const codeLines = [
-    'nums = [2, 4, 6, 8]',
-    'total = 0',
-    'for n in nums:',
-    '  total += n',
-    'print(f"Sum = {total}")',
-  ];
-
+  const step = example.steps[index];
   return (
     <VisualizerShell
-      title="Python Variable Tracing & Loops"
-      trackLabel="Python Programming"
-      filename="loop_trace.py"
-      stepIndex={stepIndex}
-      totalSteps={PY_STEPS.length}
-      playing={playing}
-      speed={speed}
-      onStepChange={setStepIndex}
-      onTogglePlay={() => setPlaying((p) => !p)}
-      onReset={() => {
-        setPlaying(false);
-        setStepIndex(0);
-      }}
-      onSpeedChange={setSpeed}
-      codeLines={codeLines}
-      activeLine={step.line}
-      explanation={step.note}
+      title="Python Variable Tracing & Loops" trackLabel="Python Programming" filename={example.filename}
+      stepIndex={index} totalSteps={example.steps.length} playing={playing} speed={speed}
+      onStepChange={setIndex} onTogglePlay={() => setPlaying(p => !p)}
+      onReset={() => { setPlaying(false); setIndex(0); }} onSpeedChange={setSpeed}
+      codeLines={example.lines} activeLine={step.activeLine} explanation={step.note}
+      extraControls={
+        <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
+          Example
+          <select value={exampleId} onChange={e => selectExample(e.target.value)} className="min-h-11 rounded-lg border-outline-variant text-sm">
+            {Object.entries(PYTHON_EXAMPLES).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}
+          </select>
+        </label>
+      }
     >
       <div className="space-y-5">
-        <div>
-          <span className="text-label-caps font-label-caps text-on-surface-variant uppercase block mb-2">
-            List Object Elements
-          </span>
-          <div className="grid grid-cols-4 gap-2">
-            {[2, 4, 6, 8].map((val, idx) => (
-              <div
-                key={idx}
-                className={`p-3 rounded-lg border text-center font-mono ${
-                  step.activeIdx === idx
-                    ? 'bg-primary-fixed border-primary text-primary font-bold'
-                    : 'bg-surface-container-low border-outline-variant text-on-surface'
-                }`}
-              >
-                <div className="text-base">{val}</div>
-                <div className="text-[11px] opacity-70">[{idx}]</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <span className="text-label-caps font-label-caps text-on-surface-variant uppercase block mb-2">
-            Stack Frame Variables
-          </span>
-          <div className="border border-outline-variant rounded-xl overflow-hidden">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-surface-container-low text-xs text-on-surface-variant uppercase">
-                <tr>
-                  <th className="px-4 py-2.5">Name</th>
-                  <th className="px-4 py-2.5">Value</th>
-                  <th className="px-4 py-2.5">Object ID</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-outline-variant/60 font-mono text-xs">
-                {step.vars.map((v) => (
-                  <tr key={v.name} className={v.changed ? 'bg-primary-fixed/40' : ''}>
-                    <td className="px-4 py-2.5 font-semibold text-on-surface">{v.name}</td>
-                    <td className="px-4 py-2.5 text-primary font-semibold">{v.value}</td>
-                    <td className="px-4 py-2.5 text-secondary">{v.refAddr}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="p-3.5 rounded-xl bg-inverse-surface text-inverse-on-surface font-mono text-xs">
-          <div className="text-[10px] uppercase tracking-wider opacity-70 mb-1">stdout</div>
-          {step.stdout.length === 0 ? (
-            <span className="opacity-50">(waiting for print...)</span>
-          ) : (
-            step.stdout.map((line, i) => <div key={i}>{line}</div>)
-          )}
+        <h2 className="text-xl font-semibold tracking-tight">{step.label}</h2>
+        {step.lists?.map((list, objectIndex) => (
+          <section key={objectIndex} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
+            <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+              {list.names.map(name => <code key={name} className="rounded bg-secondary-fixed px-2 py-1 text-on-secondary-fixed">{name}</code>)}
+              <span>→ List {objectIndex + 1}</span>
+            </h3>
+            <ol start={0} className="mt-3 flex flex-wrap gap-2">
+              {list.values.map((value, i) => (
+                <li key={i} className={`min-w-14 rounded-lg border-b-4 p-2 text-center font-mono ${list.cursor === i ? 'bg-primary-fixed border-primary text-on-primary-fixed' : 'bg-surface-container-low border-outline-variant'}`}>
+                  <span className="block text-xs">[{i}]</span><strong>{value}</strong>
+                  {list.cursor === i && <span className="block text-xs">active</span>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+        {step.calls && <section aria-label="Function call frames" className="space-y-2">
+          <h3 className="text-sm font-semibold">Call stack · oldest first</h3>
+          {step.calls.length === 0 && <p className="text-sm">All frames returned</p>}
+          {step.calls.map(({ n, pending }) => <div key={n} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border border-outline-variant bg-surface-container-lowest p-3 ${pending ? '' : 'border-l-4 border-l-primary'}`}>
+            <code>tiles(n={n})</code><span className="text-sm">{pending ? `Waiting for ${pending}` : 'Active frame'}</span>
+          </div>)}
+        </section>}
+        {Object.keys(step.state).length > 0 && <dl className="grid grid-cols-2 gap-2">
+          {Object.entries(step.state).map(([key, value]) => <div key={key} className="rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
+            <dt className="font-mono text-sm text-on-surface-variant">{key}</dt><dd className="font-mono text-xl font-semibold">{value}</dd>
+          </div>)}
+        </dl>}
+        <div className="rounded-xl bg-inverse-surface p-4 text-inverse-on-surface">
+          <h3 className="mb-1 text-xs font-semibold">Standard output</h3>
+          <code className="text-sm">{step.output ?? 'No output yet'}</code>
         </div>
       </div>
     </VisualizerShell>
   );
-};
+}

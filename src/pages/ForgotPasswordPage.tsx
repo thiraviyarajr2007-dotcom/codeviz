@@ -35,13 +35,13 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-surface text-on-surface font-body-base antialiased min-h-screen flex flex-col justify-center items-center px-4 py-10">
+    <div className="viz-grid-bg text-on-surface font-body-base antialiased min-h-screen flex flex-col justify-center items-center px-4 py-10">
       <main className="w-full max-w-[420px] flex flex-col items-center">
         <div className="mb-6">
           <BrandLogo to="/" size="lg" />
         </div>
 
-        <div className="w-full bg-surface-container-lowest border border-outline-variant/70 rounded-xl p-6 sm:p-8 animate-fade-slide-in shadow-md">
+        <div className="w-full bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-6 sm:p-8 animate-fade-slide-in hero-stage">
           <div className="text-center mb-6">
             <h1 className="font-headline-md text-headline-md text-on-surface mb-1">Reset your password</h1>
             <p className="text-sm text-on-surface-variant">
@@ -113,7 +113,7 @@ export const ForgotPasswordPage: React.FC = () => {
 
         <p className="mt-6 text-xs text-on-surface-variant text-center">
           Remembered your password?{' '}
-          <Link to="/login" className="font-semibold text-primary hover:underline">
+          <Link to="/login" className="font-semibold text-primary-ink hover:underline">
             Back to Log in
           </Link>
         </p>

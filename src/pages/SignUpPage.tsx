@@ -47,13 +47,13 @@ export const SignUpPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-surface text-on-surface font-body-base antialiased min-h-screen flex flex-col justify-center items-center px-4 py-10">
+    <div className="viz-grid-bg text-on-surface font-body-base antialiased min-h-screen flex flex-col justify-center items-center px-4 py-10">
       <main className="w-full max-w-[440px] flex flex-col items-center">
         <div className="mb-6">
           <BrandLogo to="/" size="lg" />
         </div>
 
-        <div className="w-full bg-surface-container-lowest border border-outline-variant/70 rounded-xl p-6 sm:p-8 animate-fade-slide-in shadow-md">
+        <div className="w-full bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-6 sm:p-8 animate-fade-slide-in hero-stage">
           <div className="text-center mb-6">
             <h1 className="font-headline-md text-headline-md text-on-surface mb-1">Create your account</h1>
             <p className="text-sm text-on-surface-variant">
@@ -124,7 +124,7 @@ export const SignUpPage: React.FC = () => {
                   aria-label="Toggle password visibility"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-1"
                 >
-                  <span className="material-symbols-outlined text-[18px]">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
                     {showPassword ? 'visibility_off' : 'visibility'}
                   </span>
                 </button>
@@ -143,7 +143,7 @@ export const SignUpPage: React.FC = () => {
 
         <p className="mt-6 text-xs text-on-surface-variant text-center">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-primary hover:underline">
+          <Link to="/login" className="font-semibold text-primary-ink hover:underline">
             Log in
           </Link>
         </p>

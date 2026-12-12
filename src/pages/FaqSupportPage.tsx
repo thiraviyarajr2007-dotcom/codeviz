@@ -1,3 +1,4 @@
+import { COURSES } from '../data/catalog';
 import React, { useState } from 'react';
 import { PublicNavbar } from '../components/PublicNavbar';
 import { useAppState } from '../state/AppContext';
@@ -5,8 +6,8 @@ import { submitSupportRequestToFirestore } from '../lib/firestoreSync';
 
 const FAQS = [
   {
-    q: 'Are all 6 launch tracks really free?',
-    a: 'Yes. In the current launch phase, Python, DSA Linear, DSA Non-Linear, C Pointers, SQL, and PostgreSQL visualizers are 100% free. Future paid/pro plans are visibly marked as inactive.',
+    q: 'Are the available courses free?',
+    a: `All ${COURSES.length} currently available course collections are free. Six long-term tracks are planned; this does not mean six complete courses. Paid plans are inactive.`,
   },
   {
     q: 'How does the interactive visualization stepper work?',
@@ -18,7 +19,7 @@ const FAQS = [
   },
   {
     q: 'How are internship applications handled?',
-    a: 'When Firebase is configured and you are signed in, applications are persisted to Cloud Firestore under restrictive owner/admin rules. Without Firebase config, submissions stay in local demo browser state.',
+    a: 'All current internship listings are synthetic examples. Local demo applications never reach employers. Applications are disabled in configured account mode until real listings and integrations exist.',
   },
 ];
 
@@ -40,7 +41,7 @@ export const FaqSupportPage: React.FC = () => {
 
   const handleSupportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!subject.trim() || !message.trim()) return;
+    if (!subject.trim() || !message.trim()) { setError('Enter both a subject and a message.'); return; }
     setError('');
 
     if (isFirebaseConfigured) {
@@ -73,7 +74,7 @@ export const FaqSupportPage: React.FC = () => {
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 animate-fade-slide-in">
         <header className="space-y-2">
-          <span className="text-label-caps font-label-caps text-primary uppercase">Help Center</span>
+          <span className="text-label-caps font-label-caps text-primary-ink uppercase">Help Center</span>
           <h1 className="font-display-lg-mobile sm:font-display-lg text-display-lg-mobile sm:text-display-lg text-on-surface">
             FAQ &amp; Support
           </h1>
@@ -83,7 +84,7 @@ export const FaqSupportPage: React.FC = () => {
         </header>
 
         <div className="relative max-w-md">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
+          <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
             search
           </span>
           <input
@@ -96,33 +97,34 @@ export const FaqSupportPage: React.FC = () => {
           />
         </div>
 
-        <section className="space-y-3">
-          {filteredFaqs.map((item, idx) => {
-            const isOpen = openIdx === idx;
-            return (
-              <div key={item.q} className="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-surface-container-low"
-                >
-                  <span className="font-title-sm text-title-sm text-on-surface">{item.q}</span>
-                  <span className="material-symbols-outlined text-on-surface-variant">
-                    {isOpen ? 'expand_less' : 'expand_more'}
-                  </span>
-                </button>
-                {isOpen && (
-                  <div className="px-5 pb-4 pt-1 text-sm text-on-surface-variant border-t border-outline-variant/40">
-                    {item.a}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </section>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <section className="lg:col-span-7 space-y-3">
+            {filteredFaqs.map((item, idx) => {
+              const isOpen = openIdx === idx;
+              return (
+                <div key={item.q} className="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden depth-card">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenIdx(isOpen ? null : idx)}
+                    className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-surface-container-low"
+                  >
+                    <span className="font-title-sm text-title-sm text-on-surface">{item.q}</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant">
+                      {isOpen ? 'expand_less' : 'expand_more'}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-4 pt-2 text-sm text-on-surface-variant border-t border-outline-variant/40">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </section>
 
-        <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
+          <section className="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4 depth-card">
           <h2 className="font-headline-md text-headline-md text-on-surface">
             {isFirebaseConfigured ? 'Contact Support' : 'Contact Support (Demo Form)'}
           </h2>
@@ -184,7 +186,8 @@ export const FaqSupportPage: React.FC = () => {
               </button>
             </form>
           )}
-        </section>
+          </section>
+        </div>
       </main>
     </div>
   );

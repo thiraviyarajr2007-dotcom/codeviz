@@ -1,0 +1,182 @@
+[
+  {
+    "id": "MANUS-001",
+    "category": "Deployment",
+    "severity": "High",
+    "title": "SPA fallback routing for direct deep-link refreshes on Vercel",
+    "status": "Resolved",
+    "owner": "Prior/Verifier",
+    "evidence": "vercel.json rewrites /* to /index.html; verified in qaFixes.test.tsx"
+  },
+  {
+    "id": "MANUS-002",
+    "category": "Visualization",
+    "severity": "High",
+    "title": "PostgreSQL MVCC Step 3 visibility accuracy under READ COMMITTED",
+    "status": "Resolved",
+    "owner": "Prior/Verifier",
+    "evidence": "PostgresqlPage.tsx Step 3 marks v1 superseded and v2 visible; verified in qaFixes.test.tsx"
+  },
+  {
+    "id": "MANUS-003",
+    "category": "Visualization",
+    "severity": "Medium",
+    "title": "PostgreSQL B-Tree SVG parent-child connector edges",
+    "status": "Resolved",
+    "owner": "Prior/Verifier",
+    "evidence": "PostgresqlPage.tsx renders >=3 SVG line edges; verified in qaFixes.test.tsx"
+  },
+  {
+    "id": "MANUS-004",
+    "category": "Visualization",
+    "severity": "High",
+    "title": "Stack/Queue/Linked List stepper and manual ops synchronization",
+    "status": "Resolved",
+    "owner": "Prior/Verifier",
+    "evidence": "StackQueueLinkedListPage.tsx; verified in qaFixes.test.tsx"
+  },
+  {
+    "id": "MANUS-005",
+    "category": "Navigation",
+    "severity": "Medium",
+    "title": "Expose all 7 standalone visualizers on Landing Page",
+    "status": "Resolved",
+    "owner": "Prior/Verifier",
+    "evidence": "LandingPage.tsx & catalog.ts; verified in qaFixes.test.tsx"
+  },
+  {
+    "id": "MANUS-006",
+    "category": "Visualization",
+    "severity": "High",
+    "title": "Binary Search custom target input (0-99) and exact activeLine sync",
+    "status": "Resolved",
+    "owner": "engine-viz",
+    "evidence": "LessonWorkspacePage.tsx adds target input + while-loop line 3 steps"
+  },
+  {
+    "id": "MANUS-007",
+    "category": "Accessibility",
+    "severity": "Medium",
+    "title": "BrandLogo accessible label aligned with destination route",
+    "status": "Resolved",
+    "owner": "Prior/Verifier",
+    "evidence": "BrandLogo.tsx; verified in qaFixes.test.tsx"
+  },
+  {
+    "id": "MANUS-008",
+    "category": "Navigation",
+    "severity": "Medium",
+    "title": "Desktop View wayfinding from /workspace/mobile",
+    "status": "Resolved",
+    "owner": "Prior/Verifier",
+    "evidence": "LessonWorkspacePage.tsx; verified in qaFixes.test.tsx"
+  },
+  {
+    "id": "MANUS-009",
+    "category": "Curriculum",
+    "severity": "High",
+    "title": "Complete planned lesson c-8 (Debugging Leaks with Valgrind & ASan)",
+    "status": "Resolved",
+    "owner": "curriculum",
+    "evidence": "cPointersCourse.ts c-8 availability=available + visualSpec; verified in curriculum.test.tsx"
+  },
+  {
+    "id": "MANUS-010",
+    "category": "Curriculum",
+    "severity": "High",
+    "title": "Complete planned lesson sql-6 (Composite Indexes & EXPLAIN ANALYZE)",
+    "status": "Resolved",
+    "owner": "curriculum",
+    "evidence": "sqlPostgresCourse.ts sql-6 availability=available + visualSpec; verified in curriculum.test.tsx"
+  },
+  {
+    "id": "MANUS-011",
+    "category": "Curriculum",
+    "severity": "Medium",
+    "title": "C examples & problems NULL/overflow/header safety (F5)",
+    "status": "Resolved",
+    "owner": "curriculum",
+    "evidence": "cPointersCourse.ts (c-2/c-7) & cProblems.ts (c-prob-1..4) updated"
+  },
+  {
+    "id": "MANUS-012",
+    "category": "Curriculum",
+    "severity": "Medium",
+    "title": "SQL transaction examples FOR UPDATE/balance/isolation notes (F6)",
+    "status": "Resolved",
+    "owner": "curriculum",
+    "evidence": "sqlPostgresCourse.ts (sql-5) & sqlProblems.ts (sql-prob-3) updated"
+  },
+  {
+    "id": "MANUS-013",
+    "category": "Curriculum",
+    "severity": "Medium",
+    "title": "Expand DSA & SQL curriculum with original visual lessons",
+    "status": "Resolved",
+    "owner": "curriculum",
+    "evidence": "Added dsa-9, dsa-10, and sql-8 with simulation visualSpecs"
+  },
+  {
+    "id": "MANUS-014",
+    "category": "Visualization",
+    "severity": "High",
+    "title": "TraceEngineViewer Added/Changed/Removed/Unchanged variable diffing (F2)",
+    "status": "Resolved",
+    "owner": "engine-viz",
+    "evidence": "TraceEngineViewer.tsx renders non-color badges + before->after; verified in qaFixes.test.tsx"
+  },
+  {
+    "id": "MANUS-015",
+    "category": "Accessibility",
+    "severity": "Medium",
+    "title": "TraceEngineViewer keyboard ArrowLeft/ArrowRight ignores inputs (F8)",
+    "status": "Resolved",
+    "owner": "engine-viz",
+    "evidence": "TraceEngineViewer.tsx skips input/textarea/select/contentEditable"
+  },
+  {
+    "id": "MANUS-016",
+    "category": "Workspace",
+    "severity": "High",
+    "title": "Persist scratchpad draftCode per problemId with Reset button (F3)",
+    "status": "Resolved",
+    "owner": "engine-viz",
+    "evidence": "LessonWorkspacePage.tsx uses codeviz_draft_<id>; verified in qaFixes.test.tsx"
+  },
+  {
+    "id": "MANUS-017",
+    "category": "Visualization",
+    "severity": "Medium",
+    "title": "Shareable validated ?mode= query param on Stack/Queue/Linked List",
+    "status": "Resolved",
+    "owner": "engine-viz",
+    "evidence": "StackQueueLinkedListPage.tsx uses useSearchParams + parseModeParam"
+  },
+  {
+    "id": "MANUS-018",
+    "category": "State/Honesty",
+    "severity": "High",
+    "title": "Persist self-reported problem completion without claiming auto-grading (F4)",
+    "status": "Resolved",
+    "owner": "engine-viz",
+    "evidence": "AppContext.tsx completedProblems + toggleProblemComplete; honest UI label"
+  },
+  {
+    "id": "MANUS-019",
+    "category": "Workspace",
+    "severity": "High",
+    "title": "Honest Unavailable/Planned notice for invalid ?lesson= param (F7)",
+    "status": "Resolved",
+    "owner": "engine-viz",
+    "evidence": "LessonWorkspacePage.tsx renders Lesson not found notice; verified in qaFixes.test.tsx"
+  },
+  {
+    "id": "MANUS-020",
+    "category": "QA/Browser",
+    "severity": "Medium",
+    "title": "Live Chrome viewport screenshot verification across breakpoints",
+    "status": "Blocked",
+    "owner": "auditor",
+    "evidence": "Blocked because DevToolsActivePort is unavailable in sandbox; JSDOM tests passed (66/66 runnable)"
+  }
+]

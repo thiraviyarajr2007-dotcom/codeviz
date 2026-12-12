@@ -1,0 +1,341 @@
+[
+  {
+    "slug": "python",
+    "sectionCount": 8,
+    "moduleCount": 25,
+    "totalLessons": 27,
+    "completableLessons": 27,
+    "plannedLessons": 0,
+    "simulationLessons": 15,
+    "completedCount": 0,
+    "progressPct": 0,
+    "totalMinutes": 426,
+    "formattedDuration": "7h 6m",
+    "problemCount": 40,
+    "lessons": [
+      {
+        "id": "py-7",
+        "title": "Python Execution Order, print() & Comments",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-1",
+        "title": "Variable Assignment, Types & Object Binding",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-11",
+        "title": "input(), Type Conversion & f-Strings",
+        "availability": "available"
+      },
+      {
+        "id": "py-12",
+        "title": "Arithmetic Operators, Precedence & // vs /",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-13",
+        "title": "Comparisons & Boolean Expressions (and, or, not)",
+        "availability": "available"
+      },
+      {
+        "id": "py-8",
+        "title": "Conditionals: if, elif, else & Decision Flow",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-2",
+        "title": "For-Loop Iteration, range() & Accumulators",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-4",
+        "title": "Python Tracing Checkpoints",
+        "availability": "available"
+      },
+      {
+        "id": "py-14",
+        "title": "While Loops, break & continue",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-15",
+        "title": "String Indexing, Slicing, Methods & Immutability",
+        "availability": "available"
+      },
+      {
+        "id": "py-16",
+        "title": "Lists, Indexing & Mutation Methods",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-17",
+        "title": "Tuples (Unpacking) vs Sets (Uniqueness)",
+        "availability": "available"
+      },
+      {
+        "id": "py-18",
+        "title": "Dictionaries: Key-Value Mapping & .get()",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-9",
+        "title": "Functions, Parameters & return vs print()",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-3",
+        "title": "List Mutation vs Rebinding & Scope",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-19",
+        "title": "Modules, import & Standard Library",
+        "availability": "available"
+      },
+      {
+        "id": "py-20",
+        "title": "Exceptions: try, except, else & finally",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-21",
+        "title": "File I/O & with Context Managers",
+        "availability": "available"
+      },
+      {
+        "id": "py-22",
+        "title": "List Comprehensions, enumerate(), zip() & Aggregations",
+        "availability": "available"
+      },
+      {
+        "id": "py-23",
+        "title": "Classes, Instances, Attributes & Methods",
+        "availability": "available"
+      },
+      {
+        "id": "py-24",
+        "title": "Constructors (__init__), self & Instance State",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-25",
+        "title": "Inheritance, super() & Naming Conventions",
+        "availability": "available"
+      },
+      {
+        "id": "py-10",
+        "title": "Recursion: Base Case, Recursive Step & Curated Call Stack",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-5",
+        "title": "Array & Binary Search (Python)",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-6",
+        "title": "Bubble Sort Pass-by-Pass",
+        "availability": "simulation"
+      },
+      {
+        "id": "py-26",
+        "title": "Reading Tracebacks, Debugging & Assertions",
+        "availability": "available"
+      },
+      {
+        "id": "py-27",
+        "title": "Capstone: Mini Expense Tracker Walkthrough",
+        "availability": "available"
+      }
+    ]
+  },
+  {
+    "slug": "dsa",
+    "sectionCount": 3,
+    "moduleCount": 3,
+    "totalLessons": 12,
+    "completableLessons": 12,
+    "plannedLessons": 0,
+    "simulationLessons": 5,
+    "completedCount": 0,
+    "progressPct": 0,
+    "totalMinutes": 234,
+    "formattedDuration": "3h 54m",
+    "problemCount": 6,
+    "lessons": [
+      {
+        "id": "dsa-6",
+        "title": "Algorithm Fundamentals & Big-O Complexity",
+        "availability": "available"
+      },
+      {
+        "id": "dsa-1",
+        "title": "Array & Binary Search",
+        "availability": "simulation"
+      },
+      {
+        "id": "dsa-2",
+        "title": "Bubble Sort Visualizer",
+        "availability": "simulation"
+      },
+      {
+        "id": "dsa-11",
+        "title": "Two Pointers: Find a Pair in Sorted Data",
+        "availability": "available"
+      },
+      {
+        "id": "dsa-12",
+        "title": "Sliding Window: Maximum Fixed-Size Sum",
+        "availability": "available"
+      },
+      {
+        "id": "dsa-3",
+        "title": "Stack, Queue & Linked-List Operations",
+        "availability": "simulation"
+      },
+      {
+        "id": "dsa-7",
+        "title": "When to Choose Arrays vs Linked Lists",
+        "availability": "available"
+      },
+      {
+        "id": "dsa-9",
+        "title": "Hash Tables & Collisions",
+        "availability": "available"
+      },
+      {
+        "id": "dsa-4",
+        "title": "Binary Trees & BFS/DFS Traversal",
+        "availability": "simulation"
+      },
+      {
+        "id": "dsa-8",
+        "title": "Weighted Graphs & Shortest Paths (Dijkstra)",
+        "availability": "simulation"
+      },
+      {
+        "id": "dsa-10",
+        "title": "Min-Heaps & Priority Queues",
+        "availability": "available"
+      },
+      {
+        "id": "dsa-5",
+        "title": "DSA Complexity & Trace Quiz",
+        "availability": "available"
+      }
+    ]
+  },
+  {
+    "slug": "c-pointers",
+    "sectionCount": 3,
+    "moduleCount": 3,
+    "totalLessons": 8,
+    "completableLessons": 8,
+    "plannedLessons": 0,
+    "simulationLessons": 2,
+    "completedCount": 0,
+    "progressPct": 0,
+    "totalMinutes": 135,
+    "formattedDuration": "2h 15m",
+    "problemCount": 5,
+    "lessons": [
+      {
+        "id": "c-4",
+        "title": "C Memory Model: Variables & Byte Addresses",
+        "availability": "available"
+      },
+      {
+        "id": "c-1",
+        "title": "Address-of (&) and Dereference (*)",
+        "availability": "simulation"
+      },
+      {
+        "id": "c-5",
+        "title": "Pointers, Arrays & Pointer Arithmetic",
+        "availability": "available"
+      },
+      {
+        "id": "c-6",
+        "title": "Passing Pointers to Functions",
+        "availability": "available"
+      },
+      {
+        "id": "c-2",
+        "title": "Dynamic Heap Allocation with malloc() & free()",
+        "availability": "simulation"
+      },
+      {
+        "id": "c-7",
+        "title": "NULL, Dangling Pointers & Memory Leaks",
+        "availability": "available"
+      },
+      {
+        "id": "c-8",
+        "title": "Debugging Leaks with Valgrind & ASan",
+        "availability": "available"
+      },
+      {
+        "id": "c-3",
+        "title": "C Pointers & Memory Safety Quiz",
+        "availability": "available"
+      }
+    ]
+  },
+  {
+    "slug": "sql-postgresql",
+    "sectionCount": 2,
+    "moduleCount": 2,
+    "totalLessons": 8,
+    "completableLessons": 8,
+    "plannedLessons": 0,
+    "simulationLessons": 2,
+    "completedCount": 0,
+    "progressPct": 0,
+    "totalMinutes": 144,
+    "formattedDuration": "2h 24m",
+    "problemCount": 5,
+    "lessons": [
+      {
+        "id": "sql-3",
+        "title": "Tables, Primary Keys & Foreign Keys",
+        "availability": "available"
+      },
+      {
+        "id": "sql-4",
+        "title": "Basic SELECT & WHERE Filtering",
+        "availability": "available"
+      },
+      {
+        "id": "sql-1",
+        "title": "SQL Joins & Relational Tables (INNER, LEFT, RIGHT)",
+        "availability": "simulation"
+      },
+      {
+        "id": "sql-5",
+        "title": "Transactions, ACID, COMMIT & ROLLBACK",
+        "availability": "available"
+      },
+      {
+        "id": "sql-2",
+        "title": "PostgreSQL MVCC & B-Tree Index Lookup",
+        "availability": "simulation"
+      },
+      {
+        "id": "sql-6",
+        "title": "Composite Indexes & EXPLAIN ANALYZE",
+        "availability": "available"
+      },
+      {
+        "id": "sql-8",
+        "title": "GROUP BY, HAVING & Isolation Levels",
+        "availability": "available"
+      },
+      {
+        "id": "sql-7",
+        "title": "SQL & PostgreSQL Checkpoint Quiz",
+        "availability": "available"
+      }
+    ]
+  }
+]

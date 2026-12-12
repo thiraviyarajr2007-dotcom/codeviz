@@ -11,6 +11,7 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '../lib/firebase';
+import { COURSES } from '../data/catalog';
 import {
   loadAllApplicationsForAdmin,
   loadStudentApplications,
@@ -18,7 +19,6 @@ import {
   loadUserNotifications,
   markNotificationReadInFirestore,
   saveUserLearningDoc,
-  submitInternshipApplicationToFirestore,
   updateApplicationStatusInFirestore,
 } from '../lib/firestoreSync';
 
@@ -74,6 +74,7 @@ export interface AppState {
   user: DemoUser;
   enrolledCourses: string[];
   completedLessons: string[];
+  completedProblems: string[];
   bookmarkedCourses: string[];
   quizAnswers: Record<string, { selectedIndex: number; isCorrect: boolean }>;
   notifications: NotificationItem[];
@@ -99,6 +100,7 @@ const DEFAULT_STATE: AppState = {
     'c-1',
     'sql-1',
   ],
+  completedProblems: [],
   bookmarkedCourses: ['dsa', 'c-pointers'],
   quizAnswers: {},
   notifications: [
@@ -123,8 +125,8 @@ const DEFAULT_STATE: AppState = {
     {
       id: 'n3',
       category: 'quiz',
-      title: 'Binary Search Practice Streak',
-      message: 'You completed 4/5 pointer & array tracing questions. Finish the final question to earn the badge.',
+      title: 'Sample: Practice Quiz Reminder',
+      message: 'Sample notification — visit the Practice Quiz to test Python, DSA, C, and SQL tracing.',
       time: 'Yesterday',
       read: true,
       link: '/practice',
@@ -233,9 +235,9 @@ const DEFAULT_STATE: AppState = {
       id: 'cp-4',
       title: 'SQL Joins & PostgreSQL Internals',
       track: 'Databases',
-      accessTier: 'Pro Track (Inactive)',
+      accessTier: 'Free Core',
       enrolledCount: 512,
-      status: 'Draft',
+      status: 'Published',
     },
   ],
 };
@@ -254,6 +256,7 @@ interface AppContextValue {
   signInDemo: (name: string, email: string, role?: 'student' | 'admin') => void;
   signOutDemo: () => Promise<void>;
   toggleLessonComplete: (lessonId: string) => void;
+  toggleProblemComplete: (problemId: string) => void;
   enrollCourse: (courseSlug: string) => void;
   toggleBookmarkCourse: (courseSlug: string) => void;
   recordQuizAnswer: (questionId: string, selectedIndex: number, isCorrect: boolean) => void;
@@ -269,6 +272,13 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+const EMPTY_ACCOUNT_STATE: AppState = {
+  ...DEFAULT_STATE,
+  user: { name: 'Guest', email: '', handle: '@guest', role: 'student', signedIn: false },
+  enrolledCourses: [], completedLessons: [], completedProblems: [], bookmarkedCourses: [],
+  quizAnswers: {}, notifications: [], applications: [],
+};
+
 function makeHandle(name: string): string {
   const clean = name.trim() || 'learner';
   return '@' + (clean.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'learner');
@@ -276,12 +286,16 @@ function makeHandle(name: string): string {
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<AppState>(() => {
-    if (isFirebaseConfigured) return DEFAULT_STATE;
+    if (isFirebaseConfigured) return EMPTY_ACCOUNT_STATE;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<AppState>;
-        return { ...DEFAULT_STATE, ...parsed };
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          completedProblems: Array.isArray(parsed.completedProblems) ? parsed.completedProblems : [],
+        };
       }
     } catch {
       // Ignore storage errors and fall back to defaults
@@ -308,7 +322,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return;
     }
 
+    let generation = 0;
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+      const currentGeneration = ++generation;
+      setAuthLoading(true);
+      setIsAdminClaim(false);
+      setState(EMPTY_ACCOUNT_STATE);
       if (!fbUser) {
         setIsAdminClaim(false);
         setState((prev) => ({
@@ -321,6 +340,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             signedIn: false,
           },
           completedLessons: [],
+          completedProblems: [],
           quizAnswers: {},
           notifications: [],
           applications: [],
@@ -331,8 +351,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       try {
         const token = await fbUser.getIdTokenResult();
+        if (currentGeneration !== generation) return;
         const admin = token.claims.admin === true;
-        setIsAdminClaim(admin);
 
         const displayName = fbUser.displayName || fbUser.email?.split('@')[0] || 'CodeViz Learner';
         const handle = makeHandle(displayName);
@@ -342,6 +362,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           loadUserNotifications(fbUser.uid),
           admin ? loadAllApplicationsForAdmin() : loadStudentApplications(fbUser.uid),
         ]);
+        if (currentGeneration !== generation) return;
 
         if (!learningDoc) {
           await saveUserLearningDoc(fbUser.uid, {
@@ -349,10 +370,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             handle,
             enrolledCourses: ['python', 'dsa'],
             completedLessons: [],
+            completedProblems: [],
             bookmarkedCourses: [],
             quizAnswers: {},
           });
         }
+
+        if (currentGeneration !== generation) return;
+        setIsAdminClaim(admin);
 
         setState((prev) => ({
           ...prev,
@@ -366,6 +391,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           },
           enrolledCourses: learningDoc?.enrolledCourses ?? ['python', 'dsa'],
           completedLessons: learningDoc?.completedLessons ?? [],
+          completedProblems: learningDoc?.completedProblems ?? [],
           bookmarkedCourses: learningDoc?.bookmarkedCourses ?? [],
           quizAnswers: learningDoc?.quizAnswers ?? {},
           notifications: notifs,
@@ -373,13 +399,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }));
         setSyncError(null);
       } catch (err) {
+        if (currentGeneration !== generation) return;
         setSyncError(err instanceof Error ? err.message : 'Failed to load data from Cloud Firestore.');
       } finally {
-        setAuthLoading(false);
+        if (currentGeneration === generation) setAuthLoading(false);
       }
     });
 
-    return () => unsubscribe();
+    return () => { generation++; unsubscribe(); };
   }, []);
 
   const persistLearningPatch = (
@@ -387,6 +414,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     patch: {
       enrolledCourses?: string[];
       completedLessons?: string[];
+      completedProblems?: string[];
       bookmarkedCourses?: string[];
       quizAnswers?: Record<string, { selectedIndex: number; isCorrect: boolean }>;
     }
@@ -428,6 +456,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const signInDemo = (name: string, email: string, role: 'student' | 'admin' = 'student') => {
+    if (isFirebaseConfigured) return;
     const cleanName = name.trim() || 'Demo Learner';
     setState((prev) => ({
       ...prev,
@@ -453,6 +482,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const toggleLessonComplete = (lessonId: string) => {
+    const lesson = COURSES.flatMap((c) => c.modules.flatMap((m) => m.lessons)).find(
+      (l) => l.id === lessonId
+    );
+    if (!lesson || lesson.availability === 'planned') return;
     setState((prev) => {
       const exists = prev.completedLessons.includes(lessonId);
       const completedLessons = exists
@@ -460,6 +493,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         : [...prev.completedLessons, lessonId];
       persistLearningPatch(prev.user.uid, { completedLessons });
       return { ...prev, completedLessons };
+    });
+  };
+
+  const toggleProblemComplete = (problemId: string) => {
+    if (!COURSES.some((course) => course.codingProblems?.some((problem) => problem.id === problemId))) return;
+    setState((prev) => {
+      const exists = prev.completedProblems.includes(problemId);
+      const completedProblems = exists
+        ? prev.completedProblems.filter((id) => id !== problemId)
+        : [...prev.completedProblems, problemId];
+      persistLearningPatch(prev.user.uid, { completedProblems });
+      return { ...prev, completedProblems };
     });
   };
 
@@ -551,30 +596,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const applyToInternship = (
     app: Omit<InternshipApplication, 'id' | 'appliedDate' | 'status' | 'applicantName' | 'applicantEmail'>
   ) => {
+    // Every current listing is synthetic. Never submit these to production.
+    if (isFirebaseConfigured) {
+      setSyncError('These are sample listings. Employer applications are unavailable.');
+      return;
+    }
     setState((prev) => {
       const baseApp = {
         ...app,
-        appliedDate: 'Dec 09, 2026',
-        status: (isFirebaseConfigured ? 'Submitted' : 'Submitted (Demo)') as InternshipApplication['status'],
+        appliedDate: new Date().toISOString().slice(0, 10),
+        status: 'Submitted (Demo)' as const,
         applicantName: prev.user.name,
         applicantEmail: prev.user.email,
       };
-
-      if (isFirebaseConfigured && prev.user.uid) {
-        void submitInternshipApplicationToFirestore(prev.user.uid, baseApp)
-          .then((docId) => {
-            if (docId) {
-              setState((curr) => ({
-                ...curr,
-                applications: [{ ...baseApp, id: docId }, ...curr.applications],
-              }));
-            }
-          })
-          .catch((err) => {
-            setSyncError(err instanceof Error ? err.message : 'Failed to submit internship application.');
-          });
-        return prev;
-      }
 
       const newApp: InternshipApplication = {
         ...baseApp,
@@ -600,6 +634,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateApplicationStatus = (id: string, status: InternshipApplication['status']) => {
+    if (isFirebaseConfigured && !isAdminClaim) return;
     if (isFirebaseConfigured && isAdminClaim) {
       void updateApplicationStatusInFirestore(id, status).catch((err) => {
         setSyncError(err instanceof Error ? err.message : 'Failed to update application status.');
@@ -628,6 +663,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const resetDemoState = () => {
+    if (isFirebaseConfigured) return;
     setState(DEFAULT_STATE);
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -652,6 +688,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         signInDemo,
         signOutDemo,
         toggleLessonComplete,
+        toggleProblemComplete,
         enrollCourse,
         toggleBookmarkCourse,
         recordQuizAnswer,

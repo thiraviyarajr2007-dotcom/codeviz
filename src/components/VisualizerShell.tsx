@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { VISUALIZER_LINKS } from '../data/catalog';
 
@@ -18,6 +18,7 @@ interface VisualizerShellProps {
   codeLines: string[];
   activeLine: number;
   explanation: string;
+  modeLabel?: string;
   extraControls?: React.ReactNode;
   children: React.ReactNode;
 }
@@ -37,60 +38,67 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
   codeLines,
   activeLine,
   explanation,
+  modeLabel = 'Curated Interactive Simulation',
   extraControls,
   children,
 }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
   useEffect(() => {
     if (!playing) return;
+    if (stepIndex >= totalSteps - 1) {
+      onTogglePlay();
+      return;
+    }
     const delay = Math.round(1200 / speed);
-    const timer = window.setInterval(() => {
-      if (stepIndex >= totalSteps - 1) {
-        onTogglePlay();
-      } else {
-        onStepChange(stepIndex + 1);
-      }
-    }, delay);
-    return () => window.clearInterval(timer);
+    const timer = window.setTimeout(() => onStepChange(stepIndex + 1), delay);
+    return () => window.clearTimeout(timer);
   }, [playing, speed, stepIndex, totalSteps, onStepChange, onTogglePlay]);
+
+  const seek = (index: number) => {
+    if (playing) onTogglePlay();
+    onStepChange(index);
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-on-background">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 glass-chrome border-b border-outline-variant/60">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <BrandLogo to="/dashboard" size="sm" />
             <span className="text-outline-variant hidden sm:inline">/</span>
-            <span className="text-xs font-semibold text-primary hidden sm:inline truncate">{trackLabel}</span>
+            <span className="text-xs font-semibold text-primary-ink hidden sm:inline truncate">{trackLabel}</span>
             <span className="text-outline-variant hidden md:inline">/</span>
             <h1 className="text-sm font-semibold text-on-surface truncate">{title}</h1>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden lg:flex items-center gap-1">
-              {VISUALIZER_LINKS.slice(1, 5).map((v) => (
-                <Link
-                  key={v.path}
-                  to={v.path}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
-                    v.title.includes(title.split(' ')[0])
-                      ? 'bg-primary-fixed text-primary font-semibold'
-                      : 'text-on-surface-variant hover:bg-surface-container-low'
-                  }`}
-                >
-                  {v.title.split('&')[0].trim()}
-                </Link>
+            <select
+              aria-label="Switch visualizer"
+              value={
+                VISUALIZER_LINKS.find((v) => v.path.split('?')[0] === location.pathname)?.path ??
+                location.pathname
+              }
+              onChange={(e) => navigate(e.target.value)}
+              className="hidden sm:block rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface py-1.5 px-2.5 max-w-[220px]"
+            >
+              {VISUALIZER_LINKS.map((v) => (
+                <option key={v.path} value={v.path}>
+                  {v.title}
+                </option>
               ))}
-            </div>
+            </select>
             <Link
               to="/courses"
-              className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+              className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low active:scale-[0.97] transition-transform duration-100"
             >
               Courses
             </Link>
             <Link
               to="/dashboard"
-              className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+              className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary active:scale-[0.97] transition-transform duration-100"
             >
               Dashboard
             </Link>
@@ -101,24 +109,25 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
       {/* Main Workspace */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5 animate-fade-slide-in">
         {/* Playback & Stepper Bar */}
-        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-4 depth-card">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-1 rounded-lg bg-primary-fixed text-on-primary-fixed-variant font-mono text-xs font-semibold">
               {filename}
             </span>
+            <span className="text-xs font-medium text-on-surface-variant">Curated simulation</span>
             {extraControls}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="trace-controls flex flex-wrap items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => onStepChange(Math.max(0, stepIndex - 1))}
+                onClick={() => seek(Math.max(0, stepIndex - 1))}
                 disabled={stepIndex === 0}
                 aria-label="Previous Step"
-                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container disabled:opacity-40"
+                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container disabled:opacity-40 active:scale-[0.97] transition-transform duration-100"
               >
-                <span className="material-symbols-outlined text-[18px]">skip_previous</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">skip_previous</span>
               </button>
               <button
                 type="button"
@@ -128,29 +137,29 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                   }
                   onTogglePlay();
                 }}
-                className="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary flex items-center gap-1.5 shadow-sm"
+                className="min-w-[92px] justify-center px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary flex items-center gap-1.5 shadow-sm active:scale-[0.97] transition-transform duration-100"
               >
-                <span className="material-symbols-outlined text-[16px]">
+                <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
                   {playing ? 'pause' : 'play_arrow'}
                 </span>
                 <span>{playing ? 'Pause' : 'Play'}</span>
               </button>
               <button
                 type="button"
-                onClick={() => onStepChange(Math.min(totalSteps - 1, stepIndex + 1))}
+                onClick={() => seek(Math.min(totalSteps - 1, stepIndex + 1))}
                 disabled={stepIndex >= totalSteps - 1}
                 aria-label="Next Step"
-                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container disabled:opacity-40"
+                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container disabled:opacity-40 active:scale-[0.97] transition-transform duration-100"
               >
-                <span className="material-symbols-outlined text-[18px]">skip_next</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">skip_next</span>
               </button>
               <button
                 type="button"
                 onClick={onReset}
                 aria-label="Reset"
-                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container"
+                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container active:scale-[0.97] transition-transform duration-100"
               >
-                <span className="material-symbols-outlined text-[18px]">replay</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">replay</span>
               </button>
             </div>
 
@@ -178,10 +187,10 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 min={0}
                 max={Math.max(0, totalSteps - 1)}
                 value={stepIndex}
-                onChange={(e) => onStepChange(Number(e.target.value))}
+                onChange={(e) => seek(Number(e.target.value))}
                 className="w-24 sm:w-32 accent-primary-container"
               />
-              <span className="font-mono text-xs font-semibold text-primary tabular-nums min-w-[74px] text-right">
+              <span className="font-mono text-xs font-semibold text-primary-ink tabular-nums min-w-[78px] text-right">
                 Step {stepIndex + 1} / {totalSteps}
               </span>
             </div>
@@ -191,8 +200,8 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
         {/* Split Pane: Code + Visualization Canvas */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Code Trace Pane */}
-          <div className="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col justify-between">
-            <div>
+          <div className="lg:col-span-5 min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col justify-between depth-card">
+            <div className="min-w-0">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-label-caps font-label-caps text-on-surface-variant uppercase">
                   Execution Trace
@@ -201,8 +210,8 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                   Line {activeLine}
                 </span>
               </div>
-              <pre className="font-code-base text-code-base leading-relaxed overflow-x-auto bg-surface-container-low/60 p-3 rounded-lg border border-outline-variant/60">
-                <code className="block space-y-0.5">
+              <pre className="max-w-full font-code-base text-xs sm:text-code-base leading-relaxed overflow-x-auto bg-surface-container-low/70 p-3 rounded-lg border border-outline-variant/60">
+                <code className="block space-y-0.5 min-w-max">
                   {codeLines.map((line, i) => {
                     const lineNum = i + 1;
                     const isActive = lineNum === activeLine;
@@ -215,7 +224,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                             : 'text-on-surface'
                         }`}
                       >
-                        <span className="text-outline select-none mr-3 tabular-nums inline-block w-4 text-right">
+                        <span className="text-on-surface-variant select-none mr-3 tabular-nums inline-block w-4 text-right">
                           {lineNum}
                         </span>
                         <span>{line}</span>
@@ -227,14 +236,36 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
             </div>
 
             <div className="mt-4 p-3.5 rounded-lg bg-primary-fixed/40 border border-primary-fixed-dim flex items-start gap-2.5">
-              <span className="material-symbols-outlined text-[18px] text-primary mt-0.5 shrink-0">info</span>
-              <p className="text-xs sm:text-sm text-on-primary-fixed leading-relaxed">{explanation}</p>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-primary-ink mt-0.5 shrink-0">info</span>
+              <p role="status" className="text-xs sm:text-sm text-on-primary-fixed leading-relaxed">{explanation}</p>
             </div>
           </div>
 
           {/* Interactive Canvas */}
-          <div className="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 sm:p-6">
-            {children}
+          <div className="lg:col-span-7 min-w-0 viz-grid-bg border border-outline-variant rounded-xl p-5 sm:p-6 depth-card flex flex-col justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-outline-variant/60">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-label-caps font-label-caps text-secondary-ink uppercase">
+                  <span className="w-2 h-2 rounded-full bg-secondary" />
+                  Live State Canvas
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-semibold">
+                  {modeLabel}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-24 h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+                  <div
+                    className="h-full bg-primary-container transition-all duration-200"
+                    style={{ width: `${totalSteps > 1 ? Math.round(((stepIndex + 1) / totalSteps) * 100) : 100}%` }}
+                  />
+                </div>
+                <span className="font-mono text-[11px] font-semibold text-on-surface-variant tabular-nums">
+                  {totalSteps > 1 ? Math.round(((stepIndex + 1) / totalSteps) * 100) : 100}%
+                </span>
+              </div>
+            </div>
+            <div className="flex-1">{children}</div>
           </div>
         </div>
       </main>

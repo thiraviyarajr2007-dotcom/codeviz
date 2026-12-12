@@ -53,7 +53,7 @@ export const NotificationsPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl divide-y divide-outline-variant/60">
+        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl divide-y divide-outline-variant/60 depth-card overflow-hidden">
           {items.length === 0 ? (
             <div className="p-10 text-center text-sm text-on-surface-variant">
               No unread notifications.
@@ -63,17 +63,28 @@ export const NotificationsPage: React.FC = () => {
               <div
                 key={n.id}
                 className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                  !n.read ? 'bg-primary-fixed/20' : ''
+                  !n.read ? 'bg-primary-fixed/20 border-l-4 border-primary-container' : ''
                 }`}
               >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    {!n.read && <span className="w-2 h-2 rounded-full bg-primary-container shrink-0" />}
-                    <span className="text-xs font-semibold uppercase text-primary">{n.category}</span>
-                    <span className="text-xs text-outline">• {n.time}</span>
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-surface-container-low border border-outline-variant text-primary-ink flex items-center justify-center shrink-0 mt-0.5">
+                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+                      {n.category.toLowerCase().includes('quiz')
+                        ? 'quiz'
+                        : n.category.toLowerCase().includes('intern')
+                        ? 'work'
+                        : 'notifications'}
+                    </span>
                   </div>
-                  <h2 className="text-sm font-semibold text-on-surface">{n.title}</h2>
-                  <p className="text-sm text-on-surface-variant">{n.message}</p>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      {!n.read && <span className="w-2 h-2 rounded-full bg-primary-container shrink-0" />}
+                      <span className="text-xs font-semibold uppercase text-primary-ink">{n.category}</span>
+                      <span className="text-xs text-outline">• {n.time}</span>
+                    </div>
+                    <h2 className="text-sm font-semibold text-on-surface">{n.title}</h2>
+                    <p className="text-sm text-on-surface-variant">{n.message}</p>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {n.link && (

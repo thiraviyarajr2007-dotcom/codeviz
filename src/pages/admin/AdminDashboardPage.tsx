@@ -26,35 +26,47 @@ export const AdminDashboardPage: React.FC = () => {
         </header>
 
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5">
-            <div className="text-xs font-semibold text-on-surface-variant uppercase">Published Courses</div>
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 depth-card">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-semibold text-on-surface-variant uppercase">Published Courses</div>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-primary-ink">menu_book</span>
+            </div>
             <div className="text-2xl font-bold text-on-surface mt-2 tabular-nums">
               {state.coursePricing.length}
             </div>
-            <Link to="/admin/courses" className="text-xs text-primary font-semibold hover:underline mt-1 inline-block">
+            <Link to="/admin/courses" className="text-xs text-primary-ink font-semibold hover:underline mt-1 inline-block">
               Manage Courses →
             </Link>
           </div>
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5">
-            <div className="text-xs font-semibold text-on-surface-variant uppercase">Internship Queue</div>
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 depth-card">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-semibold text-on-surface-variant uppercase">Internship Queue</div>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-primary-ink">work</span>
+            </div>
             <div className="text-2xl font-bold text-on-surface mt-2 tabular-nums">
               {state.applications.length}
             </div>
-            <Link to="/admin/internships" className="text-xs text-primary font-semibold hover:underline mt-1 inline-block">
+            <Link to="/admin/internships" className="text-xs text-primary-ink font-semibold hover:underline mt-1 inline-block">
               Review Applications →
             </Link>
           </div>
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5">
-            <div className="text-xs font-semibold text-on-surface-variant uppercase">Active Feature Flags</div>
-            <div className="text-2xl font-bold text-secondary mt-2 tabular-nums">
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 depth-card">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-semibold text-on-surface-variant uppercase">Active Feature Flags</div>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-secondary-ink">toggle_on</span>
+            </div>
+            <div className="text-2xl font-bold text-secondary-ink mt-2 tabular-nums">
               {activeFlags} / {state.featureFlags.length}
             </div>
-            <Link to="/admin/settings" className="text-xs text-secondary font-semibold hover:underline mt-1 inline-block">
+            <Link to="/admin/settings" className="text-xs text-secondary-ink font-semibold hover:underline mt-1 inline-block">
               Configure Flags →
             </Link>
           </div>
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 opacity-80">
-            <div className="text-xs font-semibold text-on-surface-variant uppercase">Revenue &amp; Billing</div>
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 opacity-80 depth-card">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-semibold text-on-surface-variant uppercase">Revenue &amp; Billing</div>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-outline">lock</span>
+            </div>
             <div className="text-2xl font-bold text-outline mt-2">Inactive</div>
             <Link to="/pricing" className="text-xs text-on-surface-variant font-semibold hover:underline mt-1 inline-block">
               View Inactive Plans →

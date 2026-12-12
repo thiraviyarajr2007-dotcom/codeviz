@@ -9,7 +9,7 @@ export const FutureRevenueCheckoutPage: React.FC = () => {
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 animate-fade-slide-in">
         <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-3">
-          <span className="material-symbols-outlined text-amber-700 mt-0.5">block</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-amber-700 mt-0.5">block</span>
           <div>
             <strong>Inactive Checkout &amp; Receipt Preview:</strong> No payment gateway is connected, no charges can occur, and all payment controls are disabled.
           </div>
