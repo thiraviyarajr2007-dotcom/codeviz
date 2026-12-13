@@ -11,3 +11,44 @@ firestore-debug.log*
 ui-debug.log*
 stitch_visualization_first_learning_platform/
 COMPLETE_CHANGED_FILES*.txt
+
+# Generated outputs and local tooling
+build/
+.next/
+out/
+coverage/
+.vercel/
+.cache/
+.vite/
+.turbo/
+tmp/
+temp/
+*.tmp
+*.tsbuildinfo
+playwright-report/
+test-results/
+blob-report/
+playwright/.auth/
+auth-state.json
+.DS_Store
+Thumbs.db
+Desktop.ini
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Local environment files; keep placeholders
+.env.*
+!.env.example
+!.env.template
+
+# Generated visual QA and exported audits
+artifacts/codeviz-six/after*/
+artifacts/codeviz-six/diff*/
+artifacts/codeviz-six/checkpoint/
+artifacts/codeviz-six/*.log
+issues/extracted_evidence/
+screenshots/
+*.zip
