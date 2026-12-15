@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PublicNavbar } from '../components/PublicNavbar';
-import { TopicVisual } from '../components/TopicVisual';
+import { SectionArt } from '../components/SectionArt';
+import { LabArt } from '../components/LabArt';
 import {
   COURSES,
   CourseModule,
@@ -167,7 +168,7 @@ export const CourseDetailsPage: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-background text-on-background">
       <PublicNavbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-fade-slide-in">
+      <main className="cv-course-page space-y-6">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-on-surface-variant">
           <Link to="/" className="hover:text-on-surface">Home</Link>
@@ -177,79 +178,39 @@ export const CourseDetailsPage: React.FC = () => {
           <span className="text-on-surface font-medium">{course.title}</span>
         </nav>
 
-        {/* Course Visual Header */}
-        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center depth-card">
-          <div className="lg:col-span-7 space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold">
-              <span>{course.category}</span>
-              <span>•</span>
-              <span>{course.level}</span>
-              <span>•</span>
-              <span>Free Launch Track</span>
+        <div className="cv-course-hero">
+          <div className="cv-panel cv-course-summary">
+            <div className="flex items-center gap-3">
+              <div className="w-14 h-14 rounded-xl bg-primary-fixed grid place-items-center"><LabArt kind={course.slug} className="w-12"/></div>
+              <div>
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  <span className="cv-pill">{course.category}</span><span className="cv-pill">{course.level}</span><span className="cv-free">Free Launch Track</span>
+                </div>
+                <h1>{course.title}</h1>
+              </div>
             </div>
-            <h1 className="font-display-lg-mobile sm:font-display-lg text-display-lg-mobile sm:text-display-lg text-on-surface">
-              {course.title}
-            </h1>
-            <p className="text-sm text-on-surface-variant">{course.subtitle}</p>
-            <div className="flex flex-wrap gap-3 text-xs text-on-surface-variant pt-1">
-              <span>{stats.formattedDuration}</span>
-              <span>•</span>
-              <span>
-                {stats.sectionCount > 0 ? `${stats.sectionCount} sections • ` : ''}
-                {stats.moduleCount} modules • {stats.completableLessons} lessons
-                {stats.problemCount > 0 ? ` • ${stats.problemCount} coding problems` : ''}
-                {stats.plannedLessons > 0 ? ` (${stats.plannedLessons} planned)` : ''}
-              </span>
-              <span>•</span>
-              <span className="tabular-nums font-semibold text-primary-ink">
-                {stats.completedCount}/{stats.completableLessons} done ({stats.progressPct}%)
-              </span>
+            <p>{course.subtitle}</p>
+            <div className="cv-stat-row">
+              {[[stats.formattedDuration,'Duration'],[stats.sectionCount,'Sections'],[stats.moduleCount,'Modules'],[stats.completableLessons,'Lessons'],[stats.problemCount,'Coding problems']].filter(([n])=>n!==0).map(([n,label])=>
+                <div className="cv-stat" key={label}><b>{`${n} ${String(label).toLowerCase()}`}</b></div>)}
             </div>
-            <div className="flex flex-wrap gap-2.5 pt-2">
-              <Link
-                to={continueLesson?.route || `/workspace?course=${course.slug}`}
-                className="px-5 py-2.5 rounded-lg bg-primary-container text-on-primary text-sm font-semibold hover:bg-primary active:scale-[0.97] transition-transform duration-100 inline-flex items-center gap-2"
-              >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">play_circle</span>
-                {stats.completedCount > 0 ? 'Continue Learning' : 'Start First Lesson'}
-              </Link>
-              <Link
-                to={course.visualizerRoute}
-                className="px-4 py-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-semibold text-on-surface hover:bg-surface-container-low"
-              >
-                Course Visualizer
-              </Link>
-              {!enrolled && (
-                <button
-                  type="button"
-                  onClick={() => enrollCourse(course.slug)}
-                  className="px-4 py-2.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold"
-                >
-                  Enroll Free
-                </button>
-              )}
+            <div className="space-y-1">
+              <div className="flex justify-between text-xs font-semibold"><span>Course progress</span><span>{stats.completedCount}/{stats.completableLessons} done ({stats.progressPct}%)</span></div>
+              <div className="cv-progress" role="progressbar" aria-label="Course progress" aria-valuenow={stats.progressPct} aria-valuemin={0} aria-valuemax={100}><i style={{width: `${stats.progressPct}%`}}/></div>
+            </div>
+            <div className="cv-actions">
+              <Link className="cv-button" to={continueLesson?.route || `/workspace?course=${course.slug}`}>{stats.completedCount > 0 ? 'Continue Learning' : 'Start First Lesson'}</Link>
+              <Link className="cv-button-secondary" to={course.visualizerRoute}>Course Visualizer</Link>
+              {!enrolled && <button type="button" className="cv-button-secondary" onClick={()=>enrollCourse(course.slug)}>Enroll Free</button>}
             </div>
           </div>
-
-          <div className="lg:col-span-5 space-y-3">
-            <TopicVisual slug={course.slug} className="h-28" />
-            <details className="bg-surface-container-low border border-outline-variant rounded-xl px-4 py-3 text-xs">
-              <summary className="font-semibold text-on-surface cursor-pointer select-none">
-                Prerequisites &amp; Learning Outcomes ({course.learningOutcomes.length})
-              </summary>
+          <div className="cv-panel space-y-4">
+            <div className="rounded-xl bg-primary-fixed/50 p-4"><LabArt kind={course.slug} className="w-full max-h-36"/></div>
+            <details className="rounded-lg border border-outline-variant px-4 py-3 text-sm">
+              <summary className="font-semibold cursor-pointer">Prerequisites &amp; Learning Outcomes ({course.learningOutcomes.length})</summary>
               <div className="mt-3 space-y-3 text-on-surface-variant">
-                <div>
-                  <div className="font-semibold text-on-surface mb-1">Prerequisites:</div>
-                  <ul className="list-disc list-inside space-y-0.5">
-                    {course.prerequisites.map((pre) => <li key={pre}>{pre}</li>)}
-                  </ul>
-                </div>
-                <div>
-                  <div className="font-semibold text-on-surface mb-1">Outcomes:</div>
-                  <ul className="list-disc list-inside space-y-0.5">
-                    {course.learningOutcomes.map((out) => <li key={out}>{out}</li>)}
-                  </ul>
-                </div>
+                <div><strong>Prerequisites</strong><ul className="list-disc list-inside">{course.prerequisites.map(v=><li key={v}>{v}</li>)}</ul></div>
+                <div><strong>Outcomes</strong><ul className="list-disc list-inside">{course.learningOutcomes.map(v=><li key={v}>{v}</li>)}</ul></div>
               </div>
             </details>
           </div>
@@ -276,17 +237,14 @@ export const CourseDetailsPage: React.FC = () => {
                   0
                 );
                 return (
-                  <div key={sec.id} className="space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-outline-variant pb-2">
-                      <div>
-                        <h3 className="font-title-sm text-title-sm text-primary-ink">{sec.title}</h3>
-                        <p className="text-xs text-on-surface-variant">{sec.summary}</p>
-                      </div>
-                      <span className="text-xs font-mono text-on-surface-variant shrink-0">
-                        {secModules.length} modules • {secProblemCount} problems
-                      </span>
+                  <div key={sec.id} className="cv-section-row">
+                    <div className="cv-section-info">
+                      <div className="flex items-start gap-2"><span className="cv-pill">{String(sec.number).padStart(2,'0')}</span><h3 className="font-bold">{sec.title}</h3></div>
+                      <p className="text-sm text-on-surface-variant">{sec.summary}</p>
+                      <span className="text-xs text-on-surface-variant">{secModules.length} modules · {secProblemCount} problems</span>
+                      <div className="cv-art"><SectionArt number={sec.number} slug={course.slug}/></div>
                     </div>
-                    <div className="space-y-3">{secModules.map(renderModuleCard)}</div>
+                    <div className="cv-module-list">{secModules.map(renderModuleCard)}</div>
                   </div>
                 );
               })}

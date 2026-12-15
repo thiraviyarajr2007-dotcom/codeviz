@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { StudentSidebarLayout } from '../components/StudentSidebarLayout';
 import { ProgressRing } from '../components/ProgressRing';
+import { CourseTile } from '../components/CourseTile';
+import { LabArt } from '../components/LabArt';
 import {
   COURSES,
   QUIZ_QUESTIONS,
@@ -32,7 +34,7 @@ export const StudentDashboardPage: React.FC = () => {
 
   return (
     <StudentSidebarLayout>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-fade-slide-in">
+      <div className="cv-dashboard max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         {/* Action-First Hero Card */}
         <header className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6 depth-card">
           <div className="space-y-2">
@@ -96,31 +98,20 @@ export const StudentDashboardPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Quick Visualizer Launchpad */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-headline-md text-headline-md text-on-surface">Visualizer Launchpad</h2>
-            <Link to="/courses" className="text-sm font-semibold text-primary-ink hover:underline">
-              Browse Courses →
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            {VISUALIZER_LINKS.map((v) => (
-              <Link
-                key={v.path}
-                to={v.path}
-                className="flex items-center gap-3 p-4 rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary/50 depth-card group"
-              >
-                <div className="w-9 h-9 rounded-lg bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center shrink-0 depth-cell">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{v.icon}</span>
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-secondary-ink">{v.category}</div>
-                  <div className="text-sm font-semibold text-on-surface group-hover:text-primary-ink truncate">{v.title}</div>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <div className="cv-section-head"><div><h2>My learning</h2><p>Your enrolled courses and next lessons.</p></div>
+            <Link className="cv-button-secondary" to="/my-learning">View My Learning →</Link></div>
+          {state.enrolledCourses.length ? <div className="cv-course-grid">
+            {COURSES.filter(c=>state.enrolledCourses.includes(c.slug)).map(c=><CourseTile key={c.slug} course={c}/>)}
+          </div> : <div className="cv-panel"><p className="text-sm text-on-surface-variant mb-3">Explore a course to start tracking your learning.</p>
+            <Link className="cv-button" to="/courses">Browse courses →</Link></div>}
+        </section>
+        <section>
+          <div className="cv-section-head"><div><h2>Visualizer Launchpad</h2><p>Open a concept and explore its execution.</p></div></div>
+          <div className="cv-lab-grid">{VISUALIZER_LINKS.map(v=><Link key={v.path} className="cv-lab-tile" to={v.path}>
+            <div className="cv-lab-art"><LabArt kind={v.path.split('/').pop() || ''}/></div>
+            <strong>{v.title}</strong><span>{v.category} <b aria-hidden="true">→</b></span>
+          </Link>)}</div>
         </section>
       </div>
     </StudentSidebarLayout>
