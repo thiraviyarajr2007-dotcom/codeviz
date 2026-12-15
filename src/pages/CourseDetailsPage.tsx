@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PublicNavbar } from '../components/PublicNavbar';
 import { SectionArt } from '../components/SectionArt';
+import { NotFoundPage } from './NotFoundPage';
 import { LabArt } from '../components/LabArt';
 import {
   COURSES,
@@ -14,7 +15,11 @@ import { useAppState } from '../state/AppContext';
 
 export const CourseDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const course = COURSES.find((c) => c.slug === slug) ?? COURSES[0];
+  const course = COURSES.find((c) => c.slug === slug);
+  return course ? <CourseDetails key={course.slug} course={course}/> : <NotFoundPage/>;
+};
+
+const CourseDetails: React.FC<{ course: (typeof COURSES)[number] }> = ({ course }) => {
   const { state, enrollCourse, toggleLessonComplete } = useAppState();
   const [openModuleIds, setOpenModuleIds] = useState<string[]>([course.modules[0]?.id ?? '']);
 

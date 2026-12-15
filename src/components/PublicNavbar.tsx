@@ -12,7 +12,7 @@ export const PublicNavbar: React.FC = () => {
 
   const navLinks = [
     { label: 'Courses', to: '/courses' },
-    { label: 'Visualizers', to: '/visualize/bubble-sort' },
+    { label: 'Visualizers', to: '/visualize' },
     { label: 'Workspace', to: '/workspace' },
     { label: 'Practice', to: '/practice' },
     { label: 'Internships', to: '/internships' },

@@ -33,6 +33,7 @@ horizontally when needed.
 | Entry | Destination |
 | --- | --- |
 | Start Learning Free | /courses |
+| Visualizers | /visualize, searchable lab catalog |
 | Open Workspace | /workspace |
 | Open course | /courses/:slug |
 | Course Visualizer | The course's visualizerRoute |
@@ -49,3 +50,5 @@ the Vite server running on port 4173. Set `QA_BASE_URL`, `QA_OUTPUT` or
 `CHROMIUM_PATH` to override the defaults. Protected routes require an authorized
 session for authenticated coverage. Screenshot comparison and real-user
 performance measurements require separate evidence.
+
+The landing trace uses the shared binary-search engine for midpoint and match states. The visualizer catalog filters the existing lab destinations and supports clearing empty results.

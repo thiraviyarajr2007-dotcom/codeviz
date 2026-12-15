@@ -5,16 +5,14 @@ import { BrandLogo } from '../components/BrandLogo';
 import { CourseTile } from '../components/CourseTile';
 import { LabArt } from '../components/LabArt';
 import { COURSES, VISUALIZER_LINKS } from '../data/catalog';
-import { BINARY_SEARCH_CODE } from '../lib/binarySearch';
+import { BINARY_SEARCH_CODE, generateBinarySearchSteps } from '../lib/binarySearch';
 
 const values = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
-// Each state shows the midpoint of the remaining inclusive search interval.
-const states = [
-  {low:0, mid:4, high:9, line:4, note:'mid = (0 + 9) // 2 = 4 · arr[4] = 16'},
-  {low:5, mid:7, high:9, line:8, note:'16 < 23 · move low to 5'},
-  {low:5, mid:7, high:6, line:9, note:'56 > 23 · move high to 6'},
-  {low:5, mid:5, high:6, line:6, note:'arr[5] = 23 · return index 5'},
-];
+// Show each midpoint calculation and the final match from the shared engine.
+const trace = generateBinarySearchSteps(values, 23);
+const midpoints = trace.filter(step => step.line === 4);
+const match = trace.find(step => step.foundIdx !== null)!;
+const states = [...midpoints, match];
 
 export const LandingPage: React.FC = () => {
   const [index, setIndex] = useState(0);
@@ -41,7 +39,7 @@ export const LandingPage: React.FC = () => {
             <Link className="cv-button-secondary" to="/workspace">Open Workspace</Link></div>
         </div>
         <div className="cv-trace" aria-label="Interactive binary search preview">
-          <div className="cv-trace-head"><strong>binary_search.py</strong><span>Step {index+1} of 4</span></div>
+          <div className="cv-trace-head"><strong>binary_search.py</strong><span>Step {index+1} of {states.length}</span></div>
           <div className="cv-trace-body">
             <pre className="cv-code"><code>{BINARY_SEARCH_CODE.map((line,i)=><span key={i} className={step.line===i+1?'cv-line active':'cv-line'}><i>{i+1}</i>{line}</span>)}</code></pre>
             <div className="cv-state">
@@ -51,8 +49,8 @@ export const LandingPage: React.FC = () => {
               <div className="cv-controls">
                 <button type="button" aria-label="Reset" onClick={()=>jump(0)}>↺</button>
                 <button type="button" aria-label="Previous Step" disabled={index===0} onClick={()=>jump(index-1)}>‹</button>
-                <button type="button" className="cv-play" onClick={()=>{if(index===3&&!playing)setIndex(0);setPlaying(!playing);}}>{playing?'Pause':'Play'}</button>
-                <button type="button" aria-label="Next Step" disabled={index===3} onClick={()=>jump(index+1)}>›</button>
+                <button type="button" className="cv-play" onClick={()=>{if(index===states.length-1&&!playing)setIndex(0);setPlaying(!playing);}}>{playing?'Pause':'Play'}</button>
+                <button type="button" aria-label="Next Step" disabled={index===states.length-1} onClick={()=>jump(index+1)}>›</button>
                 <div className="cv-jumps">{states.map((_,i)=><button type="button" key={i} aria-label={`Jump to step ${i+1}`} aria-pressed={i===index} onClick={()=>jump(i)}>{i+1}</button>)}</div>
               </div>
             </div>
@@ -69,7 +67,7 @@ export const LandingPage: React.FC = () => {
         <div className="cv-lab-grid">{VISUALIZER_LINKS.map(v=><Link key={v.path} className="cv-lab-tile" to={v.path}>
           <div className="cv-lab-art"><LabArt kind={v.path.split('/').pop() || ''}/></div><strong>{v.title}</strong><span>{v.category} <b aria-hidden="true">→</b></span>
         </Link>)}</div>
-        <div className="cv-bottom-actions"><Link className="cv-button" to="/practice">Practice Quiz →</Link><Link className="cv-button-secondary" to="/internships">Internships (Demo) →</Link></div>
+        <div className="cv-bottom-actions"><Link className="cv-button" to="/visualize">All Visualizers →</Link><Link className="cv-button-secondary" to="/practice">Practice Quiz →</Link><Link className="cv-button-secondary" to="/internships">Internships (Demo) →</Link></div>
       </section>
     </main>
     <footer className="cv-footer"><BrandLogo size="sm"/><div><Link to="/courses">Courses</Link><Link to="/workspace">Workspace</Link><Link to="/support">FAQ &amp; Support</Link><Link to="/pricing">Future Plans (Inactive)</Link><Link to="/admin">Admin Demo</Link></div></footer>

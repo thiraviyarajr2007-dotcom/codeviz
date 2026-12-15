@@ -31,6 +31,11 @@ export const LabArt: React.FC<Props> = ({ kind, className = '' }) => {
         {cell(10,48,'p',false,38)}<path d="M48 61 H84 M79 56 L85 61 L79 66" fill="none" stroke={blue} strokeWidth="2"/>
         <rect x="88" y="43" width="61" height="35" rx="6" fill="#e2d5ff" stroke={purple}/><text x="118" y="65" textAnchor="middle" fill={ink}>10</text><text x="118" y="36" textAnchor="middle" fill={ink}>Heap</text></>;
       break;
+    case 'binary-search':
+      drawing = <><path d="M28 22 H132 M28 22 V30 M80 22 V30 M132 22 V30" fill="none" stroke={blue} strokeWidth="2"/>
+        <text x="28" y="16" textAnchor="middle" fill={ink}>L</text><text x="80" y="16" textAnchor="middle" fill={purple}>M</text><text x="132" y="16" textAnchor="middle" fill={ink}>H</text>
+        {[2,5,8,16,23,38].map((v,i)=>cell(8+i*25,35,v,i===3,23))}</>;
+      break;
     case 'bubble-sort':
       drawing = <><path d="M50 19 Q78 -1 106 19 M101 13 L106 19 L98 19 M106 64 Q78 85 50 64" fill="none" stroke={purple} strokeWidth="2"/>
         {[5,3,8,4].map((v,i)=>cell(17+i*32,29,v,i===1))}</>;
@@ -39,8 +44,13 @@ export const LabArt: React.FC<Props> = ({ kind, className = '' }) => {
       drawing = <><rect x="12" y="8" width="38" height="68" rx="5" fill={pale} stroke={blue}/><path d="M12 25 H50 M12 42 H50 M12 59 H50 M50 42 H82 L77 37 M82 42 L77 47" fill="none" stroke={blue} strokeWidth="1.5"/>
         {[0,1,2].map(i=><rect key={i} x={88+i*20} y="31" width="20" height="22" rx="3" fill={pale} stroke={blue}/>)}</>;
       break;
-    case 'sql-joins':
     case 'postgresql':
+      drawing = <><rect x="14" y="12" width="58" height="25" rx="5" fill={pale} stroke={blue}/><text x="43" y="28" textAnchor="middle" fill={ink}>v1</text>
+        <rect x="92" y="12" width="58" height="25" rx="5" fill="#e2d5ff" stroke={purple}/><text x="121" y="28" textAnchor="middle" fill={ink}>v2</text>
+        <path d="M43 37 V49 H121 V37 M82 49 V58" fill="none" stroke={blue} strokeWidth="2"/>
+        <rect x="39" y="58" width="86" height="19" rx="4" fill="#fff" stroke={blue}/><text x="82" y="71" textAnchor="middle" fill={ink}>snapshot</text></>;
+      break;
+    case 'sql-joins':
     case 'sql-postgresql':
       drawing = <><rect x="12" y="9" width="53" height="42" rx="4" fill="#fff" stroke={blue}/><rect x="12" y="9" width="53" height="13" rx="3" fill={blue}/>
         <text x="38" y="19" textAnchor="middle" fill="#fff">A</text><path d="M12 35 H65 M30 22 V51" stroke="#94b4ef"/>

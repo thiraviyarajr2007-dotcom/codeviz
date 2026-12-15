@@ -24,6 +24,7 @@ const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage')
 const AdminCoursePricingPage = lazy(() => import('./pages/admin/AdminCoursePricingPage').then((m) => ({ default: m.AdminCoursePricingPage })));
 const AdminFeatureFlagsPage = lazy(() => import('./pages/admin/AdminFeatureFlagsPage').then((m) => ({ default: m.AdminFeatureFlagsPage })));
 const AdminInternshipReviewPage = lazy(() => import('./pages/admin/AdminInternshipReviewPage').then((m) => ({ default: m.AdminInternshipReviewPage })));
+const VisualizerCatalogPage = lazy(() => import('./pages/VisualizerCatalogPage').then((m) => ({ default: m.VisualizerCatalogPage })));
 const BubbleSortPage = lazy(() => import('./pages/visualizers/BubbleSortPage').then((m) => ({ default: m.BubbleSortPage })));
 const StackQueueLinkedListPage = lazy(() => import('./pages/visualizers/StackQueueLinkedListPage').then((m) => ({ default: m.StackQueueLinkedListPage })));
 const BinaryTreesGraphPage = lazy(() => import('./pages/visualizers/BinaryTreesGraphPage').then((m) => ({ default: m.BinaryTreesGraphPage })));
@@ -78,6 +79,7 @@ export const AppRoutes: React.FC = () => (
       <Route path="/workspace" element={<LessonWorkspacePage />} />
       <Route path="/workspace/mobile" element={<LessonWorkspacePage forceMobile />} />
       <Route path="/practice" element={<PracticeQuizPage />} />
+      <Route path="/visualize" element={<VisualizerCatalogPage />} />
       <Route path="/visualize/bubble-sort" element={<BubbleSortPage />} />
       <Route path="/visualize/stack-queue-linked-list" element={<StackQueueLinkedListPage />} />
       <Route path="/visualize/binary-trees-graph-traversal" element={<BinaryTreesGraphPage />} />

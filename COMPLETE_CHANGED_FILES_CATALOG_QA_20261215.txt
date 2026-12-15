@@ -1,0 +1,1262 @@
+CODEVIZ — VISUALIZER CATALOG AND QA FOLLOW-UP
+Tests: npm test 82 passed, 5 skipped. npm run build passed with Firebase chunk warning.
+No deleted or renamed files. Generated output, dependencies, lockfile and binaries excluded.
+
+MODIFIED — DESIGN.md
+Documents the visualizer catalog and shared trace.
+----- BEGIN FILE -----
+# CodeViz design system
+
+## Direction
+Use the approved CodeViz reference images and the original logo in
+`public/assets/code_viz_logo.png`. Keep the blue and violet identity defined in
+`src/styles/tokens.css`. The existing application routes, course data and access
+controls remain authoritative.
+
+## Foundations
+The application uses Inter with system font fallbacks, blue for primary actions,
+violet for the active execution state, and light neutral surfaces. Use the
+existing semantic color variables for general components. Reference layouts
+use 8–15 px radii, compact spacing, restrained shadows and visible focus rings.
+Press feedback is brief and respects reduced-motion preferences.
+
+## Components
+- `CourseTile` combines a course illustration, actual curriculum statistics,
+  course navigation and a visualizer link.
+- `LabArt` provides scalable, decorative SVG concept illustrations.
+- `SectionArt` illustrates curriculum sections.
+- `LandingPage` contains the interactive binary-search preview with play, pause,
+  step, reset and direct step selection.
+- `CourseDetailsPage` keeps section and module data and completion controls.
+- `StudentDashboardPage` uses the existing account state for enrolled courses.
+
+## Responsive layouts
+The reference layouts use two-column course cards and a four-column lab grid on
+desktop. At 850 px the course grid becomes one column and the lab grid becomes
+two columns. At 560 px the trace and curriculum rows stack. Code panels scroll
+horizontally when needed.
+
+## Route map
+| Entry | Destination |
+| --- | --- |
+| Start Learning Free | /courses |
+| Visualizers | /visualize, searchable lab catalog |
+| Open Workspace | /workspace |
+| Open course | /courses/:slug |
+| Course Visualizer | The course's visualizerRoute |
+| Start First Lesson / Continue Learning | The next available lesson route |
+| Course Practice Quiz | /practice?course=:slug |
+| Dashboard | /dashboard, protected |
+| Internship applications | /internships/applications, protected |
+| Admin | /admin, admin protected |
+
+## Verification
+Run `npm test` and `npm run build`. For responsive screenshots, install a
+Playwright Chromium browser and run `node scripts/reference-visual-qa.mjs` with
+the Vite server running on port 4173. Set `QA_BASE_URL`, `QA_OUTPUT` or
+`CHROMIUM_PATH` to override the defaults. Protected routes require an authorized
+session for authenticated coverage. Screenshot comparison and real-user
+performance measurements require separate evidence.
+
+The landing trace uses the shared binary-search engine for midpoint and match states. The visualizer catalog filters the existing lab destinations and supports clearing empty results.
+
+----- END FILE -----
+
+MODIFIED — src/App.tsx
+Registers the visualizer catalog route.
+----- BEGIN FILE -----
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AppProvider } from './state/AppContext';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { LandingPage } from './pages/LandingPage';
+
+const AllCoursesPage = lazy(() => import('./pages/AllCoursesPage').then((m) => ({ default: m.AllCoursesPage })));
+const CourseDetailsPage = lazy(() => import('./pages/CourseDetailsPage').then((m) => ({ default: m.CourseDetailsPage })));
+const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const SignUpPage = lazy(() => import('./pages/SignUpPage').then((m) => ({ default: m.SignUpPage })));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
+const StudentDashboardPage = lazy(() => import('./pages/StudentDashboardPage').then((m) => ({ default: m.StudentDashboardPage })));
+const MyLearningPage = lazy(() => import('./pages/MyLearningPage').then((m) => ({ default: m.MyLearningPage })));
+const StudentProfileProgressPage = lazy(() => import('./pages/StudentProfileProgressPage').then((m) => ({ default: m.StudentProfileProgressPage })));
+const LessonWorkspacePage = lazy(() => import('./pages/LessonWorkspacePage').then((m) => ({ default: m.LessonWorkspacePage })));
+const PracticeQuizPage = lazy(() => import('./pages/PracticeQuizPage').then((m) => ({ default: m.PracticeQuizPage })));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
+const FaqSupportPage = lazy(() => import('./pages/FaqSupportPage').then((m) => ({ default: m.FaqSupportPage })));
+const InternshipOpportunitiesPage = lazy(() => import('./pages/InternshipOpportunitiesPage').then((m) => ({ default: m.InternshipOpportunitiesPage })));
+const InternshipApplicationStatusPage = lazy(() => import('./pages/InternshipApplicationStatusPage').then((m) => ({ default: m.InternshipApplicationStatusPage })));
+const FutureRevenuePlanPage = lazy(() => import('./pages/FutureRevenuePlanPage').then((m) => ({ default: m.FutureRevenuePlanPage })));
+const FutureRevenueCheckoutPage = lazy(() => import('./pages/FutureRevenueCheckoutPage').then((m) => ({ default: m.FutureRevenueCheckoutPage })));
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
+const AdminCoursePricingPage = lazy(() => import('./pages/admin/AdminCoursePricingPage').then((m) => ({ default: m.AdminCoursePricingPage })));
+const AdminFeatureFlagsPage = lazy(() => import('./pages/admin/AdminFeatureFlagsPage').then((m) => ({ default: m.AdminFeatureFlagsPage })));
+const AdminInternshipReviewPage = lazy(() => import('./pages/admin/AdminInternshipReviewPage').then((m) => ({ default: m.AdminInternshipReviewPage })));
+const VisualizerCatalogPage = lazy(() => import('./pages/VisualizerCatalogPage').then((m) => ({ default: m.VisualizerCatalogPage })));
+const BubbleSortPage = lazy(() => import('./pages/visualizers/BubbleSortPage').then((m) => ({ default: m.BubbleSortPage })));
+const StackQueueLinkedListPage = lazy(() => import('./pages/visualizers/StackQueueLinkedListPage').then((m) => ({ default: m.StackQueueLinkedListPage })));
+const BinaryTreesGraphPage = lazy(() => import('./pages/visualizers/BinaryTreesGraphPage').then((m) => ({ default: m.BinaryTreesGraphPage })));
+const PythonTracingPage = lazy(() => import('./pages/visualizers/PythonTracingPage').then((m) => ({ default: m.PythonTracingPage })));
+const CPointersPage = lazy(() => import('./pages/visualizers/CPointersPage').then((m) => ({ default: m.CPointersPage })));
+const SqlJoinsPage = lazy(() => import('./pages/visualizers/SqlJoinsPage').then((m) => ({ default: m.SqlJoinsPage })));
+const PostgresqlPage = lazy(() => import('./pages/visualizers/PostgresqlPage').then((m) => ({ default: m.PostgresqlPage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+
+const RouteFallback: React.FC = () => (
+  <div className="min-h-screen flex items-center justify-center bg-background text-on-surface">
+    <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-5 py-3.5 text-xs font-medium flex items-center gap-2.5 shadow-sm">
+      <span className="w-3.5 h-3.5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      <span>Loading workspace...</span>
+    </div>
+  </div>
+);
+
+export const AppRoutes: React.FC = () => (
+  <Suspense fallback={<RouteFallback />}>
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/courses" element={<AllCoursesPage />} />
+      <Route path="/courses/:slug" element={<CourseDetailsPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<SignUpPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <StudentDashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/my-learning"
+        element={
+          <ProtectedRoute>
+            <MyLearningPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <StudentProfileProgressPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/workspace" element={<LessonWorkspacePage />} />
+      <Route path="/workspace/mobile" element={<LessonWorkspacePage forceMobile />} />
+      <Route path="/practice" element={<PracticeQuizPage />} />
+      <Route path="/visualize" element={<VisualizerCatalogPage />} />
+      <Route path="/visualize/bubble-sort" element={<BubbleSortPage />} />
+      <Route path="/visualize/stack-queue-linked-list" element={<StackQueueLinkedListPage />} />
+      <Route path="/visualize/binary-trees-graph-traversal" element={<BinaryTreesGraphPage />} />
+      <Route path="/visualize/python-tracing" element={<PythonTracingPage />} />
+      <Route path="/visualize/c-pointers" element={<CPointersPage />} />
+      <Route path="/visualize/sql-joins" element={<SqlJoinsPage />} />
+      <Route path="/visualize/postgresql" element={<PostgresqlPage />} />
+      <Route path="/internships" element={<InternshipOpportunitiesPage />} />
+      <Route
+        path="/internships/applications"
+        element={
+          <ProtectedRoute>
+            <InternshipApplicationStatusPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/notifications"
+        element={
+          <ProtectedRoute>
+            <NotificationsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/support" element={<FaqSupportPage />} />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute requireAdmin>
+            <AdminDashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/courses"
+        element={
+          <ProtectedRoute requireAdmin>
+            <AdminCoursePricingPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/settings"
+        element={
+          <ProtectedRoute requireAdmin>
+            <AdminFeatureFlagsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/internships"
+        element={
+          <ProtectedRoute requireAdmin>
+            <AdminInternshipReviewPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/pricing" element={<FutureRevenuePlanPage />} />
+      <Route path="/checkout" element={<FutureRevenueCheckoutPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  </Suspense>
+);
+
+export const App: React.FC = () => {
+  return (
+    <AppProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AppProvider>
+  );
+};
+
+export default App;
+
+----- END FILE -----
+
+MODIFIED — src/components/PublicNavbar.tsx
+Routes the Visualizers navigation item to the catalog.
+----- BEGIN FILE -----
+import React, { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { BrandLogo } from './BrandLogo';
+import { useAppState } from '../state/AppContext';
+
+export const PublicNavbar: React.FC = () => {
+  const { state } = useAppState();
+  const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const unreadCount = state.notifications.filter((n) => !n.read).length;
+
+  const navLinks = [
+    { label: 'Courses', to: '/courses' },
+    { label: 'Visualizers', to: '/visualize' },
+    { label: 'Workspace', to: '/workspace' },
+    { label: 'Practice', to: '/practice' },
+    { label: 'Internships', to: '/internships' },
+    { label: 'Support', to: '/support' },
+  ];
+
+  const isActive = (path: string) =>
+    location.pathname === path || (path !== '/' && location.pathname.startsWith(path));
+
+  return (
+    <header className="sticky top-0 z-40 glass-chrome border-b border-outline-variant/60">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-8">
+          <BrandLogo to="/" size="md" />
+          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-1">
+            {navLinks.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  isActive(item.to)
+                    ? 'bg-primary-fixed/60 text-primary-ink font-semibold'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            to="/notifications"
+            aria-label="Notifications"
+            className="relative p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">notifications</span>
+            {unreadCount > 0 && (
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container" />
+            )}
+          </Link>
+
+          {state.user.signedIn ? (
+            <>
+              <Link
+                to="/dashboard"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold hover:bg-primary transition-colors shadow-sm active:scale-[0.97]"
+              >
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">dashboard</span>
+                <span>Dashboard</span>
+              </Link>
+              <Link
+                to="/admin"
+                className="hidden lg:inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant text-sm font-medium hover:bg-surface-container-low transition-colors"
+              >
+                Admin
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="hidden sm:inline-flex px-3.5 py-2 rounded-lg text-sm font-medium text-on-surface hover:bg-surface-container-low transition-colors"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/signup"
+                className="inline-flex items-center px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold hover:bg-primary transition-colors shadow-sm active:scale-[0.97]"
+              >
+                Start Learning
+              </Link>
+            </>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
+            className="md:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined">{mobileOpen ? 'close' : 'menu'}</span>
+          </button>
+        </div>
+      </div>
+
+      {mobileOpen && (
+        <div className="md:hidden border-t border-outline-variant bg-surface-container-lowest px-4 py-3 space-y-1">
+          {navLinks.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              onClick={() => setMobileOpen(false)}
+              className={`block px-3 py-2.5 rounded-lg text-sm font-medium ${
+                isActive(item.to)
+                  ? 'bg-primary-fixed/60 text-primary-ink font-semibold'
+                  : 'text-on-surface-variant hover:bg-surface-container-low'
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <div className="pt-2 border-t border-outline-variant/60 flex items-center gap-2">
+            <Link
+              to="/dashboard"
+              onClick={() => setMobileOpen(false)}
+              className="flex-1 text-center px-3 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold"
+            >
+              Student Dashboard
+            </Link>
+            <Link
+              to="/login"
+              onClick={() => setMobileOpen(false)}
+              className="px-3 py-2 rounded-lg border border-outline-variant text-sm font-medium text-on-surface"
+            >
+              Log in
+            </Link>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+};
+
+----- END FILE -----
+
+MODIFIED — src/components/LabArt.tsx
+Adds binary search and PostgreSQL illustrations.
+----- BEGIN FILE -----
+import React from 'react';
+
+type Props = { kind: string; className?: string };
+
+/** Compact, decorative illustrations of the concepts represented by each lab. */
+export const LabArt: React.FC<Props> = ({ kind, className = '' }) => {
+  const blue = '#2563eb', purple = '#8055e8', ink = '#243b70', pale = '#e5edff';
+  const cell = (x: number, y: number, value: string | number, active = false, w = 28) => (
+    <g key={`${x}-${y}`}>
+      <rect x={x} y={y} width={w} height="26" rx="4" fill={active ? blue : '#fff'} stroke={active ? blue : '#94b4ef'} />
+      <text x={x + w / 2} y={y + 17} fill={active ? '#fff' : ink} textAnchor="middle">{value}</text>
+    </g>
+  );
+  const node = (x: number, y: number, v: number, color: string) => (
+    <g key={v}><circle cx={x} cy={y} r="12" fill={color} stroke={blue}/><text x={x} y={y+4} textAnchor="middle" fill={ink}>{v}</text></g>
+  );
+  let drawing: React.ReactNode;
+  switch (kind) {
+    case 'python':
+    case 'python-tracing':
+      drawing = <><rect x="12" y="8" width="65" height="21" rx="5" fill={pale} stroke="#9db5ef"/><text x="44" y="22" textAnchor="middle" fill={blue}>x = 10</text>
+        <text x="12" y="45" fill={blue}>arr = [2, 5, 8, 12]</text>{[2,5,8,12].map((v,i)=>cell(12+i*32,54,v,i===2))}</>;
+      break;
+    case 'dsa':
+    case 'binary-trees-graph-traversal':
+      drawing = <><path d="M80 17 L48 44 L29 69 M48 44 L67 69 M80 17 L112 44 L94 69 M112 44 L132 69" fill="none" stroke={blue} strokeWidth="1.8"/>
+        {[[80,17,8],[48,44,3],[112,44,12],[29,69,1],[67,69,6],[94,69,10],[132,69,14]].map(([x,y,v],i)=>node(x,y,v,i===0?'#a7ceff':i<3?'#d9c7ff':'#fff'))}</>;
+      break;
+    case 'c-pointers':
+      drawing = <><rect x="10" y="12" width="54" height="22" rx="5" fill={pale} stroke="#94b4ef"/><text x="37" y="27" textAnchor="middle" fill={blue}>int *p</text>
+        {cell(10,48,'p',false,38)}<path d="M48 61 H84 M79 56 L85 61 L79 66" fill="none" stroke={blue} strokeWidth="2"/>
+        <rect x="88" y="43" width="61" height="35" rx="6" fill="#e2d5ff" stroke={purple}/><text x="118" y="65" textAnchor="middle" fill={ink}>10</text><text x="118" y="36" textAnchor="middle" fill={ink}>Heap</text></>;
+      break;
+    case 'binary-search':
+      drawing = <><path d="M28 22 H132 M28 22 V30 M80 22 V30 M132 22 V30" fill="none" stroke={blue} strokeWidth="2"/>
+        <text x="28" y="16" textAnchor="middle" fill={ink}>L</text><text x="80" y="16" textAnchor="middle" fill={purple}>M</text><text x="132" y="16" textAnchor="middle" fill={ink}>H</text>
+        {[2,5,8,16,23,38].map((v,i)=>cell(8+i*25,35,v,i===3,23))}</>;
+      break;
+    case 'bubble-sort':
+      drawing = <><path d="M50 19 Q78 -1 106 19 M101 13 L106 19 L98 19 M106 64 Q78 85 50 64" fill="none" stroke={purple} strokeWidth="2"/>
+        {[5,3,8,4].map((v,i)=>cell(17+i*32,29,v,i===1))}</>;
+      break;
+    case 'stack-queue-linked-list':
+      drawing = <><rect x="12" y="8" width="38" height="68" rx="5" fill={pale} stroke={blue}/><path d="M12 25 H50 M12 42 H50 M12 59 H50 M50 42 H82 L77 37 M82 42 L77 47" fill="none" stroke={blue} strokeWidth="1.5"/>
+        {[0,1,2].map(i=><rect key={i} x={88+i*20} y="31" width="20" height="22" rx="3" fill={pale} stroke={blue}/>)}</>;
+      break;
+    case 'postgresql':
+      drawing = <><rect x="14" y="12" width="58" height="25" rx="5" fill={pale} stroke={blue}/><text x="43" y="28" textAnchor="middle" fill={ink}>v1</text>
+        <rect x="92" y="12" width="58" height="25" rx="5" fill="#e2d5ff" stroke={purple}/><text x="121" y="28" textAnchor="middle" fill={ink}>v2</text>
+        <path d="M43 37 V49 H121 V37 M82 49 V58" fill="none" stroke={blue} strokeWidth="2"/>
+        <rect x="39" y="58" width="86" height="19" rx="4" fill="#fff" stroke={blue}/><text x="82" y="71" textAnchor="middle" fill={ink}>snapshot</text></>;
+      break;
+    case 'sql-joins':
+    case 'sql-postgresql':
+      drawing = <><rect x="12" y="9" width="53" height="42" rx="4" fill="#fff" stroke={blue}/><rect x="12" y="9" width="53" height="13" rx="3" fill={blue}/>
+        <text x="38" y="19" textAnchor="middle" fill="#fff">A</text><path d="M12 35 H65 M30 22 V51" stroke="#94b4ef"/>
+        <rect x="91" y="9" width="53" height="42" rx="4" fill="#fff" stroke={purple}/><rect x="91" y="9" width="53" height="13" rx="3" fill={purple}/>
+        <text x="117" y="19" textAnchor="middle" fill="#fff">B</text><path d="M91 35 H144 M109 22 V51" stroke="#b9a5ef"/>
+        <circle cx="69" cy="65" r="14" fill="#80b4ff" fillOpacity=".8"/><circle cx="88" cy="65" r="14" fill="#9a79f3" fillOpacity=".75"/></>;
+      break;
+    default:
+      drawing = <>{[2,5,8,16].map((v,i)=>cell(14+i*32,27,v,i===3))}<circle cx="143" cy="19" r="8" fill="none" stroke={purple} strokeWidth="2"/><path d="M149 25 L155 31" stroke={purple} strokeWidth="2"/></>;
+  }
+  return <svg className={className} viewBox="0 0 164 84" role="img" aria-label={`${kind} concept illustration`} style={{fontFamily:'ui-monospace, monospace',fontSize:11,fontWeight:600}}>{drawing}</svg>;
+};
+
+----- END FILE -----
+
+MODIFIED — src/pages/LandingPage.tsx
+Uses the shared search engine and links to the catalog.
+----- BEGIN FILE -----
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { PublicNavbar } from '../components/PublicNavbar';
+import { BrandLogo } from '../components/BrandLogo';
+import { CourseTile } from '../components/CourseTile';
+import { LabArt } from '../components/LabArt';
+import { COURSES, VISUALIZER_LINKS } from '../data/catalog';
+import { BINARY_SEARCH_CODE, generateBinarySearchSteps } from '../lib/binarySearch';
+
+const values = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
+// Show each midpoint calculation and the final match from the shared engine.
+const trace = generateBinarySearchSteps(values, 23);
+const midpoints = trace.filter(step => step.line === 4);
+const match = trace.find(step => step.foundIdx !== null)!;
+const states = [...midpoints, match];
+
+export const LandingPage: React.FC = () => {
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const step = states[index];
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      if (index === states.length - 1) setPlaying(false);
+      else setIndex(index + 1);
+    }, 1400);
+    return () => window.clearTimeout(timer);
+  }, [playing, index]);
+  const jump = (i: number) => { setPlaying(false); setIndex(Math.max(0, Math.min(states.length-1,i))); };
+  return <div className="cv-public">
+    <PublicNavbar/>
+    <main className="cv-landing">
+      <section className="cv-hero">
+        <div className="cv-intro">
+          <span className="cv-pill">{COURSES.length} free courses · {VISUALIZER_LINKS.length} visual labs</span>
+          <h1>Read the code.<br/><span>See what changes.</span></h1>
+          <p>Move through a worked example one line at a time. Watch a value change, follow a pointer, or discover which rows survive a join.</p>
+          <div className="cv-actions"><Link className="cv-button" to="/courses">Start Learning Free <span aria-hidden="true">→</span></Link>
+            <Link className="cv-button-secondary" to="/workspace">Open Workspace</Link></div>
+        </div>
+        <div className="cv-trace" aria-label="Interactive binary search preview">
+          <div className="cv-trace-head"><strong>binary_search.py</strong><span>Step {index+1} of {states.length}</span></div>
+          <div className="cv-trace-body">
+            <pre className="cv-code"><code>{BINARY_SEARCH_CODE.map((line,i)=><span key={i} className={step.line===i+1?'cv-line active':'cv-line'}><i>{i+1}</i>{line}</span>)}</code></pre>
+            <div className="cv-state">
+              <div className="cv-chips"><span>target = 23</span><span>low = {step.low}</span><span>mid = {step.mid}</span><span>high = {step.high}</span></div>
+              <div className="cv-array">{values.map((v,i)=><div key={i} className={'cv-slot'+(i===step.mid?' current':'')}><small>{i}</small><b>{v}</b><em>{[i===step.low?'L':'',i===step.mid?'M':'',i===step.high?'H':''].filter(Boolean).join('/')}</em></div>)}</div>
+              <p className="cv-note" role="status">{step.note}</p>
+              <div className="cv-controls">
+                <button type="button" aria-label="Reset" onClick={()=>jump(0)}>↺</button>
+                <button type="button" aria-label="Previous Step" disabled={index===0} onClick={()=>jump(index-1)}>‹</button>
+                <button type="button" className="cv-play" onClick={()=>{if(index===states.length-1&&!playing)setIndex(0);setPlaying(!playing);}}>{playing?'Pause':'Play'}</button>
+                <button type="button" aria-label="Next Step" disabled={index===states.length-1} onClick={()=>jump(index+1)}>›</button>
+                <div className="cv-jumps">{states.map((_,i)=><button type="button" key={i} aria-label={`Jump to step ${i+1}`} aria-pressed={i===index} onClick={()=>jump(i)}>{i+1}</button>)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="cv-section" id="tracks">
+        <div className="cv-section-head"><div><h2>{COURSES.length} free courses</h2><p>Visual curriculum · Learn by seeing, one step at a time.</p></div>
+          <Link className="cv-button-secondary" to="/courses">View Full Catalog →</Link></div>
+        <div className="cv-course-grid">{COURSES.map(c=><CourseTile key={c.slug} course={c}/>)}</div>
+      </section>
+      <section className="cv-section" id="internships">
+        <div className="cv-section-head"><div><h2>Concept Visualizers &amp; Workspace</h2><p>Explore interactive labs and build a deeper understanding.</p></div></div>
+        <div className="cv-lab-grid">{VISUALIZER_LINKS.map(v=><Link key={v.path} className="cv-lab-tile" to={v.path}>
+          <div className="cv-lab-art"><LabArt kind={v.path.split('/').pop() || ''}/></div><strong>{v.title}</strong><span>{v.category} <b aria-hidden="true">→</b></span>
+        </Link>)}</div>
+        <div className="cv-bottom-actions"><Link className="cv-button" to="/visualize">All Visualizers →</Link><Link className="cv-button-secondary" to="/practice">Practice Quiz →</Link><Link className="cv-button-secondary" to="/internships">Internships (Demo) →</Link></div>
+      </section>
+    </main>
+    <footer className="cv-footer"><BrandLogo size="sm"/><div><Link to="/courses">Courses</Link><Link to="/workspace">Workspace</Link><Link to="/support">FAQ &amp; Support</Link><Link to="/pricing">Future Plans (Inactive)</Link><Link to="/admin">Admin Demo</Link></div></footer>
+  </div>;
+};
+
+----- END FILE -----
+
+MODIFIED — src/pages/CourseDetailsPage.tsx
+Displays a not-found page for unknown course slugs.
+----- BEGIN FILE -----
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { PublicNavbar } from '../components/PublicNavbar';
+import { SectionArt } from '../components/SectionArt';
+import { NotFoundPage } from './NotFoundPage';
+import { LabArt } from '../components/LabArt';
+import {
+  COURSES,
+  CourseModule,
+  formatMinutes,
+  getContinueLesson,
+  getCourseStats,
+} from '../data/catalog';
+import { useAppState } from '../state/AppContext';
+
+export const CourseDetailsPage: React.FC = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const course = COURSES.find((c) => c.slug === slug);
+  return course ? <CourseDetails key={course.slug} course={course}/> : <NotFoundPage/>;
+};
+
+const CourseDetails: React.FC<{ course: (typeof COURSES)[number] }> = ({ course }) => {
+  const { state, enrollCourse, toggleLessonComplete } = useAppState();
+  const [openModuleIds, setOpenModuleIds] = useState<string[]>([course.modules[0]?.id ?? '']);
+
+  useEffect(() => {
+    setOpenModuleIds([course.modules[0]?.id ?? '']);
+  }, [course.slug, course.modules]);
+
+  const toggleModule = (modId: string) => {
+    setOpenModuleIds((prev) =>
+      prev.includes(modId) ? prev.filter((id) => id !== modId) : [...prev, modId]
+    );
+  };
+
+  const enrolled = state.enrolledCourses.includes(course.slug);
+  const stats = getCourseStats(course, state.completedLessons);
+  const continueLesson = getContinueLesson(course, state.completedLessons);
+
+  const availabilityBadge = (availability: 'available' | 'simulation' | 'planned') => {
+    if (availability === 'simulation') {
+      return (
+        <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-semibold">
+          Simulation
+        </span>
+      );
+    }
+    if (availability === 'planned') {
+      return (
+        <span className="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[11px] font-semibold">
+          Planned / Coming Soon
+        </span>
+      );
+    }
+    return (
+      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-semibold">
+        Available
+      </span>
+    );
+  };
+
+  const renderModuleCard = (mod: CourseModule) => {
+    const isOpen = openModuleIds.includes(mod.id);
+    const modMinutes = mod.lessons.reduce((s, l) => s + l.durationMinutes, 0);
+    const modCompletable = mod.lessons.filter((l) => l.availability !== 'planned');
+    const modDone = modCompletable.filter((l) => state.completedLessons.includes(l.id)).length;
+    const modProblems = mod.problemIds?.length ?? 0;
+
+    return (
+      <div
+        key={mod.id}
+        className="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden depth-card"
+      >
+        <button
+          type="button"
+          onClick={() => toggleModule(mod.id)}
+          aria-expanded={isOpen}
+          className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors gap-4"
+        >
+          <div>
+            <h3 className="font-title-sm text-title-sm text-on-surface">{mod.title}</h3>
+            <p className="text-xs text-on-surface-variant mt-0.5">{mod.objective}</p>
+            <p className="text-xs text-on-surface-variant mt-1 tabular-nums">
+              {mod.lessons.length} {mod.lessons.length === 1 ? 'lesson' : 'lessons'}
+              {modProblems > 0 ? ` • ${modProblems} coding ${modProblems === 1 ? 'problem' : 'problems'}` : ''}
+              {' • '}
+              {formatMinutes(modMinutes)} • <span className="font-semibold text-primary-ink">{modDone}/{modCompletable.length} completed</span>
+            </p>
+          </div>
+          <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant shrink-0">
+            {isOpen ? 'expand_less' : 'expand_more'}
+          </span>
+        </button>
+
+        {isOpen && (
+          <div className="border-t border-outline-variant divide-y divide-outline-variant/60">
+            {mod.lessons.map((lesson) => {
+              const isPlanned = lesson.availability === 'planned';
+              const checked = !isPlanned && state.completedLessons.includes(lesson.id);
+
+              return (
+                <div
+                  key={lesson.id}
+                  className={`px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    isPlanned ? 'bg-surface-container-low/40 opacity-80' : 'hover:bg-surface-container-low/50'
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={isPlanned}
+                      onChange={() => toggleLessonComplete(lesson.id)}
+                      aria-label={
+                        isPlanned
+                          ? `${lesson.title} (planned, cannot be completed yet)`
+                          : `Mark ${lesson.title} as complete`
+                      }
+                      className="mt-1 h-4 w-4 rounded border-outline-variant text-primary-ink focus:ring-primary disabled:opacity-40 disabled:cursor-not-allowed"
+                    />
+                    <div className="space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`text-sm font-medium ${
+                            checked ? 'line-through text-on-surface-variant' : 'text-on-surface'
+                          }`}
+                        >
+                          {lesson.title}
+                        </span>
+                        {availabilityBadge(lesson.availability)}
+                      </div>
+                      <div className="text-xs text-on-surface-variant">
+                        {lesson.type} • {lesson.duration}
+                        {lesson.problemIds && lesson.problemIds.length > 0
+                          ? ` • ${lesson.problemIds.length} coding ${lesson.problemIds.length === 1 ? 'problem' : 'problems'}`
+                          : ''}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0 pl-7 sm:pl-0">
+                    {lesson.visualizerRoute && !isPlanned && (
+                      <Link
+                        to={lesson.visualizerRoute}
+                        className="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-secondary-ink hover:bg-secondary-fixed/30 transition-colors"
+                      >
+                        Visualizer
+                      </Link>
+                    )}
+                    {isPlanned ? (
+                      <span className="px-3 py-1.5 rounded-lg bg-surface-container text-xs font-semibold text-on-surface-variant cursor-not-allowed">
+                        Planned
+                      </span>
+                    ) : (
+                      <Link
+                        to={lesson.route || `/workspace?course=${course.slug}&lesson=${lesson.id}`}
+                        className="px-3 py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold hover:bg-primary-fixed-dim/60 transition-colors"
+                      >
+                        Open
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background text-on-background">
+      <PublicNavbar />
+
+      <main className="cv-course-page space-y-6">
+        {/* Breadcrumb */}
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-on-surface-variant">
+          <Link to="/" className="hover:text-on-surface">Home</Link>
+          <span>/</span>
+          <Link to="/courses" className="hover:text-on-surface">Courses</Link>
+          <span>/</span>
+          <span className="text-on-surface font-medium">{course.title}</span>
+        </nav>
+
+        <div className="cv-course-hero">
+          <div className="cv-panel cv-course-summary">
+            <div className="flex items-center gap-3">
+              <div className="w-14 h-14 rounded-xl bg-primary-fixed grid place-items-center"><LabArt kind={course.slug} className="w-12"/></div>
+              <div>
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  <span className="cv-pill">{course.category}</span><span className="cv-pill">{course.level}</span><span className="cv-free">Free Launch Track</span>
+                </div>
+                <h1>{course.title}</h1>
+              </div>
+            </div>
+            <p>{course.subtitle}</p>
+            <div className="cv-stat-row">
+              {[[stats.formattedDuration,'Duration'],[stats.sectionCount,'Sections'],[stats.moduleCount,'Modules'],[stats.completableLessons,'Lessons'],[stats.problemCount,'Coding problems']].filter(([n])=>n!==0).map(([n,label])=>
+                <div className="cv-stat" key={label}><b>{`${n} ${String(label).toLowerCase()}`}</b></div>)}
+            </div>
+            <div className="space-y-1">
+              <div className="flex justify-between text-xs font-semibold"><span>Course progress</span><span>{stats.completedCount}/{stats.completableLessons} done ({stats.progressPct}%)</span></div>
+              <div className="cv-progress" role="progressbar" aria-label="Course progress" aria-valuenow={stats.progressPct} aria-valuemin={0} aria-valuemax={100}><i style={{width: `${stats.progressPct}%`}}/></div>
+            </div>
+            <div className="cv-actions">
+              <Link className="cv-button" to={continueLesson?.route || `/workspace?course=${course.slug}`}>{stats.completedCount > 0 ? 'Continue Learning' : 'Start First Lesson'}</Link>
+              <Link className="cv-button-secondary" to={course.visualizerRoute}>Course Visualizer</Link>
+              {!enrolled && <button type="button" className="cv-button-secondary" onClick={()=>enrollCourse(course.slug)}>Enroll Free</button>}
+            </div>
+          </div>
+          <div className="cv-panel space-y-4">
+            <div className="rounded-xl bg-primary-fixed/50 p-4"><LabArt kind={course.slug} className="w-full max-h-36"/></div>
+            <details className="rounded-lg border border-outline-variant px-4 py-3 text-sm">
+              <summary className="font-semibold cursor-pointer">Prerequisites &amp; Learning Outcomes ({course.learningOutcomes.length})</summary>
+              <div className="mt-3 space-y-3 text-on-surface-variant">
+                <div><strong>Prerequisites</strong><ul className="list-disc list-inside">{course.prerequisites.map(v=><li key={v}>{v}</li>)}</ul></div>
+                <div><strong>Outcomes</strong><ul className="list-disc list-inside">{course.learningOutcomes.map(v=><li key={v}>{v}</li>)}</ul></div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        {/* Curriculum: Sections -> Modules */}
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-headline-md text-headline-md text-on-surface">Curriculum &amp; Visual Labs</h2>
+            <Link
+              to={`/practice?course=${course.slug}`}
+              className="text-sm font-semibold text-primary-ink hover:underline"
+            >
+              Course Practice Quiz →
+            </Link>
+          </div>
+
+          {course.sections && course.sections.length > 0 ? (
+            <div className="space-y-8">
+              {course.sections.map((sec) => {
+                const secModules = course.modules.filter((m) => sec.moduleIds.includes(m.id));
+                const secProblemCount = secModules.reduce(
+                  (sum, m) => sum + (m.problemIds?.length ?? 0),
+                  0
+                );
+                return (
+                  <div key={sec.id} className="cv-section-row">
+                    <div className="cv-section-info">
+                      <div className="flex items-start gap-2"><span className="cv-pill">{String(sec.number).padStart(2,'0')}</span><h3 className="font-bold">{sec.title}</h3></div>
+                      <p className="text-sm text-on-surface-variant">{sec.summary}</p>
+                      <span className="text-xs text-on-surface-variant">{secModules.length} modules · {secProblemCount} problems</span>
+                      <div className="cv-art"><SectionArt number={sec.number} slug={course.slug}/></div>
+                    </div>
+                    <div className="cv-module-list">{secModules.map(renderModuleCard)}</div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="space-y-3">{course.modules.map(renderModuleCard)}</div>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+};
+
+----- END FILE -----
+
+CREATED — src/pages/VisualizerCatalogPage.tsx
+Provides searchable and filterable lab navigation.
+----- BEGIN FILE -----
+import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { PublicNavbar } from '../components/PublicNavbar';
+import { LabArt } from '../components/LabArt';
+import { VISUALIZER_LINKS } from '../data/catalog';
+
+const artKinds: Record<string, string> = {
+  '/workspace?course=dsa&lesson=dsa-1': 'binary-search',
+  '/visualize/bubble-sort': 'bubble-sort',
+  '/visualize/stack-queue-linked-list': 'stack-queue-linked-list',
+  '/visualize/binary-trees-graph-traversal': 'binary-trees-graph-traversal',
+  '/visualize/python-tracing': 'python-tracing',
+  '/visualize/c-pointers': 'c-pointers',
+  '/visualize/sql-joins': 'sql-joins',
+  '/visualize/postgresql': 'postgresql',
+};
+
+export const VisualizerCatalogPage: React.FC = () => {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('All');
+  const categories = ['All', ...new Set(VISUALIZER_LINKS.map(lab => lab.category))];
+  const labs = useMemo(() => VISUALIZER_LINKS.map(lab => ({...lab, art: artKinds[lab.path] || 'binary-search'})).filter(lab =>
+    (category === 'All' || lab.category === category) &&
+    (lab.title + ' ' + lab.category).toLowerCase().includes(query.trim().toLowerCase())
+  ), [query, category]);
+
+  return <div className="cv-public min-h-screen">
+    <PublicNavbar />
+    <main className="cv-landing cv-lab-catalog">
+      <nav aria-label="Breadcrumb" className="cv-catalog-crumb"><Link to="/">Home</Link> / <span>Visualizers</span></nav>
+      <header className="cv-catalog-heading">
+        <span className="cv-pill">{VISUALIZER_LINKS.length} visual labs</span>
+        <h1>Concept Visualizers</h1>
+        <p>Explore algorithms, memory and databases one execution step at a time.</p>
+      </header>
+      <section aria-label="Find a visualizer" className="cv-catalog-filters">
+        <label className="cv-search-label">Search labs
+          <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search concepts or categories" />
+        </label>
+        <div className="cv-categories" aria-label="Lab categories">
+          {categories.map(c => <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>)}
+        </div>
+      </section>
+      <p role="status" className="cv-result-count">{labs.length} {labs.length === 1 ? 'lab' : 'labs'} found</p>
+      {labs.length ? <div className="cv-lab-grid">
+        {labs.map(lab => <Link key={lab.path} to={lab.path} className="cv-lab-tile">
+          <div className="cv-lab-art"><LabArt kind={lab.art}/></div>
+          <strong>{lab.title}</strong><span>{lab.category} <b aria-hidden="true">→</b></span>
+        </Link>)}
+      </div> : <div className="cv-panel">
+        <h2>No matching labs</h2>
+        <button type="button" className="cv-button-secondary" onClick={() => { setQuery(''); setCategory('All'); }}>Clear filters</button>
+      </div>}
+    </main>
+  </div>;
+};
+
+----- END FILE -----
+
+MODIFIED — src/index.css
+Styles the responsive visualizer catalog.
+----- BEGIN FILE -----
+@import './styles/tokens.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: rgb(var(--color-background));
+    color: #191c1d;
+  }
+
+  button,
+  a,
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    touch-action: manipulation;
+  }
+
+  pre,
+  code {
+    font-variant-ligatures: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-focus));
+    outline-offset: 2px;
+  }
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+  vertical-align: middle;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.material-symbols-outlined.fill-icon {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-chrome {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.depth-card {
+  box-shadow:
+    0 1px 2px rgba(17, 24, 39, 0.04),
+    0 6px 18px rgba(17, 24, 39, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease-out;
+}
+
+.depth-card:hover {
+  box-shadow:
+    0 4px 10px rgba(17, 24, 39, 0.06),
+    0 12px 28px rgba(0, 74, 198, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.depth-cell {
+  box-shadow:
+    0 1px 2px rgba(17, 24, 39, 0.06),
+    0 3px 0 rgba(195, 198, 215, 0.45);
+}
+
+.depth-cell-active {
+  box-shadow:
+    0 4px 12px rgba(37, 99, 235, 0.16),
+    0 3px 0 rgba(37, 99, 235, 0.35);
+  transform: translateY(-2px);
+}
+
+.hero-perspective {
+  perspective: 1400px;
+}
+
+.hero-stage {
+  box-shadow:
+    0 20px 50px -12px rgba(0, 74, 198, 0.12),
+    0 4px 14px rgba(17, 24, 39, 0.06);
+}
+
+.viz-grid-bg {
+  background-color: rgb(var(--color-background));
+  background-image: radial-gradient(rgba(115, 118, 134, 0.22) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide-in {
+  animation: fadeSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-chrome {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :focus-visible {
+    outline: 3px solid rgb(var(--color-focus));
+    outline-offset: 2px;
+  }
+  .depth-card,
+  .depth-cell,
+  .hero-stage {
+    border-color: #191c1d !important;
+    background-color: #ffffff;
+  }
+  .viz-grid-bg {
+    background-image: none;
+    background-color: #ffffff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .depth-cell-active {
+    transform: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.trace-controls button, .trace-controls select {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* CodeViz reference layouts */
+.cv-public, .cv-landing, .cv-course-page { background: #f3f5f7; color: #131a29; }
+.cv-landing, .cv-course-page { width: min(100% - 48px, 1440px); margin-inline: auto; }
+.cv-hero { display: grid; grid-template-columns: minmax(270px, .8fr) minmax(0, 1.4fr); align-items: center; gap: clamp(24px, 3.4vw, 64px); padding: clamp(28px, 4vw, 68px) 0; }
+.cv-intro { display: grid; justify-items: start; gap: 18px; }
+.cv-pill { display: inline-flex; border-radius: 999px; background: #e2edff; color: #1749a5; padding: 6px 13px; font-size: 13px; font-weight: 650; }
+.cv-intro h1 { font-size: clamp(36px, 4.1vw, 68px); line-height: 1.06; letter-spacing: -.045em; font-weight: 750; }
+.cv-intro h1 span { color: #1260e8; }
+.cv-intro > p { font-size: clamp(15px, 1.3vw, 20px); line-height: 1.55; color: #35445f; max-width: 44ch; }
+.cv-actions, .cv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cv-button, .cv-button-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; border-radius: 8px; padding: 9px 16px; font-size: 14px; font-weight: 650; line-height: 1.3; transition: background 140ms, transform 100ms; }
+.cv-button { background: #175de5; color: white; border: 1px solid #175de5; }
+.cv-button:hover { background: #104bc1; }
+.cv-button-secondary { background: #fff; color: #174aa8; border: 1px solid #c4cfdf; }
+.cv-button-secondary:hover { background: #eaf1ff; }
+.cv-button:active, .cv-button-secondary:active, .cv-controls button:active { transform: scale(.97); }
+.cv-trace, .cv-course-tile, .cv-lab-tile, .cv-panel { border: 1px solid #d8dfe7; border-radius: 15px; background: #fff; box-shadow: 0 2px 5px #23344d0b, 0 9px 22px #23344d08; }
+.cv-trace { overflow: hidden; padding: 12px; min-width: 0; }
+.cv-trace-head { background: #edf1f7; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; font-size: 14px; }
+.cv-trace-head span, .cv-chips span { color: #174aa8; background: #e1ebff; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 650; }
+.cv-trace-body { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); gap: 12px; padding-top: 10px; }
+.cv-code { overflow: auto; background: #f3f5f8; border: 1px solid #e2e6ec; border-radius: 9px; padding: 8px 4px; color: #1c2d49; font-size: clamp(10px, .84vw, 14px); line-height: 1.9; }
+.cv-line { display: block; padding: 0 5px; border-radius: 4px; }
+.cv-line i { display: inline-block; width: 20px; color: #66758b; font-style: normal; user-select: none; }
+.cv-line.active { background: #e4d9ff; color: #40218a; }
+.cv-state { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0; padding: 7px 2px; }
+.cv-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.cv-array { display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); align-items: start; gap: 2px; }
+.cv-slot { display: grid; text-align: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.cv-slot small, .cv-slot em { color: #425574; font-size: 10px; font-style: normal; min-height: 12px; }
+.cv-slot b { border: 1px solid #a9bde3; background: #fff; border-radius: 4px; font-size: clamp(10px, .9vw, 14px); padding: 7px 0; }
+.cv-slot.current b { background: #7953e1; color: white; border-color: #7953e1; }
+.cv-note { color: #304a70; background: #edf3fd; border-radius: 7px; padding: 9px; font: 12px/1.5 ui-monospace, monospace; }
+.cv-controls button { min-width: 32px; min-height: 34px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; font-weight: 600; color: #244168; }
+.cv-controls button:disabled { opacity: .45; cursor: not-allowed; }
+.cv-controls .cv-play, .cv-jumps button[aria-pressed=true] { background: #1765e9; color: white; border-color: #1765e9; }
+.cv-jumps { display: flex; gap: 3px; }
+.cv-jumps button { min-width: 23px; min-height: 25px; font-size: 11px; }
+.cv-section { padding: 24px 0 36px; }
+.cv-section-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.cv-section-head h2 { font-size: clamp(24px, 2.3vw, 36px); font-weight: 730; letter-spacing: -.035em; line-height: 1.15; }
+.cv-section-head p { color: #45546e; font-size: 14px; margin-top: 5px; }
+.cv-course-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.cv-course-tile { display: grid; grid-template-columns: minmax(100px, 32%) minmax(0,1fr); gap: 16px; padding: 14px; align-items: stretch; }
+.cv-art { background: #eaf0fb; border-radius: 10px; display: grid; place-items: center; min-height: 130px; padding: 8px; }
+.cv-art svg { width: 100%; max-width: 220px; }
+.cv-course-content { min-width: 0; display: flex; flex-direction: column; align-items: start; gap: 7px; }
+.cv-course-title { display: flex; align-items: start; justify-content: space-between; gap: 6px; width: 100%; }
+.cv-course-title h3 { font-size: clamp(16px, 1.4vw, 22px); font-weight: 700; line-height: 1.22; letter-spacing: -.025em; }
+.cv-free { background: #dcf7e8; color: #166534; border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 700; }
+.cv-course-content p, .cv-meta { font-size: 13px; color: #42516b; line-height: 1.45; }
+.cv-meta { font-size: 12px; font-weight: 550; }
+.cv-course-content .cv-actions { margin-top: auto; }
+.cv-course-content .cv-button, .cv-course-content .cv-button-secondary { min-height: 34px; padding: 7px 12px; font-size: 12px; }
+.cv-lab-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.cv-lab-tile { padding: 13px; display: flex; flex-direction: column; gap: 5px; color: #182238; }
+.cv-lab-tile:hover { border-color: #85a7ef; }
+.cv-lab-art { height: 66px; display: grid; place-items: center; background: #f0f4fa; border-radius: 8px; margin-bottom: 5px; }
+.cv-lab-art svg { width: 120px; height: 62px; }
+.cv-lab-tile strong { font-size: 14px; line-height: 1.3; }
+.cv-lab-tile > span { color: #52627a; font-size: 12px; display: flex; justify-content: space-between; }
+.cv-bottom-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.cv-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-top: 1px solid #d8dfe7; background: #fff; padding: 16px max(24px, calc((100% - 1440px)/2)); }
+.cv-footer > div { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #35445f; }
+header[role="banner"] img, .glass-chrome img { height: 44px; width: 132px; object-fit: contain; }
+.cv-course-page { padding-block: 24px 40px; }
+.cv-course-hero { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); gap: 16px; }
+.cv-panel { padding: clamp(16px, 2vw, 30px); }
+.cv-course-summary { display: grid; gap: 12px; }
+.cv-course-summary h1 { font-size: clamp(28px, 3vw, 48px); font-weight: 740; line-height: 1.1; letter-spacing: -.04em; }
+.cv-course-summary p { color: #46556b; font-size: 15px; }
+.cv-stat-row { display: flex; flex-wrap: wrap; gap: 18px; }
+.cv-stat { display: grid; gap: 2px; color: #485975; font-size: 12px; }
+.cv-stat b { font-size: 19px; color: #16243a; }
+.cv-progress { height: 7px; border-radius: 9px; background: #e2e8f0; overflow: hidden; }
+.cv-progress i { display: block; height: 100%; background: #1765e9; }
+.cv-section-row { display: grid; grid-template-columns: minmax(170px, .65fr) minmax(0,1.7fr); gap: 20px; padding: 16px; border: 1px solid #d8dfe7; border-radius: 14px; background: white; }
+.cv-section-info { display: grid; align-content: start; gap: 8px; }
+.cv-section-info .cv-art { min-height: 82px; }
+.cv-section-info .cv-art svg { max-width: 150px; }
+.cv-module-list { display: grid; align-content: start; gap: 8px; }
+.cv-module-list > div { box-shadow: none; border-radius: 9px; }
+@media(max-width: 900px) {
+  .cv-trace-body { grid-template-columns: 1fr; }
+  .cv-code { font-size: 11px; line-height: 1.5; }
+}
+@media(min-width: 1200px) {
+  .cv-trace-body { min-height: 235px; }
+}
+@media(max-width: 850px) {
+  .cv-hero, .cv-course-hero { grid-template-columns: 1fr; }
+  .cv-trace-body { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); }
+  .cv-course-grid { grid-template-columns: 1fr; }
+  .cv-lab-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width: 560px) {
+  .cv-landing, .cv-course-page { width: calc(100% - 28px); }
+  .cv-hero { padding: 24px 0; gap: 20px; }
+  .cv-trace-body, .cv-section-row { grid-template-columns: 1fr; }
+  .cv-course-tile { grid-template-columns: 90px minmax(0,1fr); gap: 10px; padding: 10px; }
+  .cv-art { min-height: 90px; padding: 4px; }
+  .cv-section-head { align-items: start; flex-direction: column; }
+  .cv-bottom-actions { grid-template-columns: 1fr; }
+  .cv-controls button { min-height: 36px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .cv-button, .cv-button-secondary { transition: none; }
+  .cv-button:active, .cv-button-secondary:active, .cv-controls button:active { transform: none; }
+}
+
+/* Visualizer catalog */
+.cv-lab-catalog { padding-block: 24px 48px; }
+.cv-catalog-crumb { color: #475569; font-size: 14px; }
+.cv-catalog-crumb a { color: #174aa8; }
+.cv-catalog-heading { display: grid; justify-items: start; gap: 10px; padding-block: 28px; }
+.cv-catalog-heading h1 { font-size: clamp(32px, 4vw, 60px); font-weight: 750; line-height: 1.1; letter-spacing: -.04em; }
+.cv-catalog-heading p { color: #35445f; }
+.cv-catalog-filters { display: grid; gap: 14px; padding: 18px; background: #fff; border: 1px solid #d8dfe7; border-radius: 14px; }
+.cv-search-label { display: grid; gap: 6px; font-size: 14px; font-weight: 650; color: #243b5c; }
+.cv-search-label input { width: min(100%, 440px); border: 1px solid #aab8cb; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.cv-categories { display: flex; flex-wrap: wrap; gap: 7px; }
+.cv-categories button { min-height: 34px; padding: 6px 12px; border: 1px solid #c4cfdf; border-radius: 999px; color: #244168; background: #fff; font-size: 13px; font-weight: 600; }
+.cv-categories button[aria-pressed=true] { background: #175de5; color: #fff; border-color: #175de5; }
+.cv-result-count { margin-block: 20px 10px; color: #475569; font-size: 14px; }
+
+----- END FILE -----
+
+MODIFIED — src/test/referenceLayouts.test.tsx
+Updates the expected canonical search result.
+----- BEGIN FILE -----
+import React from 'react';
+import { describe, expect, it } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { AppProvider } from '../state/AppContext';
+import { LandingPage } from '../pages/LandingPage';
+
+describe('Reference landing layout', () => {
+  it('keeps trace controls and the displayed execution state synchronized', () => {
+    render(<AppProvider><MemoryRouter><LandingPage/></MemoryRouter></AppProvider>);
+    expect(screen.getByText('Step 1 of 4')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name:'Next Step'}));
+    expect(screen.getByText('Step 2 of 4')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name:'Jump to step 4'}));
+    expect(screen.getByText(/Match! arr\[5\] == 23. Return index 5/)).toBeInTheDocument();
+    expect(screen.getByRole('button', {name:'Next Step'})).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', {name:'Reset'}));
+    expect(screen.getByText('Step 1 of 4')).toBeInTheDocument();
+  });
+
+  it('links course and lab cards to existing routes', () => {
+    render(<AppProvider><MemoryRouter><LandingPage/></MemoryRouter></AppProvider>);
+    expect(screen.getAllByRole('link',{name:/open course/i}).map(a=>a.getAttribute('href'))).toEqual([
+      '/courses/python','/courses/dsa','/courses/c-pointers','/courses/sql-postgresql'
+    ]);
+    expect(screen.getByRole('link',{name:/PostgreSQL Transactions & Indexes/i})).toHaveAttribute('href','/visualize/postgresql');
+  });
+});
+
+----- END FILE -----
+
+CREATED — src/test/visualizerCatalog.test.tsx
+Tests catalog filtering and unknown courses.
+----- BEGIN FILE -----
+import React from 'react';
+import { describe, expect, it } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { AppProvider } from '../state/AppContext';
+import { VisualizerCatalogPage } from '../pages/VisualizerCatalogPage';
+import { CourseDetailsPage } from '../pages/CourseDetailsPage';
+import { Route, Routes } from 'react-router-dom';
+
+describe('Visualizer catalog', () => {
+  it('filters labs, preserves destination links and clears empty searches', () => {
+    render(<AppProvider><MemoryRouter><VisualizerCatalogPage/></MemoryRouter></AppProvider>);
+    expect(screen.getByRole('status')).toHaveTextContent('8 labs found');
+    fireEvent.change(screen.getByRole('searchbox', {name:'Search labs'}), {target:{value:'PostgreSQL'}});
+    expect(screen.getByRole('link', {name:/PostgreSQL Transactions/})).toHaveAttribute('href','/visualize/postgresql');
+    fireEvent.change(screen.getByRole('searchbox', {name:'Search labs'}), {target:{value:'no match'}});
+    expect(screen.getByText('No matching labs')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name:'Clear filters'}));
+    expect(screen.getByRole('status')).toHaveTextContent('8 labs found');
+    fireEvent.click(screen.getByRole('button', {name:'Python'}));
+    expect(screen.getByRole('status')).toHaveTextContent('1 lab found');
+  });
+
+  it('shows a not-found page for an unknown course', () => {
+    render(<AppProvider><MemoryRouter initialEntries={['/courses/missing']}><Routes>
+      <Route path="/courses/:slug" element={<CourseDetailsPage/>}/>
+    </Routes></MemoryRouter></AppProvider>);
+    expect(screen.getByRole('heading', {name:'Page not found'})).toBeInTheDocument();
+  });
+});
+
+----- END FILE -----
+
+MODIFIED — scripts/reference-visual-qa.mjs
+Adds catalog coverage, reset verification and axe scans.
+----- BEGIN FILE -----
+import { chromium } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { mkdir, writeFile } from 'node:fs/promises';
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true, args: ['--no-sandbox'] });
+const base = process.env.QA_BASE_URL || 'http://127.0.0.1:4173';
+const routes = ['/', '/courses/python', '/courses', '/visualize', '/workspace?course=python&lesson=py-3', '/visualize/bubble-sort', '/practice', '/dashboard'];
+const results = [];
+const out = process.env.QA_OUTPUT || '/tmp/codeviz-visual-qa';
+await mkdir(out, {recursive:true});
+for (const width of [1920,1440,1024,768,390]) {
+  const page = await browser.newPage({viewport:{width,height: width === 390 ? 844 : 1080}});
+  const errors = [];
+  page.on('pageerror', e=>errors.push(e.message));
+  for (const [index,route] of routes.entries()) {
+    await page.goto(base+route, {waitUntil:'networkidle'});
+    await page.locator('body').waitFor();
+    const overflow = await page.evaluate(()=>({scroll:document.documentElement.scrollWidth, viewport:innerWidth}));
+    const title = await page.locator('h1').first().textContent().catch(()=>null);
+    await page.screenshot({path:`${out}/${width}-${index}.png`,fullPage:true,animations:'disabled'});
+    const accessibility = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+    results.push({width,route,title,overflow:overflow.scroll>overflow.viewport,errors:[...errors],status:await page.url(),
+      accessibility: accessibility.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))});
+    if(route==='/') {
+      await page.getByRole('button',{name:'Next Step'}).click();
+      if(!await page.getByText('Step 2 of 4').isVisible()) throw new Error('Trace did not advance');
+      await page.getByRole('button',{name:'Reset'}).click();
+      if(!await page.getByText('Step 1 of 4').isVisible()) throw new Error('Trace did not reset');
+    }
+  }
+  await page.close();
+}
+await writeFile(`${out}/results.json`,JSON.stringify(results,null,2));
+await browser.close();
+
+----- END FILE -----

@@ -273,3 +273,18 @@ header[role="banner"] img, .glass-chrome img { height: 44px; width: 132px; objec
   .cv-button, .cv-button-secondary { transition: none; }
   .cv-button:active, .cv-button-secondary:active, .cv-controls button:active { transform: none; }
 }
+
+/* Visualizer catalog */
+.cv-lab-catalog { padding-block: 24px 48px; }
+.cv-catalog-crumb { color: #475569; font-size: 14px; }
+.cv-catalog-crumb a { color: #174aa8; }
+.cv-catalog-heading { display: grid; justify-items: start; gap: 10px; padding-block: 28px; }
+.cv-catalog-heading h1 { font-size: clamp(32px, 4vw, 60px); font-weight: 750; line-height: 1.1; letter-spacing: -.04em; }
+.cv-catalog-heading p { color: #35445f; }
+.cv-catalog-filters { display: grid; gap: 14px; padding: 18px; background: #fff; border: 1px solid #d8dfe7; border-radius: 14px; }
+.cv-search-label { display: grid; gap: 6px; font-size: 14px; font-weight: 650; color: #243b5c; }
+.cv-search-label input { width: min(100%, 440px); border: 1px solid #aab8cb; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.cv-categories { display: flex; flex-wrap: wrap; gap: 7px; }
+.cv-categories button { min-height: 34px; padding: 6px 12px; border: 1px solid #c4cfdf; border-radius: 999px; color: #244168; background: #fff; font-size: 13px; font-weight: 600; }
+.cv-categories button[aria-pressed=true] { background: #175de5; color: #fff; border-color: #175de5; }
+.cv-result-count { margin-block: 20px 10px; color: #475569; font-size: 14px; }
