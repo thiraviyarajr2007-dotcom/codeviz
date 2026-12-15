@@ -25,14 +25,14 @@ export const PublicNavbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 glass-chrome border-b border-outline-variant/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-5 xl:gap-8">
           <BrandLogo to="/" size="md" />
           <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
             {navLinks.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-1.5 xl:px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   isActive(item.to)
                     ? 'bg-primary-fixed/60 text-primary-ink font-semibold'
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low'

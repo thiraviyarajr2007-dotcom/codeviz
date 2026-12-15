@@ -167,10 +167,10 @@
 /* CodeViz reference layouts */
 .cv-public, .cv-landing, .cv-course-page { background: #f3f5f7; color: #131a29; }
 .cv-landing, .cv-course-page { width: min(100% - 48px, 1440px); margin-inline: auto; }
-.cv-hero { display: grid; grid-template-columns: minmax(270px, .8fr) minmax(0, 1.4fr); align-items: center; gap: clamp(24px, 3.4vw, 64px); padding: clamp(28px, 4vw, 68px) 0; }
+.cv-hero { display: grid; grid-template-columns: minmax(270px, .88fr) minmax(0, 1.4fr); align-items: center; gap: clamp(24px, 3.4vw, 64px); padding: clamp(28px, 4vw, 68px) 0; }
 .cv-intro { display: grid; justify-items: start; gap: 18px; }
 .cv-pill { display: inline-flex; border-radius: 999px; background: #e2edff; color: #1749a5; padding: 6px 13px; font-size: 13px; font-weight: 650; }
-.cv-intro h1 { font-size: clamp(36px, 4.1vw, 68px); line-height: 1.06; letter-spacing: -.045em; font-weight: 750; }
+.cv-intro h1 { font-size: clamp(32px, 3.75vw, 68px); line-height: 1.06; letter-spacing: -.045em; font-weight: 750; }
 .cv-intro h1 span { color: #1260e8; }
 .cv-intro > p { font-size: clamp(15px, 1.3vw, 20px); line-height: 1.55; color: #35445f; max-width: 44ch; }
 .cv-actions, .cv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -288,3 +288,7 @@ header[role="banner"] img, .glass-chrome img { height: 44px; width: 132px; objec
 .cv-categories button { min-height: 34px; padding: 6px 12px; border: 1px solid #c4cfdf; border-radius: 999px; color: #244168; background: #fff; font-size: 13px; font-weight: 600; }
 .cv-categories button[aria-pressed=true] { background: #175de5; color: #fff; border-color: #175de5; }
 .cv-result-count { margin-block: 20px 10px; color: #475569; font-size: 14px; }
+
+@media(min-width: 901px) {
+  .cv-intro h1 span { white-space: nowrap; }
+}
