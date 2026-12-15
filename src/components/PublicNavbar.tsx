@@ -27,7 +27,7 @@ export const PublicNavbar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-8">
           <BrandLogo to="/" size="md" />
-          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-1">
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
             {navLinks.map((item) => (
               <Link
                 key={item.to}
@@ -94,7 +94,7 @@ export const PublicNavbar: React.FC = () => {
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
-            className="md:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low"
+            className="lg:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low"
           >
             <span aria-hidden="true" className="material-symbols-outlined">{mobileOpen ? 'close' : 'menu'}</span>
           </button>
@@ -102,7 +102,7 @@ export const PublicNavbar: React.FC = () => {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-outline-variant bg-surface-container-lowest px-4 py-3 space-y-1">
+        <div className="lg:hidden border-t border-outline-variant bg-surface-container-lowest px-4 py-3 space-y-1">
           {navLinks.map((item) => (
             <Link
               key={item.to}
