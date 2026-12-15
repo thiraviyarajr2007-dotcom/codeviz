@@ -1,0 +1,80 @@
+CODEVIZ — ACCESSIBILITY SEMANTICS FOLLOW-UP
+Tests: 84 passed, 5 skipped. Production build passed with Firebase chunk warning.
+No deletions or renames. package-lock.json updated for the direct dev dependency and excluded as a lockfile. Generated outputs, binaries and dependencies excluded.
+
+MODIFIED — package.json
+Declares the existing axe-core version for direct test imports.
+----- BEGIN FILE -----
+{
+  "name": "codeviz-prototype",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.4.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/forms": "^0.5.9",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "axe-core": "4.14.1",
+    "autoprefixer": "^10.4.20",
+    "jsdom": "^25.0.1",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}
+
+----- END FILE -----
+
+CREATED — src/test/accessibilitySemantics.test.tsx
+Checks public page semantics using axe with contrast disabled in jsdom.
+----- BEGIN FILE -----
+import React from 'react';
+import axe from 'axe-core';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { render, cleanup } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { AppProvider } from '../state/AppContext';
+import { LandingPage } from '../pages/LandingPage';
+import { VisualizerCatalogPage } from '../pages/VisualizerCatalogPage';
+
+describe('Public page accessibility semantics', () => {
+  beforeAll(() => {
+    // jsdom has no canvas renderer. Contrast is checked in the browser QA script.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  });
+  afterAll(() => vi.restoreAllMocks());
+  it.each([
+    ['landing', LandingPage],
+    ['visualizer catalog', VisualizerCatalogPage],
+  ])('has no detectable WCAG semantic violations on %s', async (_name, Page) => {
+    const { container } = render(<AppProvider><MemoryRouter><Page/></MemoryRouter></AppProvider>);
+    const result = await axe.run(container, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    cleanup();
+    expect(result.violations.map(({id, nodes}) => ({id, targets: nodes.map(n => n.target)}))).toEqual([]);
+  });
+});
+
+----- END FILE -----
