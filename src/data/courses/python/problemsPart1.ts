@@ -64,7 +64,7 @@ export const PYTHON_PROBLEMS_PART1: CodingProblem[] = [
     constraints: ['Use a temporary variable or tuple unpacking'],
     samples: [
       { input: 'a = 10, b = 25', output: 'a=25 b=10', explanation: 'a now refers to 25 and b refers to 10.' },
-      { input: 'a = 3, b = 7', output: 'a=7 b=3', explanation: 'Works for any two values.' },
+      { input: '(none)', output: 'a=25 b=10', explanation: 'Swapping moves 25 into a and 10 into b; both values survive.' },
     ],
     starterCode: 'a = 10\nb = 25\n# Swap a and b\nprint(f"a={a} b={b}")\n',
     hints: ['Writing a = b; b = a overwrites a before saving it.', 'Use temp = a or a, b = b, a.'],
@@ -88,9 +88,9 @@ export const PYTHON_PROBLEMS_PART1: CodingProblem[] = [
     constraints: ['Use str, int, float, and bool types'],
     samples: [
       { input: 'name="Maya", age=19, gpa=3.8, is_enrolled=True', output: 'Maya | 19 | 3.8 | True', explanation: 'Each variable holds its matching data type.' },
-      { input: 'name="Leo", age=21, gpa=3.5, is_enrolled=False', output: 'Leo | 21 | 3.5 | False', explanation: 'Boolean False is capitalized without quotes.' },
+      { input: '(none)', output: 'Maya | 19 | 3.8 | True', explanation: 'bool True prints with a capital T and no quotes.' },
     ],
-    starterCode: 'name = "Maya"\nage = 19\ngpa = 3.8\nis_enrolled = True\nprint(f"{name} | {age} | {gpa} | {is_enrolled}")\n',
+    starterCode: '# Assign the sample profile values using str, int, float, and bool types\nname = ""\nage = 0\ngpa = 0.0\nis_enrolled = False\n# Then print them in one line: name | age | gpa | is_enrolled\nprint(f"{name} | {age} | {gpa} | {is_enrolled}")\n',
     hints: ['Booleans True and False must not be wrapped in quotes.'],
     expectedSteps: ['Bind str, int, float, bool variables', 'Format with f-string'],
     visualWalkthrough: ['name->"Maya" (str)', 'age->19 (int)', 'gpa->3.8 (float)', 'is_enrolled->True (bool)'],

@@ -13,6 +13,9 @@ type Mode = 'stack' | 'queue' | 'linked_list';
 
 
 const VALID_MODES: readonly Mode[] = ['stack', 'queue', 'linked_list'];
+const MAX_NODE_VALUE = 999;
+const MAX_NODES = 7;
+const MAX_TRACE_STEPS = 100;
 
 
 
@@ -40,6 +43,11 @@ interface StructureStep {
 
   note: string;
 
+}
+
+function appendBoundedTrace(trace: StructureStep[], step: StructureStep): StructureStep[] {
+  // Keep the most recent steps in a bounded chronological array for playback.
+  return [...trace.slice(-(MAX_TRACE_STEPS - 1)), step];
 }
 
 
@@ -110,13 +118,13 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
   const displayedItems = activeCurated.items;
 
-  const displayedNote = activeCurated.note;
+  const displayedNote = inputError ? 'No operation performed. The structure is unchanged.' : activeCurated.note;
 
   const activeLine = activeCurated.line;
 
   const parsedNum = Number(inputVal);
 
-  const validInput = inputVal.trim() !== '' && Number.isInteger(parsedNum) && Math.abs(parsedNum) <= 999;
+  const validInput = /^-?(0|[1-9]\d*)$/.test(inputVal.trim()) && Math.abs(parsedNum) <= MAX_NODE_VALUE;
 
   const codeByMode: Record<Mode, string[]> = {
 
@@ -128,7 +136,7 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
   };
 
-  codeByMode[mode][activeLine - 1] = activeCurated.executedOp;
+  if (!inputError) codeByMode[mode][activeLine - 1] = activeCurated.executedOp;
 
 
 
@@ -150,7 +158,15 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
   };
 
-  const handleStepChange = (idx: number) => setStepIndex(idx);
+  useEffect(() => {
+    if (!playing) return;
+    const lastIndex = curatedSteps.length - 1;
+    if (safeStepIdx >= lastIndex) { setPlaying(false); return; }
+    const timer = window.setTimeout(() => setStepIndex(index => Math.min(index + 1, lastIndex)), 1000 / Math.max(0.5, speed));
+    return () => window.clearTimeout(timer);
+  }, [playing, safeStepIdx, speed, curatedSteps.length]);
+
+  const handleStepChange = (idx: number) => { setPlaying(false); setInputError(''); setStepIndex(idx); };
 
   const appendOperation = (operation: StructureStep) => {
 
@@ -158,7 +174,7 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
     // Bounded session history prevents an unbounded trace in a long experiment.
 
-    const next = [...history, operation].slice(-100);
+    const next = appendBoundedTrace(history, operation);
 
     setManualTrace(next); setStepIndex(next.length - 1); setInputError('');
 
@@ -170,11 +186,11 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
     if (!validInput) { setInputError('Enter a whole number from -999 to 999. The structure has not changed.'); return; }
 
-    if (displayedItems.length >= 7) { setInputError('Capacity limit (7 nodes) reached for this visual canvas.'); return; }
+    if (displayedItems.length >= MAX_NODES) { setInputError(`Capacity limit (${MAX_NODES} nodes) reached for this visual canvas.`); return; }
 
     const executedOp = mode === 'stack' ? `stack.append(${parsedNum})` : mode === 'queue' ? `q.append(${parsedNum})` : displayedItems.length ? `tail.next = Node(${parsedNum}); tail = tail.next` : `head = tail = Node(${parsedNum})`;
 
-    appendOperation({ items: [...displayedItems, parsedNum], line: mode === 'queue' ? 3 : 2, executedOp, note: `${executedOp} ? inserted ${parsedNum}; size ${displayedItems.length + 1}.` });
+    appendOperation({ items: [...displayedItems, parsedNum], line: mode === 'queue' ? 3 : 2, executedOp, note: `${executedOp} — inserted ${parsedNum}; size ${displayedItems.length + 1}.` });
 
   };
 
@@ -182,7 +198,7 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
     setPlaying(false);
 
-    if (!displayedItems.length) { setInputError('Structure is empty ? nothing to remove.'); return; }
+    if (!displayedItems.length) { setInputError('Structure is empty — nothing to remove.'); return; }
 
     const removed = mode === 'stack' ? displayedItems[displayedItems.length - 1] : displayedItems[0];
 
@@ -190,7 +206,7 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
     const executedOp = mode === 'stack' ? `top = stack.pop() # -> ${removed}` : mode === 'queue' ? `front = q.popleft() # -> ${removed}` : items.length ? 'head = head.next' : 'head = tail = None';
 
-    appendOperation({ items, line: mode === 'queue' ? 4 : 3, executedOp, note: `${executedOp} ? removed ${removed}; size ${items.length}.` });
+    appendOperation({ items, line: mode === 'queue' ? 4 : 3, executedOp, note: `${executedOp} — removed ${removed}; size ${items.length}.` });
 
   };
 
@@ -216,7 +232,7 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
     lines={codeByMode[mode]}
 
-    activeLine={activeLine}
+    activeLine={inputError ? 0 : activeLine}
 
     message={displayedNote}
 
@@ -228,7 +244,7 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
       seek: handleStepChange,
 
-      toggle: () => setPlaying(value => !value),
+      toggle: () => { setInputError(''); if (playing) setPlaying(false); else { if (safeStepIdx >= curatedSteps.length - 1) setStepIndex(0); setPlaying(true); } },
 
       setSpeed, reset: handleReset,
 

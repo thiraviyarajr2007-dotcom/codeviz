@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none" role="img" aria-label="CodeViz — Interactive Programming Visualizations">
+  <defs>
+    <linearGradient id="og-accent-bar" x1="72" y1="0" x2="1128" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="55%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+  </defs>
+
+  <!-- Landing palette canvas -->
+  <rect width="1200" height="630" fill="#F9FAFB" />
+  <rect x="0" y="0" width="1200" height="8" fill="url(#og-accent-bar)" />
+
+  <!-- Subtle ambient glows -->
+  <ellipse cx="980" cy="180" rx="310" ry="200" fill="#EFF6FF" />
+  <ellipse cx="890" cy="470" rx="260" ry="150" fill="#F5F3FF" />
+
+  <!-- Brand header (reusing existing CodeViz logo asset as-is) -->
+  <g transform="translate(72, 72)">
+    <image href="code_viz_logo_trimmed.png" x="0" y="0" width="56" height="56" preserveAspectRatio="xMidYMid meet" />
+    <text x="72" y="38" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="30" font-weight="800" fill="#22252A" letter-spacing="-0.02em">
+      CodeViz
+    </text>
+  </g>
+
+  <!-- Headline -->
+  <text x="72" y="218" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="52" font-weight="800" fill="#22252A" letter-spacing="-0.03em">
+    Don't just read the code.
+  </text>
+  <text x="72" y="282" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="52" font-weight="800" fill="#2563EB" letter-spacing="-0.03em">
+    See how it works.
+  </text>
+
+  <!-- Subtitle -->
+  <text x="72" y="340" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="22" font-weight="500" fill="#6B7280">
+    Step-by-step interactive labs from Basic to Extra High.
+  </text>
+
+  <!-- 5-track pills -->
+  <g transform="translate(72, 392)">
+    <rect x="0" y="0" width="114" height="40" rx="20" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+    <text x="57" y="25" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="#1D4ED8">Python</text>
+
+    <rect x="128" y="0" width="136" height="40" rx="20" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" />
+    <text x="196" y="25" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="600" fill="#22252A">Linear DSA</text>
+
+    <rect x="278" y="0" width="168" height="40" rx="20" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.5" />
+    <text x="362" y="25" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="#6D28D9">Trees &amp; Graphs</text>
+
+    <rect x="0" y="54" width="144" height="40" rx="20" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" />
+    <text x="72" y="79" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="600" fill="#22252A">C Pointers</text>
+
+    <rect x="158" y="54" width="166" height="40" rx="20" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5" />
+    <text x="241" y="79" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="#1D4ED8">PostgreSQL</text>
+  </g>
+
+  <!-- Right-side interactive visual preview card -->
+  <g transform="translate(690, 128)">
+    <rect width="438" height="408" rx="20" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2" />
+    <rect x="0" y="0" width="438" height="48" rx="20" fill="#F9FAFB" />
+    <circle cx="26" cy="24" r="6" fill="#E5E7EB" />
+    <circle cx="46" cy="24" r="6" fill="#E5E7EB" />
+    <circle cx="66" cy="24" r="6" fill="#E5E7EB" />
+    <text x="92" y="29" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="600" fill="#6B7280">
+      step 3 / 5 — avl_rotate_right()
+    </text>
+
+    <!-- Mini AVL diagram inside preview -->
+    <line x1="219" y1="118" x2="144" y2="190" stroke="#2563EB" stroke-width="3" />
+    <line x1="219" y1="118" x2="294" y2="190" stroke="#8B5CF6" stroke-width="3" />
+    <line x1="144" y1="190" x2="104" y2="262" stroke="#CBD5E1" stroke-width="2.5" />
+    <line x1="144" y1="190" x2="184" y2="262" stroke="#2563EB" stroke-width="2.5" />
+
+    <circle cx="219" cy="118" r="24" fill="#2563EB" />
+    <text x="219" y="124" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="15" font-weight="700" fill="#FFFFFF">20</text>
+
+    <circle cx="144" cy="190" r="22" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.5" />
+    <text x="144" y="196" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="14" font-weight="700" fill="#1D4ED8">10</text>
+
+    <circle cx="294" cy="190" r="22" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="2.5" />
+    <text x="294" y="196" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="14" font-weight="700" fill="#6D28D9">30</text>
+
+    <circle cx="104" cy="262" r="18" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2" />
+    <text x="104" y="267" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="700" fill="#22252A">5</text>
+
+    <circle cx="184" cy="262" r="18" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2" />
+    <text x="184" y="267" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="700" fill="#1D4ED8">15</text>
+
+    <!-- Status footer inside card -->
+    <rect x="28" y="322" width="382" height="56" rx="12" fill="#F9FAFB" stroke="#E5E7EB" />
+    <circle cx="54" cy="350" r="8" fill="#2563EB" />
+    <text x="74" y="346" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" fill="#22252A">
+      Balanced: |bf| &lt;= 1 across all nodes
+    </text>
+    <text x="74" y="365" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#6B7280">
+      Basic -> Medium -> High -> Extra High
+    </text>
+  </g>
+</svg>

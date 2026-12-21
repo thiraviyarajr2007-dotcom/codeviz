@@ -69,7 +69,16 @@ service cloud.firestore {
     // Support requests: signed-in user can submit own request; owner or admin can read
     match /supportRequests/{requestId} {
       allow create: if isSignedIn()
-        && request.resource.data.userUid == request.auth.uid;
+        && request.resource.data.userUid == request.auth.uid
+        && request.resource.data.keys().hasAll(['userUid', 'subject', 'message', 'createdAt'])
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() > 0
+        && request.resource.data.subject.size() <= 200
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 5000
+        // App submits no status; if a status is supplied it must be the initial 'Open' state.
+        && (!request.resource.data.keys().hasAny(['status']) || request.resource.data.status == 'Open');
       allow read: if isAdmin() || (isSignedIn() && resource.data.userUid == request.auth.uid);
       allow update, delete: if isAdmin();
     }

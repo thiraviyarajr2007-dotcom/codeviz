@@ -30,7 +30,7 @@ export const DSA_COURSE: CourseInfo = {
     {
       id: 'dsa-m1',
       sectionId: 'dsa-search',
-      problemIds: ['dsa-first-slot', 'dsa-sort-pass'],
+      problemIds: ['dsa-first-slot', 'dsa-sort-pass', 'dsa-11-practice', 'dsa-12-practice'],
       courseSlug: 'dsa',
       title: 'Module 1: Complexity, Searching & Sorting Foundations',
       objective: 'Analyze algorithm growth rates and trace foundational array searching and sorting algorithms.',
@@ -79,7 +79,7 @@ export const DSA_COURSE: CourseInfo = {
             'Binary search requires sorted data. By checking the midpoint, it discards half of the remaining range on every iteration.',
           codeLanguage: 'python',
           codeExample:
-            'while low <= high:\n  mid = (low + high) // 2\n  if arr[mid] == target: return mid',
+            'def binary_search(arr, target):\n  low, high = 0, len(arr) - 1\n  while low <= high:\n    mid = (low + high) // 2\n    if arr[mid] == target:\n      return mid\n    if arr[mid] < target:\n      low = mid + 1\n    else:\n      high = mid - 1\n  return -1',
           simulationNote: 'Curated Binary Search simulation with selectable targets.',
           route: '/workspace?course=dsa&lesson=dsa-1',
         },
@@ -161,7 +161,7 @@ export const DSA_COURSE: CourseInfo = {
           availability: 'available',
           objective: 'Evaluate O(1) random indexing vs O(1) head insertion trade-offs.',
           explanation:
-            'Contiguous arrays provide O(1) index lookup and strong CPU cache locality, whereas linked lists allow O(1) insertion/deletion once you hold the adjacent node pointer.',
+            'Contiguous arrays provide O(1) index lookup, and nearby items are often loaded together so sequential access is usually fast. Linked lists allow O(1) insertion/deletion once you hold the adjacent node pointer.',
           codeLanguage: 'text',
           codeExample:
             'Array index lookup: O(1) | Linked list index lookup: O(n)\nArray front insert: O(n) | Linked list head insert: O(1)',
@@ -196,7 +196,7 @@ export const DSA_COURSE: CourseInfo = {
             title: 'Hash Bucket Placement & Collision Chaining',
             caption: '4-bucket table using `sum(ord(c)) % 4` with separate chaining on collision.',
             steps: [
-              { label: 'Insert "ada"', activeLine: 3, state: { 'bucket 0': '[]', 'bucket 1': '[]', 'bucket 2': '[("ada", 1)]', 'bucket 3': '[]' }, note: '`sum(ord)` for `"ada"` is 294; `294 % 4 = 2`, so it lands in bucket 2.' },
+              { label: 'Insert "ada"', activeLine: 4, state: { 'bucket 0': '[]', 'bucket 1': '[]', 'bucket 2': '[("ada", 1)]', 'bucket 3': '[]' }, note: '`sum(ord)` for `"ada"` is 294; `294 % 4 = 2`, so it lands in bucket 2.' },
               { label: 'Insert "grace" (collision)', activeLine: 4, state: { 'bucket 0': '[]', 'bucket 1': '[]', 'bucket 2': '[("ada", 1), ("grace", 2)]', 'bucket 3': '[]' }, note: '`grace` hashes to `514 % 4 = 2`, colliding with `ada`; chaining appends it to bucket 2.' },
               { label: 'Insert "linus"', activeLine: 4, state: { 'bucket 0': '[]', 'bucket 1': '[]', 'bucket 2': '[("ada", 1), ("grace", 2)]', 'bucket 3': '[("linus", 3)]' }, output: 'Load factor = 3/4 (0.75)', note: '`linus` hashes to `555 % 4 = 3`; lookups in bucket 2 check keys `ada` then `grace`.' },
             ],
@@ -273,7 +273,7 @@ export const DSA_COURSE: CourseInfo = {
           visualSpec: {
             mode: 'simulation', title: 'A cheaper path through C', caption: 'Directed travel costs: A → B costs 7, A → C costs 2, C → B costs 1. Goal: B. Candidates are shown cheapest first.',
             steps: [
-              { label: 'Dispatch from A', activeLine: 1, state: { best: 'A 0 · B ∞ · C ∞', candidates: 'A (0)' }, note: 'Only A is reachable with a known cost at the start.' },
+              { label: 'Dispatch from A', activeLine: 1, state: { best: 'A 0 · B ∞ · C ∞', candidates: 'A (0)', settled: 'A' }, note: 'Only A is reachable with a known cost at the start.' },
               { label: 'Settle A', activeLine: 2, state: { best: 'A 0 · B ∞ · C ∞', candidates: 'empty', settled: 'A' }, note: 'Take A at cost 0. It has two outgoing paths.' },
               { label: 'Offer two routes', activeLine: 4, state: { best: 'A 0 · B 7 · C 2', candidates: 'C (2) · B (7)', settled: 'A' }, note: 'Both direct paths improve on infinity. B is reachable, but a cheaper route may still appear.' },
               { label: 'Settle C', activeLine: 2, state: { best: 'A 0 · B 7 · C 2', candidates: 'B (7)', settled: 'A · C' }, note: 'C is the cheapest candidate at 2.' },
@@ -315,9 +315,9 @@ export const DSA_COURSE: CourseInfo = {
             title: 'Array-Backed Min-Heap Sift-Up & Sift-Down',
             caption: 'Parent of index `i` is `(i - 1) // 2`; children are `2*i + 1` and `2*i + 2`.',
             steps: [
-              { label: 'Initial min-heap', activeLine: 2, state: { array: '[2, 5, 8, 9]', root: '2', invariant: 'parent <= children' }, note: 'Index 0 (`2`) is the minimum; children `5` and `8` are both >= 2.' },
-              { label: 'heappush(1) sift-up', activeLine: 3, state: { array: '[1, 2, 8, 9, 5]', root: '1', swaps: 'idx 4 → 1 → 0' }, note: '`1` is appended at index 4 and sifted up twice to restore `parent <= children`.' },
-              { label: 'heappop() sift-down', activeLine: 4, state: { array: '[2, 5, 8, 9]', returned: '1', root: '2' }, output: 'smallest = 1', note: 'Root `1` is popped, `5` moves to index 0 and swaps with smaller child `2`.' },
+              { label: 'Initial min-heap', activeLine: 2, state: { array: '[2, 5, 8, 9]', root: '2', invariant: 'parent <= children', swaps: 'idx 4 → 1 → 0', returned: '1' }, note: 'Index 0 (`2`) is the minimum; children `5` and `8` are both >= 2.' },
+              { label: 'heappush(1) sift-up', activeLine: 3, state: { array: '[1, 2, 8, 9, 5]', root: '1', invariant: 'parent <= children', swaps: 'idx 4 → 1 → 0', returned: '1' }, note: '`1` is appended at index 4 and sifted up twice to restore `parent <= children`.' },
+              { label: 'heappop() sift-down', activeLine: 4, state: { array: '[2, 5, 8, 9]', root: '2', invariant: 'parent <= children', swaps: 'idx 4 → 1 → 0', returned: '1' }, output: 'smallest = 1', note: 'Root `1` is popped, `5` moves to index 0 and swaps with smaller child `2`.' },
             ],
           },
           commonMistake: {

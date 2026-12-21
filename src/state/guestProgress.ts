@@ -1,0 +1,55 @@
+import type { AppState } from './AppContext'
+
+const lists = ['completedLessons', 'completedProblems', 'bookmarkedCourses', 'enrolledCourses'] as const
+
+export function readGuest(raw: string | null, defaults: AppState) {
+  if (raw === null) return { state: defaults, repaired: false }
+  const data = JSON.parse(raw)
+  if (!data || Array.isArray(data) || typeof data !== 'object') throw Error('Invalid guest record')
+  const state: AppState = { ...defaults, ...data }
+  let repaired = false
+  for (const key of lists) {
+    const values = state[key]
+    const valid = Array.isArray(values) ? values.filter(id => typeof id === 'string' && id.trim()) : []
+    if (!Array.isArray(values) || valid.length !== values.length) repaired = true
+    state[key] = [...new Set(valid)]
+  }
+  const answers = state.quizAnswers
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) {
+    state.quizAnswers = {}
+    repaired = true
+  } else {
+    state.quizAnswers = {}
+    for (const [id, answer] of Object.entries(answers)) {
+      if (answer && Number.isInteger(answer.selectedIndex) && typeof answer.isCorrect === 'boolean') {
+        state.quizAnswers[id] = answer
+      } else repaired = true
+    }
+  }
+  return { state, repaired }
+}
+
+// Apply only edits made since this tab last successfully read or saved.
+// A union alone would resurrect lessons unchecked in another tab.
+export function mergeGuest(base: AppState, local: AppState, latest: AppState): AppState {
+  const next = { ...latest }
+  for (const key of Object.keys(local) as (keyof AppState)[]) {
+    if (JSON.stringify(local[key]) !== JSON.stringify(base[key])) Object.assign(next, { [key]: local[key] })
+  }
+  for (const key of lists) {
+    const previous = new Set(base[key])
+    const current = new Set(local[key])
+    const merged = new Set(latest[key])
+    for (const id of previous) if (!current.has(id)) merged.delete(id)
+    for (const id of current) if (!previous.has(id)) merged.add(id)
+    next[key] = [...merged]
+  }
+  next.quizAnswers = { ...latest.quizAnswers }
+  for (const id of Object.keys(base.quizAnswers)) {
+    if (!Object.prototype.hasOwnProperty.call(local.quizAnswers, id)) delete next.quizAnswers[id]
+  }
+  for (const [id, value] of Object.entries(local.quizAnswers)) {
+    if (JSON.stringify(value) !== JSON.stringify(base.quizAnswers[id])) next.quizAnswers[id] = value
+  }
+  return next
+}

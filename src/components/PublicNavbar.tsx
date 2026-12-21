@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { useAppState } from '../state/AppContext';
@@ -7,6 +7,20 @@ export const PublicNavbar: React.FC = () => {
   const { state } = useAppState();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   const unreadCount = state.notifications.filter((n) => !n.read).length;
 
@@ -27,7 +41,7 @@ export const PublicNavbar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-8">
           <BrandLogo to="/" size="md" />
-          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-1">
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
             {navLinks.map((item) => (
               <Link
                 key={item.to}
@@ -69,7 +83,7 @@ export const PublicNavbar: React.FC = () => {
                 to="/admin"
                 className="hidden lg:inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant text-sm font-medium hover:bg-surface-container-low transition-colors"
               >
-                Admin
+                Admin (staff only)
               </Link>
             </>
           ) : (
@@ -90,11 +104,13 @@ export const PublicNavbar: React.FC = () => {
           )}
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
-            className="md:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low"
+            aria-controls="mobile-nav-menu"
+            className="lg:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low"
           >
             <span aria-hidden="true" className="material-symbols-outlined">{mobileOpen ? 'close' : 'menu'}</span>
           </button>
@@ -102,7 +118,7 @@ export const PublicNavbar: React.FC = () => {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-outline-variant bg-surface-container-lowest px-4 py-3 space-y-1">
+        <div id="mobile-nav-menu" className="lg:hidden border-t border-outline-variant bg-surface-container-lowest px-4 py-3 space-y-1">
           {navLinks.map((item) => (
             <Link
               key={item.to}
@@ -126,11 +142,11 @@ export const PublicNavbar: React.FC = () => {
               Student Dashboard
             </Link>
             <Link
-              to="/login"
+              to={state.user.signedIn ? '/profile' : '/login'}
               onClick={() => setMobileOpen(false)}
               className="px-3 py-2 rounded-lg border border-outline-variant text-sm font-medium text-on-surface"
             >
-              Log in
+              {state.user.signedIn ? 'Profile' : 'Log in'}
             </Link>
           </div>
         </div>

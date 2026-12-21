@@ -19,7 +19,7 @@ const PRESETS: Record<string, number[]> = {
   'Nearly Sorted [2, 3, 6, 4, 8]': [2, 3, 6, 4, 8],
 };
 
-function buildBubbleSortSteps(initial: number[]): SortStep[] {
+export function buildBubbleSortSteps(initial: number[]): SortStep[] {
   const arr = [...initial];
   const n = arr.length;
   const steps: SortStep[] = [
@@ -86,10 +86,9 @@ function buildBubbleSortSteps(initial: number[]): SortStep[] {
 /** Validate a shared ?input= value with the same rules as the custom form. */
 export function parseBubbleSortInputParam(raw: string | null): number[] | null {
   if (!raw || raw.length > 64) return null;
-  const parsed = raw
-    .split(/[\s,]+/)
-    .filter(Boolean)
-    .map((s) => Number(s));
+  const entries = raw.trim().split(/\s*,\s*|\s+/);
+  if (entries.some(entry => !/^\d+$/.test(entry))) return null;
+  const parsed = entries.map(Number);
   if (parsed.length < 2 || parsed.length > 8 || parsed.some((n) => !Number.isInteger(n) || n < 1 || n > 99)) {
     return null;
   }
@@ -198,6 +197,8 @@ export const BubbleSortPage: React.FC = () => {
             <input
               type="text"
               aria-label="Custom array values"
+              aria-invalid={!!inputError}
+              aria-describedby={inputError ? "array-error" : undefined}
               value={customInput}
               onChange={(e) => setCustomInput(e.target.value)}
               placeholder="e.g. 8, 3, 5, 1"
@@ -210,7 +211,7 @@ export const BubbleSortPage: React.FC = () => {
               Apply
             </button>
           </form>
-          {inputError && <span className="text-[11px] text-error font-medium">{inputError}</span>}
+          {inputError && <span id="array-error" role="alert" className="text-[11px] text-error font-medium">{inputError}</span>}
         </div>
       }
     >

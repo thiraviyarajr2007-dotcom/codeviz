@@ -130,9 +130,9 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           title: 'Variable Name -> Value Binding',
           caption: 'Curated variable binding trace (also see the full Python Tracing Visualizer).',
           steps: [
-            { label: 'age = 19', activeLine: 1, state: { age: '19 (int)' }, note: 'Bind age to 19.' },
-            { label: 'gpa = 3.8', activeLine: 2, state: { age: '19 (int)', gpa: '3.8 (float)' }, note: 'Bind gpa to 3.8.' },
-            { label: 'age = age + 1', activeLine: 3, state: { age: '20 (int)', gpa: '3.8 (float)' }, note: 'Evaluate 19 + 1 and rebind age to 20.' },
+            { label: 'age = 19', activeLine: 1, state: { age: '19 (int)', gpa: '3.8 (float)', active: 'True (bool)' }, note: 'Bind age to 19.' },
+            { label: 'gpa = 3.8', activeLine: 2, state: { age: '19 (int)', gpa: '3.8 (float)', active: 'True (bool)' }, note: 'Bind gpa to 3.8.' },
+            { label: 'age = age + 1', activeLine: 3, state: { age: '20 (int)', gpa: '3.8 (float)', active: 'True (bool)' }, note: 'Evaluate 19 + 1 and rebind age to 20.' },
             { label: 'active = True', activeLine: 4, state: { age: '20 (int)', gpa: '3.8 (float)', active: 'True (bool)' }, note: 'Bind active to True.' },
           ],
         },
@@ -248,10 +248,10 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           title: 'Step-by-Step Expression Evaluation',
           caption: 'Curated operator precedence simulation.',
           steps: [
-            { label: 'mins = 135', activeLine: 1, state: { mins: '135' }, note: 'Store total minutes.' },
-            { label: 'hours = mins // 60', activeLine: 2, state: { mins: '135', hours: '2' }, note: 'Floor division discards remainder.' },
-            { label: 'rem = mins % 60', activeLine: 3, state: { mins: '135', hours: '2', rem: '15' }, note: 'Modulo keeps remainder 15.' },
-            { label: 'total = 2 + 3 * 4', activeLine: 4, state: { total: '14' }, note: '3 * 4 (12) runs before + 2.' },
+            { label: 'mins = 135', activeLine: 1, state: { mins: '135', hours: '2', rem: '15', total: '14' }, note: 'Store total minutes.' },
+            { label: 'hours = mins // 60', activeLine: 2, state: { mins: '135', hours: '2', rem: '15', total: '14' }, note: 'Floor division discards remainder.' },
+            { label: 'rem = mins % 60', activeLine: 3, state: { mins: '135', hours: '2', rem: '15', total: '14' }, note: 'Modulo keeps remainder 15.' },
+            { label: 'total = 2 + 3 * 4', activeLine: 4, state: { mins: '135', hours: '2', rem: '15', total: '14' }, note: '3 * 4 (12) runs before + 2.' },
           ],
         },
         commonMistake: {
@@ -352,7 +352,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
         objective: 'Trace which branch executes in an if/elif/else chain.',
         conceptOneSentence: 'An if/elif/else chain checks conditions top-to-bottom and runs only the first True branch.',
         whyItMatters: 'Branching lets programs respond differently to different inputs and boundary cases.',
-        explanation: 'Python uses 4-space indentation to group statements inside a branch. Once a branch matches, remaining elif and else blocks are skipped.',
+        explanation: 'Python normally uses 4 spaces per indentation level, but the requirement is consistent indentation to group statements inside a branch. Once a branch matches, remaining elif and else blocks are skipped.',
         codeLanguage: 'python',
         codeExample: 'score = 84\nif score >= 90:\n  grade = "A"\nelif score >= 80:\n  grade = "B"\nelse:\n  grade = "C"',
         walkthroughSteps: [
@@ -365,9 +365,9 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           title: 'Condition -> Branch Trace',
           caption: 'Curated decision-flow simulation.',
           steps: [
-            { label: 'if score >= 90', activeLine: 2, state: { score: '84', check: '84 >= 90 -> False' }, note: 'Skip "A" branch.' },
-            { label: 'elif score >= 80', activeLine: 4, state: { score: '84', check: '84 >= 80 -> True' }, note: 'Enter "B" branch.' },
-            { label: 'grade = "B"', activeLine: 5, state: { score: '84', grade: '"B"' }, note: 'Assign "B" and exit chain.' },
+            { label: 'if score >= 90', activeLine: 2, state: { score: '84', check: '84 >= 90 -> False', grade: '"B"' }, note: 'Skip "A" branch.' },
+            { label: 'elif score >= 80', activeLine: 4, state: { score: '84', check: '84 >= 80 -> True', grade: '"B"' }, note: 'Enter "B" branch.' },
+            { label: 'grade = "B"', activeLine: 5, state: { score: '84', check: '84 >= 90 -> False', grade: '"B"' }, note: 'Assign "B" and exit chain.' },
           ],
         },
         commonMistake: {
@@ -514,9 +514,9 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           title: 'Condition -> Body -> Update Trace',
           caption: 'Curated while-loop termination trace.',
           steps: [
-            { label: 'n = 3', activeLine: 1, state: { n: '3', cond: '3 > 0 (True)' }, output: '3', note: 'Print 3, then n -= 1.' },
-            { label: 'n = 2', activeLine: 2, state: { n: '2', cond: '2 > 0 (True)' }, output: '3\n2', note: 'Print 2, then n -= 1.' },
-            { label: 'n = 1', activeLine: 2, state: { n: '1', cond: '1 > 0 (True)' }, output: '3\n2\n1', note: 'Print 1, then n -= 1.' },
+            { label: 'n = 3', activeLine: 1, state: { n: '3' }, output: '', note: 'Start at 3. The loop condition has not been checked yet.' },
+            { label: 'n = 2', activeLine: 2, state: { n: '2', cond: '2 > 0 (True)' }, output: '3', note: 'After printing 3 and decrementing n, the condition is still true. Next, print 2.' },
+            { label: 'n = 1', activeLine: 2, state: { n: '1', cond: '1 > 0 (True)' }, output: '3\n2', note: 'After printing 2 and decrementing n, the condition is still true. Next, print 1.' },
             { label: 'n = 0 (Exit)', activeLine: 5, state: { n: '0', cond: '0 > 0 (False)' }, output: '3\n2\n1\nGo!', note: 'Loop exits and prints Go!.' },
           ],
         },
@@ -572,9 +572,14 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           mode: 'static',
           title: 'String Index Map ("Python")',
           caption: 'Positive and negative character indices.',
-          headers: ['Index', '0 / -6', '1 / -5', '2 / -4', '3 / -3', '4 / -2', '5 / -1'],
+          headers: ['Character', 'Positive index', 'Negative index'],
           rows: [
-            { left: 'Char', middle: 'P | y | t', right: 'h | o | n' },
+            { left: 'P', middle: '0', right: '-6' },
+            { left: 'y', middle: '1', right: '-5' },
+            { left: 't', middle: '2', right: '-4' },
+            { left: 'h', middle: '3', right: '-3' },
+            { left: 'o', middle: '4', right: '-2' },
+            { left: 'n', middle: '5', right: '-1' },
           ],
         },
         commonMistake: {
@@ -616,7 +621,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
         objective: 'Observe list index shifts during append(), insert(), and pop().',
         conceptOneSentence: 'Lists are ordered, mutable collections that grow or shrink in place via methods like append() and pop().',
         whyItMatters: 'Lists are Python’s workhorse collection for sequences of items that change over time.',
-        explanation: 'append(x) adds to the end in O(1). insert(i, x) and pop(i) shift subsequent elements to maintain contiguous indices.',
+        explanation: 'append(x) is usually O(1) (amortized constant time, with occasional resizing). insert(i, x) and pop(i) shift subsequent elements to maintain contiguous indices.',
         codeLanguage: 'python',
         codeExample: 'nums = [10, 20, 30]\nnums.append(40)\nfirst = nums.pop(0)\nnums.insert(1, 25)',
         walkthroughSteps: [
@@ -630,10 +635,10 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           title: 'List Index & Element State',
           caption: 'Curated list mutation simulation.',
           steps: [
-            { label: 'Init', activeLine: 1, state: { list: '[10, 20, 30]' }, note: 'Indices 0..2.' },
-            { label: 'append(40)', activeLine: 2, state: { list: '[10, 20, 30, 40]' }, note: '40 added at index 3.' },
+            { label: 'Init', activeLine: 1, state: { list: '[10, 20, 30]', first: '10' }, note: 'Indices 0..2.' },
+            { label: 'append(40)', activeLine: 2, state: { list: '[10, 20, 30, 40]', first: '10' }, note: '40 added at index 3.' },
             { label: 'pop(0)', activeLine: 3, state: { list: '[20, 30, 40]', first: '10' }, note: 'Removed 10; remaining items shift left.' },
-            { label: 'insert(1, 25)', activeLine: 4, state: { list: '[20, 25, 30, 40]' }, note: '25 placed at index 1.' },
+            { label: 'insert(1, 25)', activeLine: 4, state: { list: '[20, 25, 30, 40]', first: '10' }, note: '25 placed at index 1.' },
           ],
         },
         commonMistake: {

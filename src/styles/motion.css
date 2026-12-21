@@ -1,0 +1,93 @@
+/* Transform- and opacity-only motion utilities aligned with REDESIGN_BLUEPRINT.md (zero CLS). */
+
+@keyframes cv-fade-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cv-reveal-down {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cv-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cv-motion-enter {
+  animation: cv-fade-slide-up 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cv-motion-reveal {
+  animation: cv-reveal-down 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cv-motion-card {
+  transition:
+    transform 140ms ease-out,
+    box-shadow 140ms ease-out,
+    border-color 140ms ease-out;
+}
+
+.cv-motion-card:hover,
+.cv-motion-card:focus-within {
+  transform: translateY(-2px);
+}
+
+.cv-motion-press {
+  transition: transform 100ms ease-out;
+}
+
+.cv-motion-press:active {
+  transform: scale(0.97);
+}
+
+.cv-motion-step {
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease-out,
+    border-color 180ms ease-out;
+}
+
+.cv-motion-spin {
+  animation: cv-spin-slow 800ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-motion-enter,
+  .cv-motion-reveal,
+  .cv-motion-spin {
+    animation: none !important;
+  }
+
+  .cv-motion-card,
+  .cv-motion-press,
+  .cv-motion-step {
+    transition-property: opacity, color, background-color, border-color !important;
+    transition-duration: 120ms !important;
+  }
+
+  .cv-motion-card:hover,
+  .cv-motion-card:focus-within,
+  .cv-motion-press:active {
+    transform: none !important;
+  }
+}

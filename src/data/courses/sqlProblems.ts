@@ -123,14 +123,15 @@ export const sqlProblems: CodingProblem[] = [
       },
     ],
     starterCode:
-      'BEGIN;\n-- Lock rows to prevent concurrent overdraft races under READ COMMITTED:\nSELECT id, balance FROM accounts WHERE id IN (1, 2) FOR UPDATE;\n-- TODO: verify both accounts exist, debit id = 1 (balance >= 150), credit id = 2\nCOMMIT;',
+      'BEGIN;\n-- Lock rows in a consistent order to prevent concurrent overdraft races under READ COMMITTED:\nSELECT id, balance FROM accounts WHERE id IN (1, 2) ORDER BY id FOR UPDATE;\n-- TODO: verify both accounts exist, debit id = 1 (balance >= 150), credit id = 2\nCOMMIT;',
     hints: [
-      'Use `WHERE id = 1 AND balance >= 150` on the debit and verify both `UPDATE`s affect 1 row (if either account is missing or balance < 150, `ROLLBACK;`).',
+      'Use `WHERE id = 1 AND balance >= 150` on the debit and verify both `UPDATE`s affect 1 row. If either check fails, abort the transaction: use `RAISE EXCEPTION` inside PL/pgSQL, or have your client issue `ROLLBACK` before `COMMIT`.',
       'Under `READ COMMITTED`, `SELECT ... FOR UPDATE` (or `REPEATABLE READ` / `SERIALIZABLE`) prevents two concurrent transfers from reading the same balance simultaneously.',
+      'The worked solution uses PL/pgSQL (`DO $$ ... $$`): `PERFORM ... FOR UPDATE` locks rows, `GET DIAGNOSTICS ... ROW_COUNT` counts them, `IF NOT FOUND` catches a missing row, and `RAISE EXCEPTION` aborts the transaction.',
     ],
     expectedSteps: [
       'Start atomic unit with `BEGIN;` and lock `id IN (1, 2)` with `FOR UPDATE`.',
-      'Confirm both accounts exist and `id = 1` has `balance >= 150` (otherwise `ROLLBACK;`).',
+      'Confirm both accounts exist and `id = 1` has `balance >= 150`. If not, raise an exception inside PL/pgSQL or have the client issue `ROLLBACK` instead of `COMMIT`.',
       'Update `id = 1` (`balance - 150`), update `id = 2` (`balance + 150`), and `COMMIT;`.',
     ],
     visualWalkthrough: [
@@ -141,7 +142,7 @@ export const sqlProblems: CodingProblem[] = [
     referenceSolution: ATOMIC_TRANSFER_SQL,
     edgeCases: [
       'Without `BEGIN ... COMMIT`, a crash between the two `UPDATE` statements loses money.',
-      'If account `1` or `2` does not exist, an unchecked `UPDATE` affects 0 rows; always verify row counts and `ROLLBACK` on missing accounts.',
+      'If account `1` or `2` does not exist, an unchecked `UPDATE` affects 0 rows; verify row counts, then raise an exception in PL/pgSQL or have the client issue `ROLLBACK` on a missing account.',
       'Conditional UPDATE rechecks its predicate after waiting for a concurrent writer. Always check its result; retry deadlocks and serialization failures.',
     ],
     completionCriteria: 'Self-reported after tracing COMMIT vs ROLLBACK.',

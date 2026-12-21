@@ -115,7 +115,7 @@ export const MyLearningPage: React.FC = () => {
                     <div>
                       <div className="flex justify-between text-xs text-on-surface-variant mb-1">
                         <span>
-                          {stats.completedCount} / {stats.completableLessons} available lessons
+                          {stats.completedCount} of {stats.completableLessons} lessons completed
                         </span>
                         <span className="font-mono font-semibold tabular-nums">{stats.progressPct}%</span>
                       </div>

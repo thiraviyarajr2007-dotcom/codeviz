@@ -2,6 +2,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { PublicNavbar } from '../components/PublicNavbar';
 import { TopicVisual } from '../components/TopicVisual';
+import { TrackHeroBanner } from '../components/banners/TrackHeroBanner';
 import {
   COURSES,
   CourseModule,
@@ -9,17 +10,21 @@ import {
   getContinueLesson,
   getCourseStats,
 } from '../data/catalog';
+import { getCourseOverview } from '../data/courseOverviews';
 import { useAppState } from '../state/AppContext';
 
 export const LegacyCourseDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const course = COURSES.find((c) => c.slug === slug) ?? COURSES[0];
   const { state, enrollCourse, toggleLessonComplete } = useAppState();
-  const [openModuleIds, setOpenModuleIds] = useState<string[]>([course.modules[0]?.id ?? '']);
+  const firstCard = course.sections?.length
+    ? course.sections[0].id + '/' + course.sections[0].moduleIds[0]
+    : course.modules[0]?.id ?? '';
+  const [openModuleIds, setOpenModuleIds] = useState<string[]>([firstCard]);
 
   useEffect(() => {
-    setOpenModuleIds([course.modules[0]?.id ?? '']);
-  }, [course.slug, course.modules]);
+    setOpenModuleIds([firstCard]);
+  }, [course.slug, firstCard]);
 
   const toggleModule = (modId: string) => {
     setOpenModuleIds((prev) =>
@@ -30,6 +35,9 @@ export const LegacyCourseDetailsPage: React.FC = () => {
   const enrolled = state.enrolledCourses.includes(course.slug);
   const stats = getCourseStats(course, state.completedLessons);
   const continueLesson = getContinueLesson(course, state.completedLessons);
+  const overview = getCourseOverview(course.slug);
+  const prerequisites = overview?.prerequisites ?? course.prerequisites;
+  const learningOutcomes = overview?.learningOutcomes ?? course.learningOutcomes;
 
   const availabilityBadge = (availability: 'available' | 'simulation' | 'planned') => {
     if (availability === 'simulation') {
@@ -54,7 +62,8 @@ export const LegacyCourseDetailsPage: React.FC = () => {
   };
 
   const renderModuleCard = (mod: CourseModule) => {
-    const isOpen = openModuleIds.includes(mod.id);
+    const key = mod.sectionId ? mod.sectionId + '/' + mod.id : mod.id;
+    const isOpen = openModuleIds.includes(key);
     const modMinutes = mod.lessons.reduce((s, l) => s + l.durationMinutes, 0);
     const modCompletable = mod.lessons.filter((l) => l.availability !== 'planned');
     const modDone = modCompletable.filter((l) => state.completedLessons.includes(l.id)).length;
@@ -67,7 +76,7 @@ export const LegacyCourseDetailsPage: React.FC = () => {
       >
         <button
           type="button"
-          onClick={() => toggleModule(mod.id)}
+          onClick={() => toggleModule(key)}
           aria-expanded={isOpen}
           className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors gap-4"
         >
@@ -76,9 +85,9 @@ export const LegacyCourseDetailsPage: React.FC = () => {
             <p className="text-xs text-on-surface-variant mt-0.5">{mod.objective}</p>
             <p className="text-xs text-on-surface-variant mt-1 tabular-nums">
               {mod.lessons.length} {mod.lessons.length === 1 ? 'lesson' : 'lessons'}
-              {modProblems > 0 ? ` â€¢ ${modProblems} coding ${modProblems === 1 ? 'problem' : 'problems'}` : ''}
-              {' â€¢ '}
-              {formatMinutes(modMinutes)} â€¢ <span className="font-semibold text-primary-ink">{modDone}/{modCompletable.length} completed</span>
+              {modProblems > 0 ? ` • ${modProblems} coding ${modProblems === 1 ? 'problem' : 'problems'}` : ''}
+              {' • '}
+              {formatMinutes(modMinutes)} • <span className="font-semibold text-primary-ink">{modDone}/{modCompletable.length} completed</span>
             </p>
           </div>
           <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant shrink-0">
@@ -124,9 +133,9 @@ export const LegacyCourseDetailsPage: React.FC = () => {
                         {availabilityBadge(lesson.availability)}
                       </div>
                       <div className="text-xs text-on-surface-variant">
-                        {lesson.type} â€¢ {lesson.duration}
+                        {lesson.type} • {lesson.duration}
                         {lesson.problemIds && lesson.problemIds.length > 0
-                          ? ` â€¢ ${lesson.problemIds.length} coding ${lesson.problemIds.length === 1 ? 'problem' : 'problems'}`
+                          ? ` • ${lesson.problemIds.length} coding ${lesson.problemIds.length === 1 ? 'problem' : 'problems'}`
                           : ''}
                       </div>
                     </div>
@@ -178,29 +187,37 @@ export const LegacyCourseDetailsPage: React.FC = () => {
         </nav>
 
         {/* Course Visual Header */}
-        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center depth-card">
-          <div className="lg:col-span-7 space-y-3">
+        <div className="relative overflow-hidden bg-surface-container-lowest border border-outline-variant rounded-xl p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center depth-card">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-35">
+            <TrackHeroBanner slug={course.slug} />
+          </div>
+          <div className="relative z-10 lg:col-span-7 space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold">
               <span>{course.category}</span>
-              <span>â€¢</span>
+              <span>•</span>
               <span>{course.level}</span>
-              <span>â€¢</span>
-              <span>Free Launch Track</span>
+              <span>•</span>
+              <span>Free course</span>
             </div>
             <h1 className="font-display-lg-mobile sm:font-display-lg text-display-lg-mobile sm:text-display-lg text-on-surface">
               {course.title}
             </h1>
-            <p className="text-sm text-on-surface-variant">{course.subtitle}</p>
+            <p className="text-sm font-medium text-on-surface">{overview?.tagline ?? course.subtitle}</p>
+            {overview?.description && (
+              <p className="text-xs text-on-surface-variant leading-relaxed max-w-2xl">
+                {overview.description}
+              </p>
+            )}
             <div className="flex flex-wrap gap-3 text-xs text-on-surface-variant pt-1">
-              <span>{stats.formattedDuration}</span>
-              <span>â€¢</span>
+              <span>{overview ? `~${overview.estimatedHours}h` : stats.formattedDuration}</span>
+              <span>•</span>
               <span>
-                {stats.sectionCount > 0 ? `${stats.sectionCount} sections â€¢ ` : ''}
-                {stats.moduleCount} modules â€¢ {stats.completableLessons} lessons
-                {stats.problemCount > 0 ? ` â€¢ ${stats.problemCount} coding problems` : ''}
+                {stats.sectionCount > 0 ? `${stats.sectionCount} sections • ` : ''}
+                {stats.moduleCount} modules • {stats.completableLessons} lessons
+                {stats.problemCount > 0 ? ` • ${stats.problemCount} coding problems` : ''}
                 {stats.plannedLessons > 0 ? ` (${stats.plannedLessons} planned)` : ''}
               </span>
-              <span>â€¢</span>
+              <span>•</span>
               <span className="tabular-nums font-semibold text-primary-ink">
                 {stats.completedCount}/{stats.completableLessons} done ({stats.progressPct}%)
               </span>
@@ -231,23 +248,23 @@ export const LegacyCourseDetailsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-5 space-y-3">
+          <div className="relative z-10 lg:col-span-5 space-y-3">
             <TopicVisual slug={course.slug} className="h-28" />
-            <details className="bg-surface-container-low border border-outline-variant rounded-xl px-4 py-3 text-xs">
+            <details className="bg-surface-container-low/95 border border-outline-variant rounded-xl px-4 py-3 text-xs">
               <summary className="font-semibold text-on-surface cursor-pointer select-none">
-                Prerequisites &amp; Learning Outcomes ({course.learningOutcomes.length})
+                Prerequisites and what you will learn ({learningOutcomes.length})
               </summary>
               <div className="mt-3 space-y-3 text-on-surface-variant">
                 <div>
                   <div className="font-semibold text-on-surface mb-1">Prerequisites:</div>
                   <ul className="list-disc list-inside space-y-0.5">
-                    {course.prerequisites.map((pre) => <li key={pre}>{pre}</li>)}
+                    {prerequisites.map((pre) => <li key={pre}>{pre}</li>)}
                   </ul>
                 </div>
                 <div>
                   <div className="font-semibold text-on-surface mb-1">Outcomes:</div>
                   <ul className="list-disc list-inside space-y-0.5">
-                    {course.learningOutcomes.map((out) => <li key={out}>{out}</li>)}
+                    {learningOutcomes.map((out) => <li key={out}>{out}</li>)}
                   </ul>
                 </div>
               </div>
@@ -263,14 +280,19 @@ export const LegacyCourseDetailsPage: React.FC = () => {
               to={`/practice?course=${course.slug}`}
               className="text-sm font-semibold text-primary-ink hover:underline"
             >
-              Course Practice Quiz â†’
+              Course Practice Quiz →
             </Link>
           </div>
 
           {course.sections && course.sections.length > 0 ? (
             <div className="space-y-8">
               {course.sections.map((sec) => {
-                const secModules = course.modules.filter((m) => sec.moduleIds.includes(m.id));
+                const secModules = course.modules.filter((m) => sec.moduleIds.includes(m.id)).map(m => ({
+                  ...m,
+                  sectionId: sec.id,
+                  lessons: m.lessons.filter(l => !sec.lessonIds || sec.lessonIds.includes(l.id)),
+                  problemIds: course.codingProblems?.filter(p => p.moduleId === m.id && p.sectionId === sec.id).map(p => p.id),
+                }));
                 const secProblemCount = secModules.reduce(
                   (sum, m) => sum + (m.problemIds?.length ?? 0),
                   0
@@ -280,10 +302,10 @@ export const LegacyCourseDetailsPage: React.FC = () => {
                     <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-outline-variant pb-2">
                       <div>
                         <h3 className="font-title-sm text-title-sm text-primary-ink">{sec.title}</h3>
-                        <p className="text-xs text-on-surface-variant">{sec.summary}</p>
+                        <p className="text-xs text-on-surface-variant">{sec.level} &middot; {sec.summary}</p>
                       </div>
                       <span className="text-xs font-mono text-on-surface-variant shrink-0">
-                        {secModules.length} modules â€¢ {secProblemCount} problems
+                        {secModules.length} modules • {secProblemCount} problems
                       </span>
                     </div>
                     <div className="space-y-3">{secModules.map(renderModuleCard)}</div>

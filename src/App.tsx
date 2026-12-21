@@ -1,5 +1,6 @@
+import { COURSE_IDS } from './data/courseIds';
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useParams } from 'react-router-dom';
 import { AppProvider } from './state/AppContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LandingPage } from './pages/LandingPage';
@@ -27,17 +28,23 @@ const AdminInternshipReviewPage = lazy(() => import('./pages/admin/AdminInternsh
 const BubbleSortPage = lazy(() => import('./pages/visualizers/BubbleSortPage').then((m) => ({ default: m.BubbleSortPage })));
 const StackQueueLinkedListPage = lazy(() => import('./pages/visualizers/StackQueueLinkedListPage').then((m) => ({ default: m.StackQueueLinkedListPage })));
 const BinaryTreesGraphPage = lazy(() => import('./pages/visualizers/BinaryTreesGraphPage').then((m) => ({ default: m.BinaryTreesGraphPage })));
+const ComputedTracesPage = lazy(() => import('./pages/visualizers/ComputedTracesPage').then((m) => ({ default: m.ComputedTracesPage })));
 const PythonTracingPage = lazy(() => import('./pages/visualizers/PythonTracingPage').then((m) => ({ default: m.PythonTracingPage })));
 const CPointersPage = lazy(() => import('./pages/visualizers/CPointersPage').then((m) => ({ default: m.CPointersPage })));
 const SqlJoinsPage = lazy(() => import('./pages/visualizers/SqlJoinsPage').then((m) => ({ default: m.SqlJoinsPage })));
 const PostgresqlPage = lazy(() => import('./pages/visualizers/PostgresqlPage').then((m) => ({ default: m.PostgresqlPage })));
+function CourseRoute() {
+  const { slug } = useParams();
+  return COURSE_IDS.some(id => id === slug) ? <CourseDetailsPage /> : <NotFoundPage />;
+}
+
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
 const RouteFallback: React.FC = () => (
   <div className="min-h-screen flex items-center justify-center bg-background text-on-surface">
     <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-5 py-3.5 text-xs font-medium flex items-center gap-2.5 shadow-sm">
       <span className="w-3.5 h-3.5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-      <span>Loading workspace...</span>
+      <span role="status">Loading workspace...</span>
     </div>
   </div>
 );
@@ -47,7 +54,7 @@ export const AppRoutes: React.FC = () => (
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/courses" element={<AllCoursesPage />} />
-      <Route path="/courses/:slug" element={<CourseDetailsPage />} />
+      <Route path="/courses/:slug" element={<CourseRoute />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignUpPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -81,6 +88,7 @@ export const AppRoutes: React.FC = () => (
       <Route path="/visualize/bubble-sort" element={<BubbleSortPage />} />
       <Route path="/visualize/stack-queue-linked-list" element={<StackQueueLinkedListPage />} />
       <Route path="/visualize/binary-trees-graph-traversal" element={<BinaryTreesGraphPage />} />
+      <Route path="/visualize/computed-traces" element={<ComputedTracesPage />} />
       <Route path="/visualize/python-tracing" element={<PythonTracingPage />} />
       <Route path="/visualize/c-pointers" element={<CPointersPage />} />
       <Route path="/visualize/sql-joins" element={<SqlJoinsPage />} />
@@ -142,11 +150,26 @@ export const AppRoutes: React.FC = () => (
   </Suspense>
 );
 
+class PageBoundary extends React.Component<React.PropsWithChildren, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <main className="mx-auto max-w-lg p-6">
+      <h1 className="text-2xl font-bold" role="alert">This page could not load</h1>
+      <p className="my-4">Check your connection and try again. Unsaved edits may be lost.</p>
+      <button className="rounded-lg bg-primary px-4 py-3 text-white" onClick={() => window.location.reload()}>Reload page</button>
+      <a className="ml-4 underline" href="/courses">Browse courses</a>
+    </main>;
+  }
+}
+
 export const App: React.FC = () => {
   return (
     <AppProvider>
       <BrowserRouter>
-        <AppRoutes />
+        <PageBoundary><AppRoutes /></PageBoundary>
       </BrowserRouter>
     </AppProvider>
   );

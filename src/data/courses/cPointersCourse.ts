@@ -139,7 +139,7 @@ export const C_POINTERS_COURSE: CourseInfo = {
           commonMistake: {
             wrongCode: 'int *p;\n*p = 25; // dereferencing uninitialized pointer',
             fixedCode: 'int x = 0;\nint *p = &x;\n*p = 25;',
-            explanation: 'Always point `p` to valid memory (or `NULL` before checking) before dereferencing `*p`.',
+            explanation: 'Never dereference an uninitialized or `NULL` pointer. Initialize `p` to point to valid memory before dereferencing it, and check `p != NULL` when a pointer might be null.',
           },
           quickCheck: {
             prompt: 'After `int x = 10; int *p = &x; *p = 25;`, what is the value of `x`?',
@@ -190,9 +190,9 @@ export const C_POINTERS_COURSE: CourseInfo = {
             title: 'Contiguous Int Array & Pointer Stepping',
             caption: 'Each `int` element occupies 4 bytes (`sizeof(int) == 4`).',
             steps: [
-              { label: 'nums[0..2]', activeLine: 1, state: { '0x1000 [0]': '7', '0x1004 [1]': '14', '0x1008 [2]': '21', ptr: 'unassigned' }, note: 'Array elements sit contiguously every 4 bytes.' },
-              { label: 'ptr = nums', activeLine: 2, state: { '0x1000 [0]': '7', '0x1004 [1]': '14', '0x1008 [2]': '21', ptr: '0x1000 (*ptr = 7)' }, note: '`nums` decays to the address of `nums[0]`.' },
-              { label: '*(ptr + 1)', activeLine: 3, state: { '0x1000 [0]': '7', '0x1004 [1]': '14', '0x1008 [2]': '21', 'ptr + 1': '0x1004', second: '14' }, output: 'second = 14', note: '`ptr + 1` steps 4 bytes forward to `0x1004`.' },
+              { label: 'nums[0..2]', activeLine: 1, state: { '0x1000 [0]': '7', '0x1004 [1]': '14', '0x1008 [2]': '21', ptr: 'unassigned', 'ptr + 1': '0x1004', second: '14' }, note: 'Array elements sit contiguously every 4 bytes.' },
+              { label: 'ptr = nums', activeLine: 2, state: { '0x1000 [0]': '7', '0x1004 [1]': '14', '0x1008 [2]': '21', ptr: '0x1000 (*ptr = 7)', 'ptr + 1': '0x1004', second: '14' }, note: '`nums` decays to the address of `nums[0]`.' },
+              { label: '*(ptr + 1)', activeLine: 3, state: { '0x1000 [0]': '7', '0x1004 [1]': '14', '0x1008 [2]': '21', ptr: 'unassigned', 'ptr + 1': '0x1004', second: '14' }, output: 'second = 14', note: '`ptr + 1` steps 4 bytes forward to `0x1004`.' },
             ],
           },
           commonMistake: {
@@ -265,7 +265,7 @@ export const C_POINTERS_COURSE: CourseInfo = {
     {
       id: 'c-m3',
       sectionId: 'c-sec-3',
-      problemIds: ['c-prob-4'],
+      problemIds: ['c-prob-4', 'c-prob-5'],
       courseSlug: 'c-pointers',
       title: 'Module 3: Dynamic Heap & Memory Safety',
       objective: 'Allocate heap blocks with malloc(), release them with free(), and prevent pointer hazards.',

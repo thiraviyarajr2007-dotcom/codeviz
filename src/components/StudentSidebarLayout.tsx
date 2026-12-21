@@ -86,7 +86,7 @@ export const StudentSidebarLayout: React.FC<StudentSidebarLayoutProps> = ({ chil
               All Courses
             </Link>
             <Link to="/admin" onClick={() => setMobileOpen(false)} className="flex-1 text-center px-3 py-2 rounded-lg border border-outline-variant text-xs font-medium">
-              Admin Demo
+              Admin (staff only)
             </Link>
           </div>
         </div>
@@ -117,7 +117,7 @@ export const StudentSidebarLayout: React.FC<StudentSidebarLayoutProps> = ({ chil
                   }`}
                 >
                   <span className="flex items-center gap-3">
-                    <span className={`material-symbols-outlined text-[20px] ${active ? 'fill-icon' : ''}`}>
+                    <span aria-hidden="true" className={`material-symbols-outlined text-[20px] ${active ? 'fill-icon' : ''}`}>
                       {item.icon}
                     </span>
                     <span>{item.label}</span>
@@ -157,7 +157,7 @@ export const StudentSidebarLayout: React.FC<StudentSidebarLayoutProps> = ({ chil
               className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-              <span>Admin Console</span>
+              <span>Admin (staff only)</span>
             </Link>
           </div>
         </div>

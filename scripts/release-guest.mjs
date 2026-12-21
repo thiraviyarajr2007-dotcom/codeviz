@@ -1,0 +1,77 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+
+const b = await chromium.launch({ channel: 'chrome' })
+const key = 'codeviz_prototype_state_v1'
+try {
+  const p = await b.newPage()
+  p.setDefaultTimeout(60000)
+  const errors = []
+  p.on('pageerror', e => errors.push(e.message))
+  await p.route('https://fonts.**', r => r.abort())
+  const go = path => p.goto((process.env.PREVIEW_URL || 'http://127.0.0.1:4216') + path)
+  const button = name => p.getByRole('button', { name, exact: true }).first()
+  const answered = n => p.getByText(new RegExp('^' + n + '( of 18)? answered$')).first().waitFor()
+  const text = name => p.getByText(name, { exact: true }).first().waitFor()
+  await p.addInitScript(storageKey => {
+    for (const method of ['getItem','setItem']) {
+      const native = Storage.prototype[method]
+      Storage.prototype[method] = function (name, ...args) {
+        if (name === storageKey && sessionStorage.block === method) throw new DOMException('Storage unavailable')
+        return native.call(this, name, ...args)
+      }
+    }
+  }, key)
+  await go('/practice')
+  await answered(0)
+  await p.evaluate(() => { sessionStorage.block = 'setItem' })
+  await p.getByRole('radio').first().click()
+  await button('Check Answer').click()
+  await answered(1)
+  await button('Retry save').waitFor()
+  await button('Retry save').click()
+  await button('Retry save').waitFor()
+  await p.evaluate(() => { delete sessionStorage.block })
+  await button('Retry save').click()
+  await button('Retry save').waitFor({ state: 'hidden' })
+  await p.reload()
+  await answered(1)
+  console.log('PASS blocked write, failed retry, recovery, reload')
+  const saved = await p.evaluate(k => localStorage.getItem(k), key)
+  await p.evaluate(() => { sessionStorage.block = 'getItem' })
+  await p.reload()
+  await p.getByText(/Saved progress could not be read/).waitFor()
+  await p.evaluate(() => { delete sessionStorage.block })
+  assert.equal(await p.evaluate(k => localStorage.getItem(k), key), saved)
+  await p.reload()
+  await answered(1)
+  console.log('PASS unreadable state preserved')
+  await go('/visualize/stack-queue-linked-list?mode=queue')
+  for (let i = 0; i < 8 && !await p.getByRole('alert').count(); i++) await button('Dequeue').click()
+  await text('No operation performed. The structure is unchanged.')
+  assert.doesNotMatch(await p.locator('body').innerText(), /removed \d+; size 0/)
+  await button('Previous Step').click()
+  assert.equal(await p.getByRole('alert').count(), 0)
+  console.log('PASS empty queue and history')
+  await go('/visualize/sql-joins')
+  await p.getByText(/Use Next Step to see/).waitFor()
+  const rows = p.locator('table').last().locator('tbody tr')
+  assert.equal(await rows.count(), 0)
+  await button('Next Step').click()
+  assert.equal(await rows.count(), 1)
+  console.log('PASS SQL result count')
+  await go('/visualize/python-tracing?example=calls')
+  const range = p.getByLabel('Step scrubber')
+  await range.press('End')
+  await range.press('ArrowLeft')
+  await text('3 + 3 = 6')
+  await text('No output yet')
+  await range.press('ArrowLeft')
+  await text('2 + 1 = 3')
+  await range.press('End')
+  await text('6')
+  console.log('PASS recursive return values')
+  assert.deepEqual(errors, [])
+} finally {
+  await b.close()
+}

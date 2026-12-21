@@ -53,8 +53,8 @@ function PythonPlayer({ exampleId, selectExample }: { exampleId: string; selectE
         {step.calls && <section aria-label="Function call frames" className="space-y-2">
           <h3 className="text-sm font-semibold">Call stack · oldest first</h3>
           {step.calls.length === 0 && <p className="text-sm">All frames returned</p>}
-          {step.calls.map(({ n, pending }) => <div key={n} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border border-outline-variant bg-surface-container-lowest p-3 ${pending ? '' : 'border-l-4 border-l-primary'}`}>
-            <code>tiles(n={n})</code><span className="text-sm">{pending ? `Waiting for ${pending}` : 'Active frame'}</span>
+          {step.calls.map(({ n, pending, calculation }) => <div key={n} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border border-outline-variant bg-surface-container-lowest p-3 ${pending ? '' : 'border-l-4 border-l-primary'}`}>
+            <code>tiles(n={n})</code><span className="text-sm">{pending ? `Waiting for ${pending}` : calculation ?? 'Active frame'}</span>
           </div>)}
         </section>}
         {Object.keys(step.state).length > 0 && <dl className="grid grid-cols-2 gap-2">

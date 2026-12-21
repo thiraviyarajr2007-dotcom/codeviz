@@ -54,7 +54,7 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="font-title-sm text-title-sm text-on-surface">{visualSpec.title}</h3>
+          <h2 className="font-title-sm text-title-sm text-on-surface">{visualSpec.title}</h2>
           <p className="text-xs text-on-surface-variant">{visualSpec.caption}</p>
         </div>
         <span
@@ -206,14 +206,14 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
 
                 return (
                   <div key={name} className={`min-w-0 rounded-lg border-l-4 p-3 transition-colors ${cardClasses}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <dt className="text-xs font-semibold text-on-surface-variant break-words">{name}</dt>
+                    <dt className="flex items-center justify-between gap-2 text-xs font-semibold text-on-surface-variant break-words">
+                      <span>{name}</span>
                       <span
                         className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide shrink-0 ${badgeClasses}`}
                       >
                         {badgeLabel}
                       </span>
-                    </div>
+                    </dt>
                     <dd className="mt-1 font-mono text-sm font-semibold break-words text-on-surface">
                       {status === 'changed' && (
                         <>
@@ -243,7 +243,7 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
 
           {simStep.output && (
             <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 font-mono text-xs text-emerald-900">
-              <strong>Output:</strong> {simStep.output}
+              <strong>Output:</strong><pre className="whitespace-pre-wrap break-words">{simStep.output}</pre>
             </div>
           )}
 
@@ -254,7 +254,7 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
       )}
 
       {visualSpec.mode === 'static' && visualSpec.rows && (
-        <div className="overflow-x-auto bg-surface-container-lowest rounded-lg border border-outline-variant">
+        <div tabIndex={0} role="region" aria-label="Comparison trace table" className="overflow-x-auto bg-surface-container-lowest rounded-lg border border-outline-variant">
           <table className="w-full text-left text-xs border-collapse">
             {visualSpec.headers && (
               <thead>

@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AppProvider } from '../state/AppContext';
 import { AppRoutes } from '../App';
 import { COURSES, getCourseStats } from '../data/catalog';
+import { COURSE_IDS } from '../data/courseIds';
 
 async function renderRoute(initialRoute: string) {
   const res = render(
@@ -26,27 +27,27 @@ async function renderRoute(initialRoute: string) {
 describe('Python Visual Course Structure & Integrity', () => {
   const python = COURSES.find((c) => c.slug === 'python')!;
 
-  it('has exactly 8 sections and 25 modules', () => {
+  it('has exactly 11 sections and 28 modules', () => {
     expect(python.sections).toBeDefined();
-    expect(python.sections!.length).toBe(8);
-    expect(python.modules.length).toBe(25);
+    expect(python.sections!.length).toBe(11);
+    expect(python.modules.length).toBe(28);
 
     const allSectionModuleIds = python.sections!.flatMap((s) => s.moduleIds);
-    expect(new Set(allSectionModuleIds).size).toBe(25);
-    expect(allSectionModuleIds.length).toBe(25);
+    expect(new Set(allSectionModuleIds).size).toBe(28);
+    expect(allSectionModuleIds.length).toBe(28);
   });
 
-  it('has exactly 40 coding problems: 5 per section and 1-2 per module', () => {
+  it('has exactly 49 coding problems: 5 per original section and 1-2 per original module', () => {
     const problems = python.codingProblems ?? [];
-    expect(problems.length).toBe(40);
-    expect(new Set(problems.map((p) => p.id)).size).toBe(40);
+    expect(problems.length).toBe(49);
+    expect(new Set(problems.map((p) => p.id)).size).toBe(49);
 
-    for (const sec of python.sections!) {
+    for (const sec of python.sections!.slice(0, 8)) {
       const secProblems = problems.filter((p) => p.sectionId === sec.id);
       expect(secProblems.length).toBe(5);
     }
 
-    for (const mod of python.modules) {
+    for (const mod of python.modules.slice(0, 25)) {
       const modProblems = problems.filter((p) => p.moduleId === mod.id);
       expect(modProblems.length).toBeGreaterThanOrEqual(1);
       expect(modProblems.length).toBeLessThanOrEqual(2);
@@ -80,10 +81,12 @@ describe('Python Visual Course Structure & Integrity', () => {
   });
 
   it('keeps DSA, C, and SQL courses intact', () => {
-    expect(COURSES.map((c) => c.slug)).toEqual(['python', 'dsa', 'c-pointers', 'sql-postgresql']);
+    expect(COURSES.map((c) => c.slug)).toEqual([...COURSE_IDS]);
     const dsa = COURSES.find((c) => c.slug === 'dsa')!;
-    expect(getCourseStats(dsa, []).totalLessons).toBe(12);
-    const ids = dsa.modules.flatMap(module => module.lessons.map(lesson => lesson.id));
+    expect(getCourseStats(dsa, []).totalLessons).toBeGreaterThan(12);
+    const nonlinear = COURSES.find(c => c.slug === 'dsa-nonlinear')!;
+    expect(getCourseStats(nonlinear, []).totalLessons).toBeGreaterThan(8);
+    const ids = [...dsa.modules, ...nonlinear.modules].flatMap(module => module.lessons.map(lesson => lesson.id));
     for (let id = 1; id <= 12; id++) expect(ids).toContain(`dsa-${id}`);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -94,11 +97,14 @@ describe('Python Course UI & Interactive Flows', () => {
     localStorage.clear();
   });
 
-  it('displays all 8 Python sections on /courses/python', async () => {
+  it('displays all 11 Python sections on /courses/python', async () => {
     await renderRoute('/courses/python');
-    expect(screen.getByText(/Section 1 — Getting Started with Python/i)).toBeInTheDocument();
-    expect(screen.getByText(/Section 8 — Applying Python/i)).toBeInTheDocument();
-    expect(screen.getByText(/40 coding problems/i)).toBeInTheDocument();
+    expect(screen.getByText(/Section 1 — First Programs and Core Values/i)).toBeInTheDocument();
+    expect(screen.getByText(/Section 8 — Recursion, Algorithms, and Testing/i)).toBeInTheDocument();
+    expect(screen.getByText(/Section 5 — Functions and Reusable Code/i)).toBeInTheDocument();
+    expect(screen.getByText(/Section 6 — Files, Errors, and Comprehensions/i)).toBeInTheDocument();
+    expect(screen.getByText(/Section 11 — JSON Event Pipeline Capstone/i)).toBeInTheDocument();
+    expect(screen.getByText(/49 coding problems/i)).toBeInTheDocument();
   });
 
   it('renders interactive simulation, quick check, and honest problem practice in /workspace', async () => {
@@ -123,7 +129,7 @@ describe('Python Course UI & Interactive Flows', () => {
 
   it('renders curated recursion call-stack trace on py-10', async () => {
     await renderRoute('/workspace?course=python&lesson=py-10');
-    expect(screen.getByText(/Curated Recursion Call-Stack Trace/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Curated Recursion Call-Stack Trace/i })).toBeInTheDocument();
     expect(screen.getByText(/Step 1 \/ 5/)).toBeInTheDocument();
   });
 });

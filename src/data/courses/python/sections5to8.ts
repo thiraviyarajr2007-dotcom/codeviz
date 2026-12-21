@@ -71,10 +71,10 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           title: 'Function Input -> Operation -> Return Trace',
           caption: 'Curated function call trace.',
           steps: [
-            { label: 'Call apply_bonus(40)', activeLine: 5, state: { caller: 'waiting', args: '40' }, note: 'Jump into apply_bonus.' },
-            { label: 'Bind params', activeLine: 1, state: { points: '40', bonus: '5' }, note: 'Default bonus=5 applied.' },
-            { label: 'Compute updated', activeLine: 2, state: { points: '40', bonus: '5', updated: '45' }, note: '40 + 5 = 45.' },
-            { label: 'Return 45', activeLine: 3, state: { result: '45' }, note: 'Return value bound to result.' },
+            { label: 'Call apply_bonus(40)', activeLine: 5, state: { caller: 'waiting', args: '40', points: '40', bonus: '5', updated: '45', result: '45' }, note: 'Jump into apply_bonus.' },
+            { label: 'Bind params', activeLine: 1, state: { caller: 'waiting', args: '40', points: '40', bonus: '5', updated: '45', result: '45' }, note: 'Default bonus=5 applied.' },
+            { label: 'Compute updated', activeLine: 2, state: { caller: 'waiting', args: '40', points: '40', bonus: '5', updated: '45', result: '45' }, note: '40 + 5 = 45.' },
+            { label: 'Return 45', activeLine: 5, state: { caller: 'waiting', args: '40', points: '40', bonus: '5', updated: '45', result: '45' }, note: 'Return value bound to result.' },
           ],
         },
         commonMistake: {
@@ -130,7 +130,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           title: 'Reference Aliasing: Mutation vs Rebinding',
           caption: 'Curated object reference simulation.',
           steps: [
-            { label: 'a = [1, 2]', activeLine: 1, state: { a: '-> [1, 2] (@obj1)' }, note: 'a points to @obj1.' },
+            { label: 'a = [1, 2]', activeLine: 1, state: { a: '-> [1, 2] (@obj1)', b: '-> @obj1' }, note: 'a points to @obj1.' },
             { label: 'b = a', activeLine: 2, state: { a: '-> @obj1', b: '-> @obj1' }, note: 'Both a and b alias @obj1.' },
             { label: 'b.append(3)', activeLine: 3, state: { a: '[1, 2, 3] (@obj1)', b: '[1, 2, 3] (@obj1)' }, note: 'In-place mutation affects @obj1.' },
             { label: 'b = [9, 10]', activeLine: 4, state: { a: '[1, 2, 3] (@obj1)', b: '[9, 10] (@obj2)' }, note: 'b rebinds to @obj2; a is unchanged.' },
@@ -247,10 +247,10 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           title: 'Exception Control Flow',
           caption: 'Curated try/except/finally flow simulation.',
           steps: [
-            { label: 'Enter try', activeLine: 1, state: { block: 'try' }, note: 'Begin protected block.' },
-            { label: 'ValueError raised', activeLine: 2, state: { error: 'ValueError' }, note: 'int("abc") fails.' },
-            { label: 'except ValueError', activeLine: 4, state: { block: 'except' }, output: 'Invalid integer', note: 'Specific handler catches error.' },
-            { label: 'finally', activeLine: 6, state: { block: 'finally' }, output: 'Invalid integer\nDone', note: 'Cleanup block always executes.' },
+            { label: 'Enter try', activeLine: 1, state: { block: 'try', error: 'ValueError' }, note: 'Begin protected block.' },
+            { label: 'ValueError raised', activeLine: 2, state: { block: 'try', error: 'ValueError' }, note: 'int("abc") fails.' },
+            { label: 'except ValueError', activeLine: 4, state: { block: 'except', error: 'ValueError' }, output: 'Invalid integer', note: 'Specific handler catches error.' },
+            { label: 'finally', activeLine: 6, state: { block: 'finally', error: 'ValueError' }, output: 'Invalid integer\nDone', note: 'Cleanup block always executes.' },
           ],
         },
         commonMistake: {
@@ -469,7 +469,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
         objective: 'Trace __init__ setting up instance state and methods mutating self.balance safely.',
         conceptOneSentence: '__init__ runs automatically when an object is created so every instance starts with valid attributes.',
         whyItMatters: 'Initializing mutable attributes like lists inside __init__ prevents instances from accidentally sharing state.',
-        explanation: 'Never put mutable defaults like scores = [] as class attributes; set self.scores = [] inside __init__.',
+        explanation: 'Never use a mutable class attribute such as scores = []; create self.scores = [] inside __init__ so every instance gets its own list.',
         codeLanguage: 'python',
         codeExample: 'class BankAccount:\n  def __init__(self, balance=0):\n    self.balance = balance\n  def deposit(self, amt):\n    self.balance += amt',
         walkthroughSteps: [
@@ -482,7 +482,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           title: 'Instance Lifecycle (__init__ -> Method)',
           caption: 'Curated instance state trace.',
           steps: [
-            { label: 'BankAccount(100)', activeLine: 2, state: { 'acc.balance': '100' }, note: '__init__ sets self.balance = 100.' },
+            { label: 'BankAccount(100)', activeLine: 3, state: { 'acc.balance': '100' }, note: '__init__ sets self.balance = 100.' },
             { label: 'acc.deposit(50)', activeLine: 5, state: { 'acc.balance': '150' }, note: 'Method mutates acc.balance to 150.' },
           ],
         },
@@ -525,7 +525,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
         availability: 'available',
         objective: 'Extend a parent class with super().__init__() and understand Python’s _name convention.',
         conceptOneSentence: 'Inheritance lets a subclass reuse and extend a parent class, while a leading underscore (_attr) signals internal use by convention.',
-        whyItMatters: 'Unlike Java or C++, Python does not strictly block access to _attributes at runtime—encapsulation relies on clear conventions and properties.',
+        whyItMatters: 'A leading underscore is only a hint that an attribute is internal. Python does not actually block access to it, so encapsulation relies on clear conventions and properties.',
         explanation: 'Call super().__init__(...) in the subclass constructor so parent attributes are initialized properly.',
         codeLanguage: 'python',
         codeExample: 'class Vehicle:\n  def __init__(self, brand):\n    self.brand = brand\n\nclass ElectricCar(Vehicle):\n  def __init__(self, brand, range_km):\n    super().__init__(brand)\n    self._range_km = range_km',
@@ -547,7 +547,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
         commonMistake: {
           wrongCode: 'Assuming _range_km throws a compiler error if accessed outside',
           fixedCode: 'Treat _range_km as internal by convention and expose a method/property',
-          explanation: 'Python’s single underscore is a convention ("we are all consenting adults"), not strict private enforcement.',
+          explanation: 'Python’s single underscore is only a convention for internal use, not strict private enforcement.',
         },
         quickCheck: {
           prompt: 'Does a single leading underscore (_balance) prevent external code from reading the attribute in Python?',
@@ -596,8 +596,8 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           title: 'Curated Recursion Call-Stack Trace (factorial(3))',
           caption: 'Fixed curated trace (arbitrary user recursion is not executed).',
           steps: [
-            { label: 'Push f(3)', activeLine: 4, state: { stack: '[f(3)]' }, note: 'f(3) needs 3 * f(2).' },
-            { label: 'Push f(2)', activeLine: 4, state: { stack: '[f(3), f(2)]' }, note: 'f(2) needs 2 * f(1).' },
+            { label: 'Push f(3)', activeLine: 4, state: { stack: '[f(3)]', ret: '1' }, note: 'f(3) needs 3 * f(2).' },
+            { label: 'Push f(2)', activeLine: 4, state: { stack: '[f(3), f(2)]', ret: '1' }, note: 'f(2) needs 2 * f(1).' },
             { label: 'Base f(1) -> 1', activeLine: 3, state: { stack: '[f(3), f(2), f(1)]', ret: '1' }, note: 'Base case n <= 1 returns 1.' },
             { label: 'Pop f(2) -> 2', activeLine: 4, state: { stack: '[f(3)]', ret: '2 * 1 = 2' }, note: 'f(2) returns 2 to f(3).' },
             { label: 'Pop f(3) -> 6', activeLine: 4, state: { stack: '[]', ret: '3 * 2 = 6' }, note: 'Final answer 6.' },
@@ -800,10 +800,10 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           title: 'Capstone Data Flow Trace',
           caption: 'Curated execution trace for [("Food", 12), ("Books", 25), ("Food", 8)].',
           steps: [
-            { label: 'Init', activeLine: 2, state: { totals: '{}', grand: '0' }, note: 'Initialize accumulators.' },
-            { label: '("Food", 12)', activeLine: 7, state: { totals: '{"Food": 12}', grand: '12' }, note: 'Added Food: 12.' },
-            { label: '("Books", 25)', activeLine: 7, state: { totals: '{"Food": 12, "Books": 25}', grand: '37' }, note: 'Added Books: 25.' },
-            { label: '("Food", 8)', activeLine: 7, state: { totals: '{"Food": 20, "Books": 25}', grand: '45' }, note: 'Updated Food to 20; grand=45.' },
+            { label: 'Init', activeLine: 3, state: { totals: '{}', grand: '0' }, note: 'Initialize accumulators.' },
+            { label: '("Food", 12)', activeLine: 8, state: { totals: '{"Food": 12}', grand: '12' }, note: 'Added Food: 12.' },
+            { label: '("Books", 25)', activeLine: 8, state: { totals: '{"Food": 12, "Books": 25}', grand: '37' }, note: 'Added Books: 25.' },
+            { label: '("Food", 8)', activeLine: 8, state: { totals: '{"Food": 20, "Books": 25}', grand: '45' }, note: 'Updated Food to 20; grand=45.' },
           ],
         },
         commonMistake: {

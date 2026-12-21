@@ -26,7 +26,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#e1e3e4"
+          stroke="var(--cv-color-surface-container)"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -34,7 +34,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#2563eb"
+          stroke="var(--cv-color-primary)"
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circ}

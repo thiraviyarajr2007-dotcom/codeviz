@@ -1,26 +1,34 @@
+import { readGuest, mergeGuest } from './guestProgress';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import {
-  createUserWithEmailAndPassword,
-  GithubAuthProvider,
-  GoogleAuthProvider,
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  updateProfile,
-} from 'firebase/auth';
-import { auth, isFirebaseConfigured } from '../lib/firebase';
-import { COURSES } from '../data/catalog';
-import {
-  loadAllApplicationsForAdmin,
-  loadStudentApplications,
-  loadUserLearningDoc,
-  loadUserNotifications,
-  markNotificationReadInFirestore,
-  saveUserLearningDoc,
-  updateApplicationStatusInFirestore,
-} from '../lib/firestoreSync';
+import { COMPLETABLE_LESSON_IDS, PROBLEM_IDS } from '../data/courseActivityIndex';
+import { COURSE_IDS } from '../data/courseIds';
+import { isFirebaseConfigured } from '../lib/firebaseConfig';
+
+type FirebaseRuntime = {
+  authModule: typeof import('firebase/auth');
+  auth: import('firebase/auth').Auth | null;
+  sync: typeof import('../lib/firestoreSync');
+};
+
+let firebaseRuntime: Promise<FirebaseRuntime> | null = null;
+
+// Firebase is optional cloud sync. Keep the SDK out of the initial bundle and
+// load it only when this build is configured with Firebase credentials.
+function loadFirebaseRuntime(): Promise<FirebaseRuntime> {
+  if (!firebaseRuntime) {
+    firebaseRuntime = Promise.all([
+      import('firebase/auth'),
+      import('../lib/firebase'),
+      import('../lib/firestoreSync'),
+    ])
+      .then(([authModule, firebase, sync]) => ({ authModule, auth: firebase.auth, sync }))
+      .catch((error) => {
+        firebaseRuntime = null;
+        throw error;
+      });
+  }
+  return firebaseRuntime;
+}
 
 export interface DemoUser {
   uid?: string;
@@ -285,128 +293,167 @@ function makeHandle(name: string): string {
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, setState] = useState<AppState>(() => {
-    if (isFirebaseConfigured) return EMPTY_ACCOUNT_STATE;
+  const [initial] = useState(() => {
+    if (isFirebaseConfigured) return { state: EMPTY_ACCOUNT_STATE, repaired: false };
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<AppState>;
-        return {
-          ...DEFAULT_STATE,
-          ...parsed,
-          completedProblems: Array.isArray(parsed.completedProblems) ? parsed.completedProblems : [],
-        };
-      }
+      return readGuest(localStorage.getItem(STORAGE_KEY), DEFAULT_STATE);
     } catch {
-      // Ignore storage errors and fall back to defaults
+      return null;
     }
-    return DEFAULT_STATE;
   });
+
+  const [state, setState] = useState<AppState>(initial?.state ?? DEFAULT_STATE);
+  const saved = React.useRef(state);
+  const [repaired, setRepaired] = useState(initial?.repaired ?? false);
+  const [readFailed, setReadFailed] = useState(initial === null);
+  const [writeFailed, setWriteFailed] = useState(false);
+  const [saveAttempt, setSaveAttempt] = useState(0);
 
   const [authLoading, setAuthLoading] = useState<boolean>(isFirebaseConfigured);
   const [isAdminClaim, setIsAdminClaim] = useState<boolean>(false);
   const [syncError, setSyncError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isFirebaseConfigured) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota errors
+    if (isFirebaseConfigured || readFailed) return
+    const refresh = (event: StorageEvent) => {
+      if (event.storageArea === localStorage && (event.key === STORAGE_KEY || event.key === null)) {
+        setSaveAttempt(n => n + 1)
+      }
     }
-  }, [state]);
+    window.addEventListener('storage', refresh)
+    return () => window.removeEventListener('storage', refresh)
+  }, [readFailed])
 
   useEffect(() => {
-    if (!isFirebaseConfigured || !auth) {
+    if (isFirebaseConfigured || readFailed) return
+    let raw, latest
+    try {
+      raw = localStorage.getItem(STORAGE_KEY)
+      latest = readGuest(raw, DEFAULT_STATE)
+    } catch {
+      setReadFailed(true)
+      return
+    }
+    if (latest.repaired) setRepaired(true)
+    const next = mergeGuest(saved.current, state, latest.state)
+    const serialized = JSON.stringify(next)
+    try {
+      if (raw !== serialized) localStorage.setItem(STORAGE_KEY, serialized)
+      saved.current = next
+      if (JSON.stringify(state) !== serialized) setState(prev => prev === state ? next : prev)
+      setWriteFailed(false)
+    } catch {
+      setWriteFailed(true)
+    }
+  }, [state, readFailed, saveAttempt]);
+
+  useEffect(() => {
+    if (!isFirebaseConfigured) {
       setAuthLoading(false);
       return;
     }
 
     let generation = 0;
-    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
-      const currentGeneration = ++generation;
-      setAuthLoading(true);
-      setIsAdminClaim(false);
-      setState(EMPTY_ACCOUNT_STATE);
-      if (!fbUser) {
-        setIsAdminClaim(false);
-        setState((prev) => ({
-          ...prev,
-          user: {
-            name: 'Guest',
-            email: '',
-            handle: '@guest',
-            role: 'student',
-            signedIn: false,
-          },
-          completedLessons: [],
-          completedProblems: [],
-          quizAnswers: {},
-          notifications: [],
-          applications: [],
-        }));
-        setAuthLoading(false);
-        return;
-      }
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
 
-      try {
-        const token = await fbUser.getIdTokenResult();
-        if (currentGeneration !== generation) return;
-        const admin = token.claims.admin === true;
-
-        const displayName = fbUser.displayName || fbUser.email?.split('@')[0] || 'CodeViz Learner';
-        const handle = makeHandle(displayName);
-
-        const [learningDoc, notifs, apps] = await Promise.all([
-          loadUserLearningDoc(fbUser.uid),
-          loadUserNotifications(fbUser.uid),
-          admin ? loadAllApplicationsForAdmin() : loadStudentApplications(fbUser.uid),
-        ]);
-        if (currentGeneration !== generation) return;
-
-        if (!learningDoc) {
-          await saveUserLearningDoc(fbUser.uid, {
-            displayName,
-            handle,
-            enrolledCourses: ['python', 'dsa'],
-            completedLessons: [],
-            completedProblems: [],
-            bookmarkedCourses: [],
-            quizAnswers: {},
-          });
+    loadFirebaseRuntime()
+      .then(({ authModule, auth, sync }) => {
+        if (cancelled) return;
+        if (!auth) {
+          setAuthLoading(false);
+          return;
         }
+        unsubscribe = authModule.onAuthStateChanged(auth, async (fbUser) => {
+          const currentGeneration = ++generation;
+          setAuthLoading(true);
+          setIsAdminClaim(false);
+          setState(EMPTY_ACCOUNT_STATE);
+          if (!fbUser) {
+            setIsAdminClaim(false);
+            setState((prev) => ({
+              ...prev,
+              user: {
+                name: 'Guest',
+                email: '',
+                handle: '@guest',
+                role: 'student',
+                signedIn: false,
+              },
+              completedLessons: [],
+              completedProblems: [],
+              quizAnswers: {},
+              notifications: [],
+              applications: [],
+            }));
+            setAuthLoading(false);
+            return;
+          }
 
-        if (currentGeneration !== generation) return;
-        setIsAdminClaim(admin);
+          try {
+            const token = await fbUser.getIdTokenResult();
+            if (currentGeneration !== generation) return;
+            const admin = token.claims.admin === true;
 
-        setState((prev) => ({
-          ...prev,
-          user: {
-            uid: fbUser.uid,
-            name: learningDoc?.displayName || displayName,
-            email: fbUser.email || '',
-            handle: learningDoc?.handle || handle,
-            role: admin ? 'admin' : 'student',
-            signedIn: true,
-          },
-          enrolledCourses: learningDoc?.enrolledCourses ?? ['python', 'dsa'],
-          completedLessons: learningDoc?.completedLessons ?? [],
-          completedProblems: learningDoc?.completedProblems ?? [],
-          bookmarkedCourses: learningDoc?.bookmarkedCourses ?? [],
-          quizAnswers: learningDoc?.quizAnswers ?? {},
-          notifications: notifs,
-          applications: apps,
-        }));
-        setSyncError(null);
-      } catch (err) {
-        if (currentGeneration !== generation) return;
-        setSyncError(err instanceof Error ? err.message : 'Failed to load data from Cloud Firestore.');
-      } finally {
-        if (currentGeneration === generation) setAuthLoading(false);
-      }
-    });
+            const displayName = fbUser.displayName || fbUser.email?.split('@')[0] || 'CodeViz Learner';
+            const handle = makeHandle(displayName);
 
-    return () => { generation++; unsubscribe(); };
+            const [learningDoc, notifs, apps] = await Promise.all([
+              sync.loadUserLearningDoc(fbUser.uid),
+              sync.loadUserNotifications(fbUser.uid),
+              admin ? sync.loadAllApplicationsForAdmin() : sync.loadStudentApplications(fbUser.uid),
+            ]);
+            if (currentGeneration !== generation) return;
+
+            if (!learningDoc) {
+              await sync.saveUserLearningDoc(fbUser.uid, {
+                displayName,
+                handle,
+                enrolledCourses: ['python', 'dsa'],
+                completedLessons: [],
+                completedProblems: [],
+                bookmarkedCourses: [],
+                quizAnswers: {},
+              });
+            }
+
+            if (currentGeneration !== generation) return;
+            setIsAdminClaim(admin);
+
+            setState((prev) => ({
+              ...prev,
+              user: {
+                uid: fbUser.uid,
+                name: learningDoc?.displayName || displayName,
+                email: fbUser.email || '',
+                handle: learningDoc?.handle || handle,
+                role: admin ? 'admin' : 'student',
+                signedIn: true,
+              },
+              enrolledCourses: learningDoc?.enrolledCourses ?? ['python', 'dsa'],
+              completedLessons: learningDoc?.completedLessons ?? [],
+              completedProblems: learningDoc?.completedProblems ?? [],
+              bookmarkedCourses: learningDoc?.bookmarkedCourses ?? [],
+              quizAnswers: learningDoc?.quizAnswers ?? {},
+              notifications: notifs,
+              applications: apps,
+            }));
+            setSyncError(null);
+          } catch (err) {
+            if (currentGeneration !== generation) return;
+            setSyncError(err instanceof Error ? err.message : 'Failed to load data from Cloud Firestore.');
+          } finally {
+            if (currentGeneration === generation) setAuthLoading(false);
+          }
+        });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setSyncError(err instanceof Error ? err.message : 'Failed to load Firebase.');
+        setAuthLoading(false);
+      });
+
+    return () => { cancelled = true; generation++; unsubscribe?.(); };
   }, []);
 
   const persistLearningPatch = (
@@ -420,21 +467,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   ) => {
     if (!isFirebaseConfigured || !uid) return;
-    void saveUserLearningDoc(uid, patch).catch((err) => {
-      setSyncError(err instanceof Error ? err.message : 'Failed to sync progress to Firestore.');
-    });
+    const targetUid = uid;
+    void loadFirebaseRuntime()
+      .then(({ sync }) => sync.saveUserLearningDoc(targetUid, patch))
+      .catch((err) => {
+        setSyncError(err instanceof Error ? err.message : 'Failed to sync progress to Firestore.');
+      });
   };
 
   const loginWithEmail = async (email: string, password: string) => {
+    const { auth, authModule } = await loadFirebaseRuntime();
     if (!auth) throw new Error('Firebase Auth is not configured.');
-    await signInWithEmailAndPassword(auth, email.trim(), password);
+    await authModule.signInWithEmailAndPassword(auth, email.trim(), password);
   };
 
   const signUpWithEmail = async (name: string, email: string, password: string) => {
+    const { auth, authModule, sync } = await loadFirebaseRuntime();
     if (!auth) throw new Error('Firebase Auth is not configured.');
-    const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
-    await updateProfile(cred.user, { displayName: name.trim() });
-    await saveUserLearningDoc(cred.user.uid, {
+    const cred = await authModule.createUserWithEmailAndPassword(auth, email.trim(), password);
+    await authModule.updateProfile(cred.user, { displayName: name.trim() });
+    await sync.saveUserLearningDoc(cred.user.uid, {
       displayName: name.trim(),
       handle: makeHandle(name),
       enrolledCourses: ['python', 'dsa'],
@@ -445,14 +497,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const loginWithProvider = async (providerName: 'google' | 'github') => {
+    const { auth, authModule } = await loadFirebaseRuntime();
     if (!auth) throw new Error('Firebase Auth is not configured.');
-    const provider = providerName === 'google' ? new GoogleAuthProvider() : new GithubAuthProvider();
-    await signInWithPopup(auth, provider);
+    const provider =
+      providerName === 'google' ? new authModule.GoogleAuthProvider() : new authModule.GithubAuthProvider();
+    await authModule.signInWithPopup(auth, provider);
   };
 
   const sendPasswordReset = async (email: string) => {
+    const { auth, authModule } = await loadFirebaseRuntime();
     if (!auth) throw new Error('Firebase Auth is not configured.');
-    await sendPasswordResetEmail(auth, email.trim());
+    await authModule.sendPasswordResetEmail(auth, email.trim());
   };
 
   const signInDemo = (name: string, email: string, role: 'student' | 'admin' = 'student') => {
@@ -471,8 +526,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const signOutDemo = async () => {
-    if (isFirebaseConfigured && auth) {
-      await signOut(auth);
+    if (isFirebaseConfigured) {
+      const { auth, authModule } = await loadFirebaseRuntime();
+      if (auth) await authModule.signOut(auth);
       return;
     }
     setState((prev) => ({
@@ -482,10 +538,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const toggleLessonComplete = (lessonId: string) => {
-    const lesson = COURSES.flatMap((c) => c.modules.flatMap((m) => m.lessons)).find(
-      (l) => l.id === lessonId
-    );
-    if (!lesson || lesson.availability === 'planned') return;
+    if (!COMPLETABLE_LESSON_IDS.has(lessonId)) return;
     setState((prev) => {
       const exists = prev.completedLessons.includes(lessonId);
       const completedLessons = exists
@@ -497,7 +550,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const toggleProblemComplete = (problemId: string) => {
-    if (!COURSES.some((course) => course.codingProblems?.some((problem) => problem.id === problemId))) return;
+    if (!PROBLEM_IDS.has(problemId)) return;
     setState((prev) => {
       const exists = prev.completedProblems.includes(problemId);
       const completedProblems = exists
@@ -509,6 +562,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const enrollCourse = (courseSlug: string) => {
+    if (!(COURSE_IDS as readonly string[]).includes(courseSlug)) return;
     setState((prev) => {
       if (prev.enrolledCourses.includes(courseSlug)) return prev;
       const enrolledCourses = [...prev.enrolledCourses, courseSlug];
@@ -523,7 +577,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 id: `n-${Date.now()}`,
                 category: 'lesson',
                 title: 'Course Added to My Learning',
-                message: `You enrolled in ${courseSlug.toUpperCase()} (local prototype state).`,
+                message: `You enrolled in ${courseSlug.toUpperCase()} (saved in demo mode).`,
                 time: 'Just now',
                 read: false,
                 link: `/courses/${courseSlug}`,
@@ -535,6 +589,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const toggleBookmarkCourse = (courseSlug: string) => {
+    if (!(COURSE_IDS as readonly string[]).includes(courseSlug)) return;
     setState((prev) => {
       const exists = prev.bookmarkedCourses.includes(courseSlug);
       const bookmarkedCourses = exists
@@ -566,9 +621,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const markNotificationRead = (id: string) => {
     setState((prev) => {
       if (isFirebaseConfigured && prev.user.uid) {
-        void markNotificationReadInFirestore(prev.user.uid, id).catch((err) => {
-          setSyncError(err instanceof Error ? err.message : 'Failed to update notification.');
-        });
+        const uid = prev.user.uid;
+        void loadFirebaseRuntime()
+          .then(({ sync }) => sync.markNotificationReadInFirestore(uid, id))
+          .catch((err) => {
+            setSyncError(err instanceof Error ? err.message : 'Failed to update notification.');
+          });
       }
       return {
         ...prev,
@@ -580,11 +638,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const markAllNotificationsRead = () => {
     setState((prev) => {
       if (isFirebaseConfigured && prev.user.uid) {
-        prev.notifications
-          .filter((n) => !n.read)
-          .forEach((n) => {
-            void markNotificationReadInFirestore(prev.user.uid!, n.id).catch(() => {});
-          });
+        const uid = prev.user.uid;
+        const unread = prev.notifications.filter((n) => !n.read);
+        if (unread.length) {
+          void loadFirebaseRuntime()
+            .then(({ sync }) => Promise.all(unread.map((n) => sync.markNotificationReadInFirestore(uid, n.id))))
+            .catch(() => {});
+        }
       }
       return {
         ...prev,
@@ -622,7 +682,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             id: `n-${Date.now()}`,
             category: 'internship',
             title: 'Demo Application Recorded',
-            message: `Local prototype application submitted for ${app.role} at ${app.company}.`,
+            message: `Demo application recorded for ${app.role} at ${app.company}.`,
             time: 'Just now',
             read: false,
             link: '/internships/applications',
@@ -636,9 +696,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const updateApplicationStatus = (id: string, status: InternshipApplication['status']) => {
     if (isFirebaseConfigured && !isAdminClaim) return;
     if (isFirebaseConfigured && isAdminClaim) {
-      void updateApplicationStatusInFirestore(id, status).catch((err) => {
-        setSyncError(err instanceof Error ? err.message : 'Failed to update application status.');
-      });
+      void loadFirebaseRuntime()
+        .then(({ sync }) => sync.updateApplicationStatusInFirestore(id, status))
+        .catch((err) => {
+          setSyncError(err instanceof Error ? err.message : 'Failed to update application status.');
+        });
     }
     setState((prev) => ({
       ...prev,
@@ -667,8 +729,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setState(DEFAULT_STATE);
     try {
       localStorage.removeItem(STORAGE_KEY);
+      saved.current = DEFAULT_STATE;
+      setRepaired(false);
+      setReadFailed(false);
+      setWriteFailed(false);
     } catch {
-      // ignore
+      setWriteFailed(true);
     }
   };
 
@@ -702,6 +768,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         resetDemoState,
       }}
     >
+      {!isFirebaseConfigured && (readFailed || writeFailed) && (
+        <div role="alert" className="sticky top-0 z-50 flex flex-wrap items-center justify-center gap-2 bg-surface-container px-4 py-2 text-sm text-on-surface">
+          {readFailed
+            ? 'Saved progress could not be read. New changes are temporary. Check browser storage before reloading.'
+            : 'Progress could not be saved. Your latest changes will be lost on reload.'}
+          {!readFailed && <button type="button" className="underline font-semibold" onClick={() => setSaveAttempt(n => n + 1)}>Retry save</button>}
+        </div>
+      )}
+      {repaired && (
+        <div role="status" className="bg-surface-container px-4 py-2 text-sm text-on-surface">
+          Invalid progress data was skipped. Valid entries were kept.
+          <button type="button" className="ml-2 underline" onClick={() => setRepaired(false)}>Dismiss</button>
+        </div>
+      )}
       {children}
     </AppContext.Provider>
   );

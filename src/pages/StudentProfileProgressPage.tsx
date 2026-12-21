@@ -1,4 +1,4 @@
-import { QUIZ_QUESTIONS } from '../data/quizzes';
+import { QUIZ_QUESTIONS } from '../data/catalog';
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { StudentSidebarLayout } from '../components/StudentSidebarLayout';

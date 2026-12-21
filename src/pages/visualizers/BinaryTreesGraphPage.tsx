@@ -4,7 +4,7 @@ import { VisualizerShell } from '../../components/VisualizerShell';
 type TraversalMode = 'bfs' | 'dfs';
 
 interface TreeStep {
-  activeId: number;
+  activeId: number | null;
   visited: number[];
   frontier: number[];
   line: number;
@@ -21,25 +21,52 @@ const TREE_NODES = [
   { id: 20, x: 335, y: 185 },
 ];
 
-const BFS_STEPS: TreeStep[] = [
-  { activeId: 10, visited: [10], frontier: [5, 15], line: 2, note: 'Start BFS at root (10). Enqueue children 5 and 15.' },
-  { activeId: 5, visited: [10, 5], frontier: [15, 2, 7], line: 4, note: 'Dequeue 5. Visit 5 and enqueue its children 2 and 7.' },
-  { activeId: 15, visited: [10, 5, 15], frontier: [2, 7, 12, 20], line: 4, note: 'Dequeue 15. Visit 15 and enqueue 12 and 20.' },
-  { activeId: 2, visited: [10, 5, 15, 2], frontier: [7, 12, 20], line: 5, note: 'Dequeue leaf node 2 (no children).' },
-  { activeId: 7, visited: [10, 5, 15, 2, 7], frontier: [12, 20], line: 5, note: 'Dequeue leaf node 7.' },
-  { activeId: 12, visited: [10, 5, 15, 2, 7, 12], frontier: [20], line: 5, note: 'Dequeue leaf node 12.' },
-  { activeId: 20, visited: [10, 5, 15, 2, 7, 12, 20], frontier: [], line: 6, note: 'Dequeue 20. Queue empty — BFS level-order traversal complete!' },
-];
+// Each frame shows the state after the highlighted statement.
+function buildTraversal(mode: TraversalMode): TreeStep[] {
+  const steps: TreeStep[] = [];
+  const visited: number[] = [];
+  const nodes = new Map(TREE_NODES.map(node => [node.id, node]));
+  const root = TREE_NODES[0].id;
 
-const DFS_STEPS: TreeStep[] = [
-  { activeId: 10, visited: [10], frontier: [10], line: 2, note: 'Pre-order DFS visits root 10 first.' },
-  { activeId: 5, visited: [10, 5], frontier: [10, 5], line: 3, note: 'Recurse left to node 5.' },
-  { activeId: 2, visited: [10, 5, 2], frontier: [10, 5, 2], line: 3, note: 'Recurse left to leaf 2, then backtrack to 5.' },
-  { activeId: 7, visited: [10, 5, 2, 7], frontier: [10, 5, 7], line: 4, note: 'Recurse right from 5 to leaf 7, then backtrack to 10.' },
-  { activeId: 15, visited: [10, 5, 2, 7, 15], frontier: [10, 15], line: 4, note: 'Recurse right from root 10 to node 15.' },
-  { activeId: 12, visited: [10, 5, 2, 7, 15, 12], frontier: [10, 15, 12], line: 3, note: 'Recurse left from 15 to leaf 12.' },
-  { activeId: 20, visited: [10, 5, 2, 7, 15, 12, 20], frontier: [10, 15, 20], line: 4, note: 'Recurse right to leaf 20. Pre-order DFS complete!' },
-];
+  if (mode === 'bfs') {
+    const queue = [root];
+    while (queue.length) {
+      const id = queue.shift()!;
+      const node = nodes.get(id)!;
+      visited.push(id);
+      const children = [node.left, node.right].filter((child): child is number => child !== undefined);
+      queue.push(...children);
+      const action = children.length ? 'Enqueue ' + children.join(' and ') + '.' : 'This leaf has no children.';
+      steps.push({
+        activeId: id, visited: [...visited], frontier: [...queue], line: 5,
+        note: 'Dequeue and visit ' + id + '. ' + action + (queue.length ? '' : ' Queue empty. BFS complete.'),
+      });
+    }
+  } else {
+    const stack: number[] = [];
+    function visit(id: number, direction: string) {
+      const node = nodes.get(id)!;
+      stack.push(id);
+      visited.push(id);
+      steps.push({
+        activeId: id, visited: [...visited], frontier: [...stack], line: 3,
+        note: direction + id + '. The stack shows the path to this node.',
+      });
+      if (node.left !== undefined) visit(node.left, 'Visit the left child of ' + id + ': ');
+      if (node.right !== undefined) visit(node.right, 'Visit the right child of ' + id + ': ');
+      stack.pop();
+    }
+    visit(root, 'Visit root ');
+    steps.push({
+      activeId: null, visited, frontier: stack, line: 6,
+      note: 'All recursive calls have returned. The stack is empty. Pre-order DFS complete!',
+    });
+  }
+  return steps;
+}
+
+const BFS_STEPS = buildTraversal('bfs');
+const DFS_STEPS = buildTraversal('dfs');
 
 export const BinaryTreesGraphPage: React.FC = () => {
   const [mode, setMode] = useState<TraversalMode>('bfs');
@@ -67,6 +94,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
           '  visit(node)',
           '  dfs_preorder(node.left)',
           '  dfs_preorder(node.right)',
+          '  return',
         ];
 
   return (

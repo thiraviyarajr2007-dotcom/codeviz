@@ -117,3 +117,12 @@ export const BINARY_SEARCH_CODE = [
   '  return -1',
 ];
 
+
+/** Blank means an empty array. Reject implicit conversions such as 0x10 and 1e1. */
+export function parseSortedValues(raw: string): number[] | null {
+  if (!raw.trim()) return [];
+  const parts = raw.split(',').map(part => part.trim());
+  if (parts.length > 20 || parts.some(part => !/^\d{1,2}$/.test(part))) return null;
+  const values = parts.map(Number);
+  return values.every((value, i) => !i || value >= values[i - 1]) ? values : null;
+}

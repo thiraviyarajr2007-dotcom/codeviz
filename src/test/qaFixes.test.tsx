@@ -79,7 +79,8 @@ describe('Verified QA Fixes & Regression Suite', () => {
 
   it('exposes all 7 standalone visualizers including PostgreSQL on Landing Page', async () => {
     await renderRoute('/');
-    expect(screen.getByRole('heading', { name: /4 free courses/i })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Visual curriculum/i })).toBeInTheDocument(), { timeout: 5000 });
+    expect(screen.getByText(/^5 free courses.*visual labs/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /PostgreSQL Transactions & Indexes/i })).toHaveAttribute(
       'href',
       '/visualize/postgresql'

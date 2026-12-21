@@ -41,8 +41,8 @@ const MVCC_STEPS: MvccStep[] = [
   },
   {
     line: 2,
-    txA: 'UPDATE accounts SET balance = 350; -- uncommitted',
-    txB: 'BEGIN; SELECT balance FROM accounts; -- snapshot xid=102',
+    txA: 'UPDATE accounts SET balance = 350 WHERE id = 1; -- uncommitted',
+    txB: 'BEGIN; SELECT balance FROM accounts WHERE id = 1; -- snapshot xid=102',
     snapshotLabel: 'Tx B Snapshot (xid=102, before Tx A commits)',
     tuples: [
       {
@@ -67,7 +67,7 @@ const MVCC_STEPS: MvccStep[] = [
   {
     line: 3,
     txA: 'COMMIT; -- xid 101 committed',
-    txB: 'SELECT balance FROM accounts; -- new READ COMMITTED stmt',
+    txB: 'SELECT balance FROM accounts WHERE id = 1; -- new READ COMMITTED stmt',
     snapshotLabel: 'Tx B New Statement Snapshot (READ COMMITTED after Tx A commit)',
     tuples: [
       {
@@ -202,7 +202,7 @@ export const PostgresqlPage: React.FC = () => {
               <span>Heap Page Tuple Versions (accounts)</span>
               <span className="font-mono text-[11px] text-primary-ink">{mvccStep.snapshotLabel}</span>
             </div>
-            <div className="overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="PostgreSQL table rows" className="overflow-x-auto">
               <table className="w-full text-xs font-mono">
                 <thead className="border-b border-outline-variant text-on-surface-variant">
                   <tr>
@@ -239,7 +239,7 @@ export const PostgresqlPage: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="overflow-x-auto bg-surface-container-low rounded-xl border border-outline-variant p-4">
+          <div tabIndex={0} role="region" aria-label="PostgreSQL B-Tree index diagram" className="overflow-x-auto bg-surface-container-low rounded-xl border border-outline-variant p-4">
             <svg
               viewBox="0 0 560 220"
               className="w-full min-w-[440px] h-auto"

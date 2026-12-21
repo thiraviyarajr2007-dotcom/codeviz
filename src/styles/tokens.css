@@ -1,5 +1,33 @@
 /* Approved Stitch identity. RGB channels support Tailwind opacity modifiers. */
 :root {
+  /* Blueprint palette (hex) - source of truth for CodeViz UI. */
+  --cv-color-primary: #2563EB;
+  --cv-color-primary-ink: #1D4ED8;
+  --cv-color-primary-fixed: #DBE1FF;
+  --cv-color-primary-tint: #E6EDFF;
+  --cv-color-secondary: #8B5CF6;
+  --cv-color-secondary-ink: #6D28D9;
+  --cv-color-secondary-fixed: #EFE7FF;
+  --cv-color-tertiary: #3B82F6;
+  --cv-color-tertiary-fixed: #DBEAFE;
+  --cv-color-background: #F9FAFB;
+  --cv-color-surface: #FFFFFF;
+  --cv-color-surface-low: #F3F4F6;
+  --cv-color-surface-container: #EBECEF;
+  --cv-color-inverse-surface: #22252A;
+  --cv-color-line: #D9E2EF;
+  --cv-color-outline-variant: #E5E7EB;
+  --cv-color-ink: #111827;
+  --cv-color-muted: #434655;
+  --cv-color-subtle: #64748B;
+  --cv-color-success: #08783D;
+  --cv-color-success-bg: #D9FBE7;
+  --cv-color-error: #B91C1C;
+  --cv-color-error-bg: #FFDAD6;
+  --cv-color-warning: #854D0E;
+  --cv-color-warning-bg: #FFFBEB;
+  --cv-color-warning-border: #F5D790;
+
   --color-primary-ink: 29 78 216;
   --color-surface-container-highest: 225 227 228;
   --color-tertiary-container: 219 234 254;
@@ -17,11 +45,11 @@
   --color-on-tertiary-container: 30 58 138;
   --color-tertiary: 59 130 246;
   --color-on-secondary: 255 255 255;
-  --color-inverse-surface: 46 49 50;
+  --color-inverse-surface: 34 37 42;
   --color-on-primary: 255 255 255;
   --color-tertiary-fixed-dim: 147 197 253;
   --color-on-primary-fixed-variant: 0 62 168;
-  --color-error: 186 26 26;
+  --color-error: 185 28 28;
   --color-secondary: 139 92 246;
   --color-on-error-container: 147 0 10;
   --color-inverse-primary: 180 197 255;
@@ -51,8 +79,8 @@
   --color-neutral: 249 250 251;
   --color-secondary-ink: 109 40 217;
   --color-tertiary-ink: 29 78 216;
-  --color-success: 22 101 52;
-  --color-warning: 146 64 14;
+  --color-success: 8 120 61;
+  --color-warning: 133 77 14;
   --color-focus: 37 99 235;
   --color-selected: 219 234 254;
   --color-disabled: 107 114 128;

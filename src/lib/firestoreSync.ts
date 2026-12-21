@@ -1,17 +1,3 @@
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  orderBy,
-  query,
-  setDoc,
-  addDoc,
-  updateDoc,
-  where,
-  serverTimestamp,
-} from 'firebase/firestore';
-import { db } from './firebase';
 import type { InternshipApplication, NotificationItem } from '../state/AppContext';
 
 export interface UserLearningDoc {
@@ -25,13 +11,40 @@ export interface UserLearningDoc {
   updatedAt?: unknown;
 }
 
+type FirestoreBundle = {
+  db: import('firebase/firestore').Firestore;
+  fs: typeof import('firebase/firestore');
+};
+
+let firestoreBundle: Promise<FirestoreBundle | null> | null = null;
+
+// Firebase is optional cloud sync. Load the SDK only when a configured build
+// actually reads or writes data, so it never blocks the first paint.
+function loadFirestore(): Promise<FirestoreBundle | null> {
+  if (!firestoreBundle) {
+    const loaded = Promise.all([import('./firebase'), import('firebase/firestore')])
+      .then(([firebase, fs]): FirestoreBundle | null => {
+        const db = firebase.db;
+        return db ? { db, fs } : null;
+      })
+      .catch((error) => {
+        firestoreBundle = null;
+        throw error;
+      });
+    firestoreBundle = loaded;
+    return loaded;
+  }
+  return firestoreBundle;
+}
+
 /**
  * Loads the signed-in user's single compact learning document (1 Firestore read).
  */
 export async function loadUserLearningDoc(uid: string): Promise<UserLearningDoc | null> {
-  if (!db) return null;
-  const ref = doc(db, 'users', uid);
-  const snap = await getDoc(ref);
+  const bundle = await loadFirestore();
+  if (!bundle) return null;
+  const { db, fs } = bundle;
+  const snap = await fs.getDoc(fs.doc(db, 'users', uid));
   if (!snap.exists()) return null;
   return snap.data() as UserLearningDoc;
 }
@@ -40,13 +53,14 @@ export async function loadUserLearningDoc(uid: string): Promise<UserLearningDoc 
  * Merges updated user learning state into `users/{uid}` without privileged fields.
  */
 export async function saveUserLearningDoc(uid: string, payload: Partial<UserLearningDoc>): Promise<void> {
-  if (!db) return;
-  const ref = doc(db, 'users', uid);
-  await setDoc(
-    ref,
+  const bundle = await loadFirestore();
+  if (!bundle) return;
+  const { db, fs } = bundle;
+  await fs.setDoc(
+    fs.doc(db, 'users', uid),
     {
       ...payload,
-      updatedAt: serverTimestamp(),
+      updatedAt: fs.serverTimestamp(),
     },
     { merge: true }
   );
@@ -56,9 +70,11 @@ export async function saveUserLearningDoc(uid: string, payload: Partial<UserLear
  * Loads private per-user notifications from `users/{uid}/notifications`.
  */
 export async function loadUserNotifications(uid: string): Promise<NotificationItem[]> {
-  if (!db) return [];
-  const q = query(collection(db, 'users', uid, 'notifications'));
-  const snap = await getDocs(q);
+  const bundle = await loadFirestore();
+  if (!bundle) return [];
+  const { db, fs } = bundle;
+  const q = fs.query(fs.collection(db, 'users', uid, 'notifications'));
+  const snap = await fs.getDocs(q);
   return snap.docs.map((d) => ({
     id: d.id,
     ...(d.data() as Omit<NotificationItem, 'id'>),
@@ -66,9 +82,10 @@ export async function loadUserNotifications(uid: string): Promise<NotificationIt
 }
 
 export async function markNotificationReadInFirestore(uid: string, notificationId: string): Promise<void> {
-  if (!db) return;
-  const ref = doc(db, 'users', uid, 'notifications', notificationId);
-  await updateDoc(ref, { read: true });
+  const bundle = await loadFirestore();
+  if (!bundle) return;
+  const { db, fs } = bundle;
+  await fs.updateDoc(fs.doc(db, 'users', uid, 'notifications', notificationId), { read: true });
 }
 
 /**
@@ -78,12 +95,14 @@ export async function submitInternshipApplicationToFirestore(
   uid: string,
   app: Omit<InternshipApplication, 'id'>
 ): Promise<string | null> {
-  if (!db) return null;
-  const docRef = await addDoc(collection(db, 'internshipApplications'), {
+  const bundle = await loadFirestore();
+  if (!bundle) return null;
+  const { db, fs } = bundle;
+  const docRef = await fs.addDoc(fs.collection(db, 'internshipApplications'), {
     ...app,
     applicantUid: uid,
     status: 'Submitted',
-    createdAt: serverTimestamp(),
+    createdAt: fs.serverTimestamp(),
   });
   return docRef.id;
 }
@@ -92,13 +111,15 @@ export async function submitInternshipApplicationToFirestore(
  * Loads internship applications owned by the signed-in student.
  */
 export async function loadStudentApplications(uid: string): Promise<InternshipApplication[]> {
-  if (!db) return [];
-  const q = query(
-    collection(db, 'internshipApplications'),
-    where('applicantUid', '==', uid),
-    orderBy('appliedDate', 'desc')
+  const bundle = await loadFirestore();
+  if (!bundle) return [];
+  const { db, fs } = bundle;
+  const q = fs.query(
+    fs.collection(db, 'internshipApplications'),
+    fs.where('applicantUid', '==', uid),
+    fs.orderBy('appliedDate', 'desc')
   );
-  const snap = await getDocs(q);
+  const snap = await fs.getDocs(q);
   return snap.docs.map((d) => ({
     id: d.id,
     ...(d.data() as Omit<InternshipApplication, 'id'>),
@@ -109,8 +130,10 @@ export async function loadStudentApplications(uid: string): Promise<InternshipAp
  * Admin-only: loads all internship applications (enforced by Firestore rules).
  */
 export async function loadAllApplicationsForAdmin(): Promise<InternshipApplication[]> {
-  if (!db) return [];
-  const snap = await getDocs(collection(db, 'internshipApplications'));
+  const bundle = await loadFirestore();
+  if (!bundle) return [];
+  const { db, fs } = bundle;
+  const snap = await fs.getDocs(fs.collection(db, 'internshipApplications'));
   return snap.docs.map((d) => ({
     id: d.id,
     ...(d.data() as Omit<InternshipApplication, 'id'>),
@@ -124,10 +147,12 @@ export async function updateApplicationStatusInFirestore(
   applicationId: string,
   status: InternshipApplication['status']
 ): Promise<void> {
-  if (!db) return;
-  await updateDoc(doc(db, 'internshipApplications', applicationId), {
+  const bundle = await loadFirestore();
+  if (!bundle) return;
+  const { db, fs } = bundle;
+  await fs.updateDoc(fs.doc(db, 'internshipApplications', applicationId), {
     status,
-    updatedAt: serverTimestamp(),
+    updatedAt: fs.serverTimestamp(),
   });
 }
 
@@ -139,11 +164,13 @@ export async function submitSupportRequestToFirestore(
   subject: string,
   message: string
 ): Promise<void> {
-  if (!db) return;
-  await addDoc(collection(db, 'supportRequests'), {
+  const bundle = await loadFirestore();
+  if (!bundle) return;
+  const { db, fs } = bundle;
+  await fs.addDoc(fs.collection(db, 'supportRequests'), {
     userUid: uid,
     subject,
     message,
-    createdAt: serverTimestamp(),
+    createdAt: fs.serverTimestamp(),
   });
 }

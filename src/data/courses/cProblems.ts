@@ -157,7 +157,7 @@ export const cProblems: CodingProblem[] = [
     concepts: ['malloc', 'NULL Check', 'free', 'Dangling Pointer Prevention'],
     statement:
       'Allocate a heap array of `count` integers initialized to `0, 1, ..., count - 1`, return it, and write a matching cleanup helper that frees and nulls the caller’s pointer.',
-    inputDescription: 'Positive integer `count` and double-pointer `int **ptr_ref` for cleanup.',
+    inputDescription: 'Positive integer `count`, and for cleanup a pointer to the caller pointer (`int **ptr_ref`) so the helper can set the caller pointer to `NULL`.',
     outputDescription: 'Initialized heap array from `create_seq`, and `*ptr_ref == NULL` after `destroy_seq`.',
     constraints: ['Check `malloc` result for `NULL`', 'Guard against `count <= 0` and `size_t` multiplication overflow', 'Set `*ptr_ref = NULL` after `free`'],
     samples: [

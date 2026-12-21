@@ -30,35 +30,51 @@ export const DSA_PATTERN_LESSONS: LessonItem[] = [
         {
           "label": "Boundaries",
           "activeLine": 2,
-          "state": {
-            "array": "[1, 3, 4, 7, 9]",
-            "left": "0",
-            "right": "4"
-          },
-          "note": "Target 10. Keep distinct indices: left must stay below right."
+          "state": { array: '[1, 3, 4, 7, 9]', left: '0', right: '4', sum: '10' },
+          "note": "Target 11. Keep distinct indices: left must stay below right."
         },
         {
           "label": "Compare sum",
           "activeLine": 4,
-          "state": {
-            "array": "[1, 3, 4, 7, 9]",
-            "left": "0",
-            "right": "4",
-            "sum": "10"
-          },
-          "note": "a[0] + a[4] = 1 + 9 = 10."
+          "state": { array: '[1, 3, 4, 7, 9]', left: '0', right: '4', sum: '10' },
+          "note": "a[0] + a[4] = 1 + 9 = 10, which is too small."
+        },
+        {
+          "label": "Move left",
+          "activeLine": 6,
+          "state": { array: '[1, 3, 4, 7, 9]', left: '1', right: '4', sum: '10' },
+          "note": "10 < 11, so move left forward to seek a larger sum."
+        },
+        {
+          "label": "Compare sum",
+          "activeLine": 4,
+          "state": { array: '[1, 3, 4, 7, 9]', left: '1', right: '4', sum: '12' },
+          "note": "a[1] + a[4] = 3 + 9 = 12, which is too large."
+        },
+        {
+          "label": "Move right",
+          "activeLine": 7,
+          "state": { array: '[1, 3, 4, 7, 9]', left: '1', right: '3', sum: '10' },
+          "note": "12 > 11, so move right backward to seek a smaller sum."
+        },
+        {
+          "label": "Compare sum",
+          "activeLine": 4,
+          "state": { array: '[1, 3, 4, 7, 9]', left: '1', right: '3', sum: '10' },
+          "note": "a[1] + a[3] = 3 + 7 = 10, which is too small."
+        },
+        {
+          "label": "Move left",
+          "activeLine": 6,
+          "state": { array: '[1, 3, 4, 7, 9]', left: '2', right: '3', sum: '10' },
+          "note": "10 < 11, so move left forward again."
         },
         {
           "label": "Found",
           "activeLine": 5,
-          "state": {
-            "array": "[1, 3, 4, 7, 9]",
-            "left": "0",
-            "right": "4",
-            "sum": "10"
-          },
-          "output": "(0, 4)",
-          "note": "Return indices of the pair. Empty or one-element inputs return None."
+          "state": { array: '[1, 3, 4, 7, 9]', left: '2', right: '3', sum: '11' },
+          "output": "(2, 3)",
+          "note": "a[2] + a[3] = 4 + 7 = 11. Return indices of the pair. Empty or one-element inputs return None."
         }
       ]
     },
@@ -99,9 +115,10 @@ export const DSA_PATTERN_LESSONS: LessonItem[] = [
     "codeLanguage": "python",
     "codeExample": "def max_window_sum(a, k):\n    if k < 1 or k > len(a): raise ValueError(\"invalid window\")\n    total = sum(a[:k])\n    best = total\n    for right in range(k, len(a)):\n        total += a[right] - a[right - k]\n        best = max(best, total)\n    return best",
     "walkthroughSteps": [
-      "First window [-5, -2] sums to -7.",
-      "Remove -5 and add -3: -7 + 5 - 3 = -5.",
-      "Return max(-7, -5) = -5."
+      "First window [2, -1] sums to 1.",
+      "Slide one: remove 2 and add 3, so 1 - 2 + 3 = 2.",
+      "Slide again: remove -1 and add 4, so 2 - (-1) + 4 = 7.",
+      "Return max(1, 2, 7) = 7."
     ],
     "visualSpec": {
       "mode": "simulation",
@@ -110,7 +127,7 @@ export const DSA_PATTERN_LESSONS: LessonItem[] = [
       "steps": [
         {
           "label": "First window",
-          "activeLine": 3,
+          "activeLine": 4,
           "state": {
             "array": "[2, -1, 3, 4]",
             "window": "[0, 1]",

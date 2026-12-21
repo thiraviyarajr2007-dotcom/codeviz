@@ -1,5 +1,6 @@
-﻿import React from 'react';
-import { DashboardView, type NavItem } from '../codeviz-six/CodeVizViews';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { DashboardView, Icon, type NavItem } from '../codeviz-six/CodeVizViews';
 import { chrome, labs } from '../codeviz-six/adapters';
 import { COURSES, QUIZ_QUESTIONS, getContinueLesson, getCourseStats } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
@@ -17,7 +18,7 @@ const sidebar: NavItem[] = [
 const secondary: NavItem[] = [
   { label: 'Browse Catalog', href: '/courses', icon: 'grid' },
   { label: 'Future Plans', href: '/pricing', icon: 'layers', note: 'Inactive' },
-  { label: 'Admin Console', href: '/admin', icon: 'settings' },
+  { label: 'Admin (staff only)', href: '/admin', icon: 'settings' },
 ];
 
 export const StudentDashboardPage: React.FC = () => {
@@ -26,16 +27,20 @@ export const StudentDashboardPage: React.FC = () => {
   const completed = COURSES.reduce((sum, course) => sum + getCourseStats(course, state.completedLessons).completedCount, 0);
   const course = COURSES.find(item => state.enrolledCourses.includes(item.slug)) ?? COURSES[0];
   const lesson = getContinueLesson(course, state.completedLessons);
+  const answeredCount = QUIZ_QUESTIONS.filter(q => state.quizAnswers[q.id]).length;
   const quizCorrect = QUIZ_QUESTIONS.filter(q => state.quizAnswers[q.id]?.isCorrect).length;
+  const quizValue = answeredCount === 0 ? 'Not started' : `${quizCorrect} / ${QUIZ_QUESTIONS.length}`;
   const initials = state.user.name.split(/\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase();
   return <DashboardView chrome={chrome} user={state.user.name} initials={initials}
     session={isFirebaseConfigured ? 'Student' : 'Local Demo'}
     sidebar={sidebar.map(item => item.label === 'Notifications' ? { ...item, count: state.notifications.filter(n => !n.read).length } : item)}
-    secondary={secondary} completed={completed} total={total} nextTitle={course.title}
-    continueAction={{ label: `Continue: ${lesson?.title || 'Workspace'}`, href: lesson?.route || '/workspace' }}
+    secondary={secondary} completed={completed} total={total} nextTitle={course.title} nextSymbol={course.icon}
+    workspaceMenu={<Link to="/my-learning" aria-label="Open student workspace" className="cv6-icon-button"><Icon name="chevron" size={18} /></Link>}
+    profileMenu={<Link to="/profile" aria-label="Open profile" className="cv6-icon-button"><Icon name="chevron" size={18} /></Link>}
+    continueAction={{ label: `Continue: ${lesson?.title || 'Pick a lesson'}`, href: lesson?.route || '/workspace' }}
     stats={[
-      { label: 'Enrolled courses', value: state.enrolledCourses.length, icon: 'layers', action: { label: 'My Learning →', href: '/my-learning' } },
-      { label: 'Quiz score', value: `${quizCorrect} / ${QUIZ_QUESTIONS.length}`, icon: 'target', action: { label: 'Practice Quiz →', href: '/practice' } },
-      { label: 'Internship applications', value: state.applications.length, icon: 'briefcase', action: { label: 'Track Status →', href: '/internships/applications' } },
-    ]} labs={labs} catalog={{ label: 'Browse Courses →', href: '/courses' }} />;
+      { label: 'Enrolled courses', value: state.enrolledCourses.length, icon: 'layers', action: { label: 'My Learning ', href: '/my-learning' } },
+      { label: 'Quiz score', value: quizValue, icon: 'target', action: { label: 'Practice Quiz ', href: '/practice' } },
+      { label: 'Internship applications', value: state.applications.length, icon: 'briefcase', action: { label: 'View application status', href: '/internships/applications' } },
+    ]} labs={labs} catalog={{ label: 'Browse Courses ', href: '/courses' }} />;
 };

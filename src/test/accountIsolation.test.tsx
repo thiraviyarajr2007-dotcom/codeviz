@@ -2,6 +2,7 @@ import React from 'react';
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ callback: null as null | ((user: any) => Promise<void>), save: vi.fn(), load: vi.fn() }));
+vi.mock('../lib/firebaseConfig', () => ({ isFirebaseConfigured: true }));
 vi.mock('../lib/firebase', () => ({ auth: {}, isFirebaseConfigured: true }));
 vi.mock('firebase/auth', () => ({
   onAuthStateChanged: (_auth: unknown, callback: typeof mocks.callback) => { mocks.callback = callback; return () => {}; },
@@ -25,9 +26,10 @@ describe('Configured account isolation', () => {
     mocks.save.mockResolvedValue(undefined);
     render(<AppProvider><Probe /></AppProvider>);
     expect(screen.getByTestId('state')).not.toHaveTextContent('Aarav');
+    await waitFor(() => expect(mocks.callback).toBeTypeOf('function'));
     await act(async () => { await mocks.callback!(user('alice')); });
     fireEvent.click(screen.getByText('Complete'));
-    expect(mocks.save).toHaveBeenCalledWith('alice', { completedProblems: ['sql-prob-3'] });
+    await waitFor(() => expect(mocks.save).toHaveBeenCalledWith('alice', { completedProblems: ['sql-prob-3'] }));
     fireEvent.click(screen.getByText('Reset demo'));
     expect(screen.getByTestId('state')).toHaveTextContent('alice');
     await act(async () => { await mocks.callback!(null); });
@@ -38,6 +40,7 @@ describe('Configured account isolation', () => {
     let resolve!: (value: unknown) => void;
     mocks.load.mockImplementation(() => new Promise(done => { resolve = done; }));
     render(<AppProvider><Probe /></AppProvider>);
+    await waitFor(() => expect(mocks.callback).toBeTypeOf('function'));
     let pending!: Promise<void>;
     await act(async () => { pending = mocks.callback!(user('alice')); });
     await waitFor(() => expect(resolve).toBeTypeOf('function'));

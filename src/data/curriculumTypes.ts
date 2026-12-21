@@ -2,6 +2,8 @@ export type LessonAvailability = 'available' | 'simulation' | 'planned';
 
 export type LessonType = 'Reading' | 'Simulation' | 'Guided Practice' | 'Practice Quiz';
 
+export type CurriculumLevel = 'Basic' | 'Medium' | 'High' | 'Extra High';
+
 export type VisualMode = 'static' | 'simulation';
 
 export interface VisualTraceStep {
@@ -106,9 +108,12 @@ export interface CourseSection {
   id: string;
   courseSlug: string;
   number: number;
+  level?: CurriculumLevel;
   title: string;
   summary: string;
   moduleIds: string[];
+  /** Exact lessons shown in this section; allows a topic module to progress across stages. */
+  lessonIds?: string[];
 }
 
 export interface CourseInfo {

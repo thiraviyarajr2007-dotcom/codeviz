@@ -29,11 +29,11 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     courseSlug: 'dsa',
     moduleId: 'dsa-m1',
     topic: 'Bubble Sort',
-    prompt: 'After the very first complete outer pass of Bubble Sort on [5, 1, 4, 2, 8], which element is guaranteed to be in its final sorted position?',
+    prompt: 'Which element does the very first complete outer pass of Bubble Sort move into its final sorted position on [5, 1, 4, 8, 2]?',
     codeSnippet: 'for i in range(n - 1):\n  for j in range(n - 1 - i):\n    if arr[j] > arr[j + 1]: swap()',
-    options: ['1 at index 0', '5 at index 3', '8 at index 4', '2 at index 1'],
+    options: ['5 at index 1', '5 at index 3', '8 at index 4', '2 at index 1'],
     correctIndex: 2,
-    explanation: 'Each pass bubbles the largest unsorted value to the end of the unsorted suffix; 8 is already at the end and remains at index 4.',
+    explanation: 'During the first pass, 8 repeatedly swaps with smaller neighbors until it reaches the last index (index 4), its final sorted position. The array after this pass is [1, 4, 5, 2, 8].',
   },
   {
     id: 'q4',
@@ -115,7 +115,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       'It doubles the heap allocation size',
     ],
     correctIndex: 1,
-    explanation: 'After free(arr), the old address is invalid (dangling). Setting arr = NULL makes subsequent checks like if (arr != NULL) reliable.',
+    explanation: 'After free(arr), the old address is invalid (dangling). Setting arr = NULL makes checks on this pointer, like if (arr != NULL), reliable; other copies of the old address are still dangling, and NULL must never be dereferenced.',
   },
   {
     id: 'q11',
@@ -134,7 +134,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     moduleId: 'sql-m2',
     topic: 'PostgreSQL MVCC',
     prompt: 'In PostgreSQL MVCC, what happens when Transaction A updates a row before committing while Transaction B is reading?',
-    codeSnippet: 'Tx A: BEGIN; UPDATE accounts SET balance = 350;\nTx B: SELECT balance FROM accounts;',
+    codeSnippet: 'Tx A: BEGIN; UPDATE accounts SET balance = 350 WHERE id = 1;\nTx B: SELECT balance FROM accounts WHERE id = 1;',
     options: [
       'Tx B immediately reads the uncommitted 350',
       'Tx B reads the committed prior tuple version without being blocked',

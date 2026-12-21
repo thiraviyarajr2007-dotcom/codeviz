@@ -9,8 +9,12 @@ export const PracticeQuizPage: React.FC = () => {
   const { state, recordQuizAnswer, resetQuizAnswers } = useAppState();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const courseFilter = searchParams.get('course') || 'all';
   const moduleFilter = searchParams.get('module') || '';
+  const originalCourse = searchParams.get('course');
+  const requestedCourse = originalCourse === 'dsa' && moduleFilter === 'dsa-m3'
+    ? 'dsa-nonlinear' : originalCourse;
+  const moduleCourse = moduleFilter ? QUIZ_QUESTIONS.find(item => item.moduleId === moduleFilter)?.courseSlug : undefined;
+  const courseFilter = requestedCourse && requestedCourse !== 'all' ? requestedCourse : moduleCourse || 'all';
 
   const filteredQuestions = useMemo(() => {
     return QUIZ_QUESTIONS.filter((q) => {
@@ -20,7 +24,7 @@ export const PracticeQuizPage: React.FC = () => {
     });
   }, [courseFilter, moduleFilter]);
 
-  const activeList = filteredQuestions.length > 0 ? filteredQuestions : QUIZ_QUESTIONS;
+  const activeList = filteredQuestions;
 
   const [currentIdx, setCurrentIdx] = useState(0);
   const [pendingChoice, setPendingChoice] = useState<number | null>(null);
@@ -29,6 +33,23 @@ export const PracticeQuizPage: React.FC = () => {
     setCurrentIdx(0);
     setPendingChoice(null);
   }, [courseFilter, moduleFilter]);
+
+  if (!activeList.length) {
+    const course = COURSES.find(item => item.slug === courseFilter);
+    return (
+      <StudentSidebarLayout>
+        <div className="max-w-5xl mx-auto px-4 py-8 space-y-4">
+          <h1 className="font-headline-md text-headline-md">No matching practice questions</h1>
+          <p role="status">This course and module combination has no quiz. Choose a different set to practice.</p>
+          <div className="flex flex-wrap gap-4">
+            {course && moduleFilter && QUIZ_QUESTIONS.some(item => item.courseSlug === course.slug) &&
+              <Link className="underline" to={'/practice?course=' + course.slug}>Practice {course.title}</Link>}
+            <Link className="underline" to="/practice">Browse all questions</Link>
+          </div>
+        </div>
+      </StudentSidebarLayout>
+    );
+  }
 
   const safeIdx = Math.min(currentIdx, activeList.length - 1);
   const q = activeList[safeIdx];
@@ -74,15 +95,15 @@ export const PracticeQuizPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant depth-card">
               <ProgressRing
-                percent={activeList.length > 0 ? Math.round((correctCount / activeList.length) * 100) : 0}
+                percent={answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0}
                 size={40}
                 strokeWidth={4}
               />
               <div className="text-xs leading-tight">
                 <div className="font-bold text-on-surface tabular-nums">
-                  {correctCount} / {activeList.length}
+                  {answeredCount > 0 ? `${correctCount} / ${answeredCount} correct` : 'Not started'}
                 </div>
-                <div className="text-[11px] text-on-surface-variant">{answeredCount} answered</div>
+                <div className="text-[11px] text-on-surface-variant">{answeredCount} of {activeList.length} answered</div>
               </div>
             </div>
             <button
@@ -103,6 +124,7 @@ export const PracticeQuizPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            aria-pressed={courseFilter === 'all'}
             onClick={() => handleCourseChange('all')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
               courseFilter === 'all'
@@ -118,6 +140,7 @@ export const PracticeQuizPage: React.FC = () => {
               <button
                 key={c.slug}
                 type="button"
+                aria-pressed={courseFilter === c.slug}
                 onClick={() => handleCourseChange(c.slug)}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                   courseFilter === c.slug
@@ -171,7 +194,7 @@ export const PracticeQuizPage: React.FC = () => {
           <h2 className="font-title-sm text-title-sm text-on-surface">{q.prompt}</h2>
 
           <div className="viz-grid-bg p-3 rounded-xl border border-outline-variant/70">
-            <pre className="p-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant/80 font-code-base text-code-base text-on-surface overflow-x-auto">
+            <pre tabIndex={0} role="region" aria-label="Quiz code snippet" className="p-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant/80 font-code-base text-code-base text-on-surface overflow-x-auto">
               <code>{q.codeSnippet}</code>
             </pre>
           </div>

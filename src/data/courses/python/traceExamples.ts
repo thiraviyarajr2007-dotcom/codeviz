@@ -3,7 +3,7 @@ import type { VisualTraceStep } from '../../curriculumTypes';
 export interface PythonSnapshot extends VisualTraceStep {
   activeLine: number;
   lists?: { names: string[]; values: number[]; cursor?: number }[];
-  calls?: { n: number; pending?: string }[];
+  calls?: { n: number; pending?: string; calculation?: string }[];
 }
 
 interface PythonExample {
@@ -57,8 +57,8 @@ export const PYTHON_EXAMPLES: Record<string, PythonExample> = {
       { activeLine: 4, label: 'Call tiles(2)', state: {}, calls: [{ n: 3, pending: '3 + …' }, { n: 2 }], note: 'The n == 1 condition was false. The first call waits while a fresh frame receives 2.' },
       { activeLine: 4, label: 'Call tiles(1)', state: {}, calls: [{ n: 3, pending: '3 + …' }, { n: 2, pending: '2 + …' }, { n: 1 }], note: 'The second call also needs a smaller result. Each suspended frame keeps its own n.' },
       { activeLine: 3, label: 'Return the base value', state: {}, calls: [{ n: 3, pending: '3 + …' }, { n: 2, pending: '2 + …' }, { n: 1 }], note: 'At n == 1 the function returns 1 without making another call.' },
-      { activeLine: 4, label: 'Resume tiles(2)', state: {}, calls: [{ n: 3, pending: '3 + …' }, { n: 2 }], note: 'The base frame is gone. tiles(2) finishes the pending addition, 2 + 1, and returns 3.' },
-      { activeLine: 4, label: 'Resume tiles(3)', state: {}, calls: [{ n: 3 }], note: 'The outer frame receives 3 and returns 3 + 3, giving 6.' },
+      { activeLine: 4, label: 'Resume tiles(2)', state: {}, calls: [{ n: 3, pending: '3 + …' }, { n: 2, calculation: '2 + 1 = 3' }], note: 'The base frame is gone. tiles(2) finishes the pending addition, 2 + 1, and returns 3.' },
+      { activeLine: 4, label: 'Resume tiles(3)', state: {}, calls: [{ n: 3, calculation: '3 + 3 = 6' }], note: 'The outer frame receives 3 and returns 3 + 3, giving 6.' },
       { activeLine: 5, label: 'Return to the caller', state: {}, calls: [], output: '6', note: 'All tiles calls have returned. The module can now print the result.' },
     ],
   },

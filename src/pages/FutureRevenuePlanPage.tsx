@@ -1,3 +1,4 @@
+import { COURSES, VISUALIZER_LINKS } from '../data/catalog';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { PublicNavbar } from '../components/PublicNavbar';
@@ -11,12 +12,12 @@ export const FutureRevenuePlanPage: React.FC = () => {
         <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-3">
           <span aria-hidden="true" className="material-symbols-outlined text-amber-700 mt-0.5">lock</span>
           <div>
-            <strong>Future Revenue Preview (Inactive):</strong> Subscriptions, paid tiers, and payment processing are intentionally disabled in this launch prototype. All 6 core tracks are currently free.
+            <strong>Future Revenue Preview (Inactive):</strong> Subscriptions, paid tiers, and payment processing are not available right now. All {COURSES.length} courses are currently free.
           </div>
         </div>
 
         <header className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-label-caps font-label-caps text-outline uppercase">
+          <span className="text-label-caps font-label-caps text-on-surface-variant uppercase">
             Pricing &amp; Future Revenue • Inactive
           </span>
           <h1 className="font-display-lg-mobile sm:font-display-lg text-display-lg-mobile sm:text-display-lg text-on-surface">
@@ -38,14 +39,14 @@ export const FutureRevenuePlanPage: React.FC = () => {
                 </span>
               </div>
               <div className="text-3xl font-bold text-on-surface">Free</div>
-              <p className="text-xs text-on-surface-variant">Full access to all 6 launch tracks and 7 visualizers.</p>
+              <p className="text-xs text-on-surface-variant">Access all {COURSES.length} courses and {VISUALIZER_LINKS.length} interactive labs.</p>
               <ul className="space-y-2 text-sm text-on-surface pt-2">
                 <li className="flex items-center gap-2">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-emerald-600">check</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-emerald-800">check</span>
                   Python, DSA, C Pointers &amp; SQL
                 </li>
                 <li className="flex items-center gap-2">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-emerald-600">check</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-emerald-800">check</span>
                   Interactive Stepper &amp; Quiz
                 </li>
               </ul>
@@ -59,7 +60,7 @@ export const FutureRevenuePlanPage: React.FC = () => {
           </div>
 
           {/* Pro Tier (Inactive) */}
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between space-y-6 opacity-75 depth-card">
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between space-y-6 depth-card">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-on-surface">Pro Studio</span>
@@ -67,10 +68,10 @@ export const FutureRevenuePlanPage: React.FC = () => {
                   Inactive
                 </span>
               </div>
-              <div className="text-3xl font-bold text-outline">TBD</div>
+              <div className="text-2xl font-bold text-on-surface-variant">Price not set yet</div>
               <p className="text-xs text-on-surface-variant">Planned future tier — payments and subscriptions are not enabled.</p>
               <ul className="space-y-2 text-sm text-on-surface-variant pt-2">
-                <li>• Unlimited custom trace snapshots</li>
+                <li>• Save your own practice steps</li>
                 <li>• Verified certificate exports</li>
               </ul>
             </div>
@@ -78,7 +79,7 @@ export const FutureRevenuePlanPage: React.FC = () => {
               <button
                 type="button"
                 disabled
-                className="w-full py-2.5 rounded-lg bg-surface-container text-outline text-sm font-semibold cursor-not-allowed"
+                className="w-full py-2.5 rounded-lg bg-surface-container text-on-surface-variant text-sm font-semibold cursor-not-allowed"
               >
                 Checkout Disabled (Inactive)
               </button>
@@ -89,7 +90,7 @@ export const FutureRevenuePlanPage: React.FC = () => {
           </div>
 
           {/* University Cohort (Inactive) */}
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between space-y-6 opacity-75 depth-card">
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between space-y-6 depth-card">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-on-surface">University Cohort</span>
@@ -97,17 +98,17 @@ export const FutureRevenuePlanPage: React.FC = () => {
                   Inactive
                 </span>
               </div>
-              <div className="text-3xl font-bold text-outline">TBD</div>
-              <p className="text-xs text-on-surface-variant">Planned institutional workspace — not active in prototype.</p>
+              <div className="text-2xl font-bold text-on-surface-variant">Price not set yet</div>
+              <p className="text-xs text-on-surface-variant">Planned institutional workspace — not available yet.</p>
               <ul className="space-y-2 text-sm text-on-surface-variant pt-2">
                 <li>• Instructor lab dashboards</li>
-                <li>• Cohort progress analytics</li>
+                <li>• Class progress view (planned)</li>
               </ul>
             </div>
             <button
               type="button"
               disabled
-              className="w-full py-2.5 rounded-lg bg-surface-container text-outline text-sm font-semibold cursor-not-allowed"
+              className="w-full py-2.5 rounded-lg bg-surface-container text-on-surface-variant text-sm font-semibold cursor-not-allowed"
             >
               Not Available Yet
             </button>

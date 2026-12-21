@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import { Icon } from '../codeviz-six/CodeVizViews';
+import React, { useLayoutEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { VISUALIZER_LINKS } from '../data/catalog';
@@ -45,16 +46,24 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
   const location = useLocation();
   const navigate = useNavigate();
 
-  useEffect(() => {
+  // Input edits recreate parent callbacks. Only playback changes should restart the clock.
+  const pausePress = useRef<"pointer" | "space" | null>(null);
+  const controls = useRef({ onStepChange, onTogglePlay });
+  useLayoutEffect(() => {
+    controls.current = { onStepChange, onTogglePlay };
+  }, [onStepChange, onTogglePlay]);
+
+  // Cancel pending ticks in the same commit as a pause, seek or reset.
+  useLayoutEffect(() => {
     if (!playing) return;
     if (stepIndex >= totalSteps - 1) {
-      onTogglePlay();
+      controls.current.onTogglePlay();
       return;
     }
     const delay = Math.round(1200 / speed);
-    const timer = window.setTimeout(() => onStepChange(stepIndex + 1), delay);
+    const timer = window.setTimeout(() => controls.current.onStepChange(stepIndex + 1), delay);
     return () => window.clearTimeout(timer);
-  }, [playing, speed, stepIndex, totalSteps, onStepChange, onTogglePlay]);
+  }, [playing, speed, stepIndex, totalSteps]);
 
   const seek = (index: number) => {
     if (playing) onTogglePlay();
@@ -63,6 +72,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-on-background">
+      <a className="cv6-skip-link" href="#main-content">Skip to content</a>
       {/* Top Bar */}
       <header className="sticky top-0 z-30 glass-chrome border-b border-outline-variant/60">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
@@ -71,7 +81,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
             <span className="text-outline-variant hidden sm:inline">/</span>
             <span className="text-xs font-semibold text-primary-ink hidden sm:inline truncate">{trackLabel}</span>
             <span className="text-outline-variant hidden md:inline">/</span>
-            <h1 className="text-sm font-semibold text-on-surface truncate">{title}</h1>
+            <h1 className="text-[18px] sm:text-sm font-semibold text-on-surface whitespace-normal break-words leading-tight sm:truncate">{title}</h1>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -107,7 +117,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
       </header>
 
       {/* Main Workspace */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5 animate-fade-slide-in">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5 animate-fade-slide-in">
         {/* Playback & Stepper Bar */}
         <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-4 depth-card">
           <div className="flex flex-wrap items-center gap-2">
@@ -127,11 +137,21 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 aria-label="Previous Step"
                 className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container disabled:opacity-40 active:scale-[0.97] transition-transform duration-100"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">skip_previous</span>
+                <Icon name="prev"/>
               </button>
               <button
                 type="button"
-                onClick={() => {
+                onPointerDown={() => { pausePress.current = playing ? 'pointer' : null; }}
+                onPointerCancel={() => { pausePress.current = null; }}
+                onKeyDown={(event) => {
+                  if (!event.repeat) pausePress.current = event.key === ' ' && playing ? 'space' : null;
+                }}
+                onBlur={() => { pausePress.current = null; }}
+                onClick={(event) => {
+                  // A press begun on Pause must never become Replay on release.
+                  const startedOnPause = pausePress.current === (event.detail ? 'pointer' : 'space');
+                  pausePress.current = null;
+                  if (startedOnPause && !playing) return;
                   if (stepIndex >= totalSteps - 1 && !playing) {
                     onStepChange(0);
                   }
@@ -139,9 +159,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 }}
                 className="min-w-[92px] justify-center px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary flex items-center gap-1.5 shadow-sm active:scale-[0.97] transition-transform duration-100"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
-                  {playing ? 'pause' : 'play_arrow'}
-                </span>
+                <Icon name={playing ? "pause" : "play"} size={16}/>
                 <span>{playing ? 'Pause' : 'Play'}</span>
               </button>
               <button
@@ -151,7 +169,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 aria-label="Next Step"
                 className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container disabled:opacity-40 active:scale-[0.97] transition-transform duration-100"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">skip_next</span>
+                <Icon name="next"/>
               </button>
               <button
                 type="button"
@@ -159,7 +177,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 aria-label="Reset"
                 className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container active:scale-[0.97] transition-transform duration-100"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">replay</span>
+                <Icon name="reset"/>
               </button>
             </div>
 
@@ -188,7 +206,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 max={Math.max(0, totalSteps - 1)}
                 value={stepIndex}
                 onChange={(e) => seek(Number(e.target.value))}
-                className="w-24 sm:w-32 accent-primary-container"
+                className="w-24 sm:w-32 accent-primary-container min-h-[32px] [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5"
               />
               <span className="font-mono text-xs font-semibold text-primary-ink tabular-nums min-w-[78px] text-right">
                 Step {stepIndex + 1} / {totalSteps}
@@ -210,7 +228,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                   Line {activeLine}
                 </span>
               </div>
-              <pre className="max-w-full font-code-base text-xs sm:text-code-base leading-relaxed overflow-x-auto bg-surface-container-low/70 p-3 rounded-lg border border-outline-variant/60">
+              <pre tabIndex={0} role="region" aria-label="Execution trace code" className="max-w-full font-code-base text-xs sm:text-code-base leading-relaxed overflow-x-auto bg-surface-container-low/70 p-3 rounded-lg border border-outline-variant/60">
                 <code className="block space-y-0.5 min-w-max">
                   {codeLines.map((line, i) => {
                     const lineNum = i + 1;

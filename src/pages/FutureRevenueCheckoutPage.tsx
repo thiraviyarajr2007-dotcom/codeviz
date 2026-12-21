@@ -16,7 +16,7 @@ export const FutureRevenueCheckoutPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          <section className="md:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4 opacity-75">
+          <section className="md:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h1 className="font-headline-md text-headline-md text-on-surface">Course Checkout (Inactive)</h1>
               <span className="px-2.5 py-0.5 rounded-full bg-surface-container text-xs font-semibold text-on-surface-variant">
@@ -26,21 +26,21 @@ export const FutureRevenueCheckoutPage: React.FC = () => {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-on-surface-variant mb-1">Cardholder Name</label>
-                <input
+                <label className="block text-xs font-medium text-on-surface-variant mb-1" htmlFor="Cardholder">Cardholder Name</label>
+                <input id="Cardholder"
                   type="text"
                   disabled
-                  value="Disabled in prototype"
-                  className="w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-low text-sm text-outline cursor-not-allowed"
+                  value="Payments not available"
+                  className="w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-low text-sm text-on-surface-variant cursor-not-allowed"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-on-surface-variant mb-1">Payment Method</label>
-                <input
+                <label className="block text-xs font-medium text-on-surface-variant mb-1" htmlFor="Payment">Payment Method</label>
+                <input id="Payment"
                   type="text"
                   disabled
                   value="No payment processor connected"
-                  className="w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-low text-sm text-outline cursor-not-allowed"
+                  className="w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-low text-sm text-on-surface-variant cursor-not-allowed"
                 />
               </div>
             </div>
@@ -48,7 +48,7 @@ export const FutureRevenueCheckoutPage: React.FC = () => {
             <button
               type="button"
               disabled
-              className="w-full py-2.5 rounded-lg bg-surface-container text-outline text-sm font-semibold cursor-not-allowed"
+              className="w-full py-2.5 rounded-lg bg-surface-container text-on-surface-variant text-sm font-semibold cursor-not-allowed"
             >
               Payment Disabled (Future Feature)
             </button>
@@ -63,7 +63,7 @@ export const FutureRevenueCheckoutPage: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-on-surface-variant">Price</span>
-                <span className="font-mono text-outline">TBD</span>
+                <span className="text-on-surface-variant">Price not set yet</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-on-surface-variant">Status</span>

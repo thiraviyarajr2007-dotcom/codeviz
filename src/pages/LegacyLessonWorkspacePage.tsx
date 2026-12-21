@@ -1,3 +1,5 @@
+import { useScratchpad } from '../lib/useScratchpad';
+import { Icon } from '../codeviz-six/CodeVizViews';
 ﻿import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BrandLogo } from '../components/BrandLogo';
@@ -5,7 +7,7 @@ import { TraceEngineViewer } from '../components/TraceEngineViewer';
 import { COURSES, getOrderedCourseLessons } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
 
-import { generateBinarySearchSteps, BINARY_SEARCH_CODE } from '../lib/binarySearch';
+import { parseSortedValues, generateBinarySearchSteps, BINARY_SEARCH_CODE } from '../lib/binarySearch';
 
 interface LessonWorkspacePageProps {
   forceMobile?: boolean;
@@ -58,13 +60,14 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
   const simSteps = lesson.visualSpec?.mode === 'simulation' ? lesson.visualSpec.steps ?? [] : [];
 
   const sharedValues = searchParams.get('values');
-  const parsedShared = sharedValues === '' ? [] : (sharedValues ?? '').split(',').map(Number);
-  const initialArray = sharedValues !== null && sharedValues.length <= 100 && parsedShared.length <= 20 && parsedShared.every((n, i) => Number.isInteger(n) && n >= 0 && n <= 99 && (i === 0 || n >= parsedShared[i - 1])) ? parsedShared : [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
-  const sharedTarget = Number(searchParams.get('target') ?? 23);
+  const parsedShared = sharedValues !== null && sharedValues.length <= 100 ? parseSortedValues(sharedValues) : null;
+  const initialArray = parsedShared ?? [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
+  const rawTarget = searchParams.get('target') ?? '23';
+  const sharedTarget = /^\d{1,2}$/.test(rawTarget) ? Number(rawTarget) : NaN;
   const initialTarget = Number.isInteger(sharedTarget) && sharedTarget >= 0 && sharedTarget <= 99 ? sharedTarget : 23;
   const [searchArray, setSearchArray] = useState(initialArray);
   const [arrayInput, setArrayInput] = useState(initialArray.join(', '));
-  const [arrayError, setArrayError] = useState('');
+  const [arrayError, setArrayError] = useState(sharedValues !== null && !parsedShared ? 'Invalid shared array. Showing the default values.' : '');
   const [target, setTarget] = useState(initialTarget);
   const [targetInput, setTargetInput] = useState(String(initialTarget));
   const [stepIdx, setStepIdx] = useState(0);
@@ -83,7 +86,6 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
   }, [course.codingProblems, lesson.problemIds, currentModule.problemIds]);
 
   const [activeProbIdx, setActiveProbIdx] = useState(0);
-  const [draftCode, setDraftCode] = useState('');
   const [showHint, setShowHint] = useState(false);
   const [showWalkthrough, setShowWalkthrough] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
@@ -108,17 +110,8 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
   const draftKey = activeProblem ? `codeviz_draft_${draftScope}${activeProblem.id}` : '';
 
 
+  const pad = useScratchpad(draftKey, activeProblem?.starterCode);
   useEffect(() => {
-    if (!activeProblem) {
-      setDraftCode('');
-    } else {
-      try {
-        const saved = localStorage.getItem(draftKey);
-        setDraftCode(saved !== null ? saved : activeProblem.starterCode);
-      } catch {
-        setDraftCode(activeProblem.starterCode);
-      }
-    }
     setShowHint(false);
     setShowWalkthrough(false);
     setShowSolution(false);
@@ -208,6 +201,12 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-on-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-[10px] focus:bg-primary-ink focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
+      >
+        Skip to content
+      </a>
       {/* Workspace Header */}
       <header className="sticky top-0 z-30 glass-chrome border-b border-outline-variant/60">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
@@ -229,18 +228,20 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
+              aria-pressed={isCompleted}
               aria-label={isCompleted ? 'Mark lesson incomplete' : 'Mark lesson complete'}
               onClick={() => toggleLessonComplete(lesson.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 min-h-[40px] rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1.5 ${
                 isCompleted
                   ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                   : 'bg-surface-container-lowest border-outline-variant text-on-surface hover:bg-surface-container-low'
               }`}
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
-                {isCompleted ? 'check_circle' : 'radio_button_unchecked'}
-              </span>
-              <span className="hidden sm:inline">{isCompleted ? 'Completed' : 'Mark Complete'}</span>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" strokeWidth="1.75">
+                <circle cx="10" cy="10" r="8"/>
+                {isCompleted && <path d="M6 10l3 3 5-6"/>}
+              </svg>
+              <span className="hidden sm:inline">{isCompleted ? 'Mark lesson incomplete' : 'Mark lesson complete'}</span>
             </button>
             <Link
               to={`/practice?course=${course.slug}&module=${currentModule.id}`}
@@ -253,6 +254,8 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
       </header>
 
       <main
+        id="main-content"
+        tabIndex={-1}
         className={`flex-1 w-full mx-auto px-4 py-5 space-y-5 ${
           forceMobile ? 'max-w-[440px]' : 'max-w-[1440px] sm:px-6'
         }`}
@@ -260,23 +263,23 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
         {/* Lesson Context & Previous/Next Navigation Bar */}
         <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 depth-card">
           <div className="space-y-0.5 min-w-0">
-            <button type="button" className="text-xs text-primary-ink underline" onClick={() => {
+            <button type="button" className="text-xs text-primary-ink underline min-h-[36px] px-2" onClick={() => {
               const content = [lesson.title, lesson.objective, lesson.explanation, '', lesson.codeExample ?? '', '', ...(lesson.walkthroughSteps ?? []), '', 'Code Viz educational simulation; not executed learner code.'].join('\n');
               const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
               const link = document.createElement('a'); link.href = url; link.download = `${lesson.id}-notes.txt`; link.click();
               setTimeout(() => URL.revokeObjectURL(url), 1000);
             }}>Download lesson notes</button>
             <div className="text-xs font-semibold text-primary-ink">
-              {currentSection ? `${currentSection.title} â€¢ ` : ''}
+              {currentSection ? `${currentSection.title} • ` : ''}
               {currentModule.title}
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant">
               <span>{lesson.type}</span>
-              <span>â€¢</span>
+              <span>•</span>
               <span>{lesson.duration}</span>
               {lesson.availability === 'simulation' && (
                 <>
-                  <span>â€¢</span>
+                  <span>•</span>
                   <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-semibold">
                     Curated Simulation
                   </span>
@@ -291,11 +294,11 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 to={`/workspace?course=${course.slug}&lesson=${prevLesson.id}`}
                 className="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
               >
-                â† Prev Lesson
+                ← Prev Lesson
               </Link>
             ) : (
-              <span className="px-3 py-1.5 rounded-lg border border-outline-variant/40 text-xs text-on-surface-variant opacity-50">
-                â† Prev Lesson
+              <span className="px-3 py-1.5 rounded-lg border border-outline-variant/40 text-xs text-on-surface-variant">
+                ← Prev Lesson
               </span>
             )}
             {nextLesson ? (
@@ -303,14 +306,14 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 to={`/workspace?course=${course.slug}&lesson=${nextLesson.id}`}
                 className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
               >
-                Next Lesson â†’
+                Next Lesson →
               </Link>
             ) : (
               <Link
                 to={`/practice?course=${course.slug}`}
                 className="px-3 py-1.5 rounded-lg bg-secondary-ink text-on-secondary text-xs font-semibold"
               >
-                Course Quiz â†’
+                Course Quiz →
               </Link>
             )}
           </div>
@@ -321,8 +324,8 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
           <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 depth-card">
             <form className="w-full flex flex-wrap items-center gap-2" onSubmit={(event) => {
               event.preventDefault();
-              const values = arrayInput.trim() === '' ? [] : arrayInput.split(',').map(value => value.trim() === '' ? NaN : Number(value));
-              if (values.length > 20 || values.some(value => !Number.isInteger(value) || value < 0 || value > 99) || values.some((value, index) => index > 0 && value < values[index - 1])) {
+              const values = parseSortedValues(arrayInput);
+              if (!values) {
                 setArrayError('Use up to 20 sorted integers from 0 to 99, separated by commas.'); return;
               }
               setSearchArray(values); setStepIdx(0); setArrayError('');
@@ -330,7 +333,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
               <label htmlFor="search-array" className="text-xs font-semibold">Sorted array</label>
               <input id="search-array" className="min-w-0 flex-1 rounded-lg border-outline-variant text-sm" value={arrayInput} onChange={event => setArrayInput(event.target.value)} aria-describedby="search-array-help" />
               <button className="px-3 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold">Apply array</button>
-              <p id="search-array-help" className="w-full text-xs text-on-surface-variant">0â€“20 sorted integers, 0â€“99. Duplicates and empty arrays are supported.</p>
+              <p id="search-array-help" className="w-full text-xs text-on-surface-variant">0–20 sorted integers, 0–99. Duplicates and empty arrays are supported.</p>
               {arrayError && <p role="alert" className="text-xs text-error">{arrayError}</p>}
             </form>
             <a className="text-xs font-semibold text-primary-ink underline" href={`/workspace?${new URLSearchParams({ course: course.slug, lesson: lesson.id, values: searchArray.join(','), target: String(target), step: String(safeIdx) })}`}>Share this search state</a>
@@ -364,27 +367,29 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                   const raw = e.target.value;
                   setTargetInput(raw);
                   if (raw === '') return;
-                  const parsed = Number.parseInt(raw, 10);
+                  const parsed = /^\d{1,2}$/.test(raw) ? Number(raw) : NaN;
                   if (!Number.isNaN(parsed)) {
                     const clamped = Math.max(0, Math.min(99, parsed));
                     setTarget(clamped);
                     setStepIdx(0);
                   }
                 }}
+                aria-invalid={!/^\d{1,2}$/.test(targetInput)}
                 onBlur={() => setTargetInput(String(target))}
                 className="w-16 px-2 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-mono text-on-surface"
               />
+              {!/^\d{1,2}$/.test(targetInput) && <span className="text-xs text-error" role="alert">Enter 0 to 99. Still searching for {target}.</span>}
             </div>
 
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setStepIdx((s) => Math.max(0, s - 1))}
+                onClick={() => setStepIdx((s) => Math.max(0, Math.min(s, steps.length - 1) - 1))}
                 disabled={safeIdx === 0}
                 aria-label="Previous Step"
                 className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant disabled:opacity-40 hover:bg-surface-container-low"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">skip_previous</span>
+                <Icon name="prev"/>
               </button>
               <span className="font-mono text-xs font-semibold text-primary-ink tabular-nums px-2">
                 Step {safeIdx + 1} / {steps.length}
@@ -396,7 +401,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 aria-label="Next Step"
                 className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg bg-primary-container text-on-primary disabled:opacity-40 hover:bg-primary"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">skip_next</span>
+                <Icon name="next"/>
               </button>
               <button
                 type="button"
@@ -404,7 +409,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 aria-label="Reset"
                 className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant hover:bg-surface-container-low"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">replay</span>
+                <Icon name="reset"/>
               </button>
             </div>
           </div>
@@ -445,7 +450,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 <span className="font-mono text-xs text-primary-ink font-semibold">Line {activeCodeLine}</span>
               )}
             </div>
-            <pre className="max-w-full font-code-base text-xs sm:text-code-base leading-relaxed overflow-x-auto bg-surface-container-low p-3 rounded-lg border border-outline-variant/60">
+            <pre tabIndex={0} role="region" aria-label="Lesson code example" className="max-w-full font-code-base text-xs sm:text-code-base leading-relaxed overflow-x-auto bg-surface-container-low p-3 rounded-lg border border-outline-variant/60">
               <code className="block space-y-0.5 min-w-max">
                 {displayCodeLines.map((line, i) => {
                   const num = i + 1;
@@ -599,7 +604,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                       low = {step.low}
                     </span>
                     <span className="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-mono text-xs tabular-nums">
-                      mid = {step.mid >= 0 ? step.mid : 'â€”'}
+                      mid = {step.mid >= 0 ? step.mid : '—'}
                     </span>
                     <span className="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant font-mono text-xs tabular-nums">
                       high = {step.high}
@@ -641,7 +646,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                   })}
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-primary-fixed/40 border border-primary-fixed-dim text-xs sm:text-sm text-on-primary-fixed">
+                <div role="status" className="p-3.5 rounded-lg bg-primary-fixed/40 border border-primary-fixed-dim text-xs sm:text-sm text-on-primary-fixed">
                   {step.note}
                 </div>
               </>
@@ -675,6 +680,13 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                       setSimIdx(0);
                     }}
                   />
+                )}
+
+                {lesson.explanation && (
+                  <details className="p-3 rounded-lg bg-surface-container-low border border-outline-variant/70 text-sm">
+                    <summary className="font-semibold text-on-surface cursor-pointer">Lesson explanation</summary>
+                    <p className="mt-2 text-on-surface-variant leading-relaxed break-words">{lesson.explanation}</p>
+                  </details>
                 )}
 
                 {lesson.whyItMatters && (
@@ -739,7 +751,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 </div>
 
                 <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                  <strong>Code Execution Unavailable:</strong> This client-only prototype does not execute learner code or auto-grade submissions. Use the starter code, sample walkthrough, hints, and reference solution for guided practice.
+                  <strong>Code Execution Unavailable:</strong> Code running is not available here yet. Read the steps, try the starter code, and compare with the solution.
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -748,7 +760,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                     <div className="text-xs text-on-surface-variant space-y-1">
                       <div><strong>Input:</strong> {activeProblem.inputDescription}</div>
                       <div><strong>Output:</strong> {activeProblem.outputDescription}</div>
-                      <div><strong>Constraints:</strong> {activeProblem.constraints.join(' â€¢ ')}</div>
+                      <div><strong>Constraints:</strong> {activeProblem.constraints.join(' • ')}</div>
                     </div>
 
                     <div className="space-y-2">
@@ -774,33 +786,22 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                       </label>
                       <button
                         type="button"
-                        onClick={() => {
-                          const starter = activeProblem.starterCode;
-                          setDraftCode(starter);
-                          try {
-                            localStorage.removeItem(draftKey);
-                          } catch {
-                            // ignore storage errors
-                          }
-                        }}
+                        onClick={pad.reset}
                         className="px-2.5 py-1 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
                       >
                         Reset to Starter Code
                       </button>
                     </div>
+                    {pad.undo && <button type="button" className="text-sm underline" onClick={pad.undo}>Undo reset</button>}
+                    {pad.failed && <p role="alert">Draft storage unavailable. Copy your work before leaving.</p>}
                     <textarea
                       id="problem-editor"
                       rows={6}
-                      value={draftCode}
-                      onChange={(e) => {
-                        const nextCode = e.target.value;
-                        setDraftCode(nextCode);
-                        try {
-                          localStorage.setItem(draftKey, nextCode);
-                        } catch {
-                          // ignore storage errors
-                        }
-                      }}
+                      value={pad.value}
+                      autoCapitalize="off"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      onChange={(e) => pad.change(e.target.value)}
                       className="w-full font-mono text-xs p-3 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface"
                     />
 
@@ -817,7 +818,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                         onClick={() => setShowWalkthrough((v) => !v)}
                         className="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold hover:bg-surface-container-low"
                       >
-                        {showWalkthrough ? 'Hide Visual Walkthrough' : 'Expected Visual Walkthrough'}
+                        {showWalkthrough ? 'Hide guided walkthrough' : 'Show guided walkthrough'}
                       </button>
                       <button
                         type="button"
@@ -836,15 +837,15 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
 
                     {showWalkthrough && (
                       <div className="p-3 rounded-lg bg-surface-container-low border border-outline-variant text-xs space-y-1">
-                        <div className="font-semibold text-on-surface">Expected Visual Walkthrough:</div>
+                        <div className="font-semibold text-on-surface">Guided walkthrough:</div>
                         {activeProblem.visualWalkthrough.map((w, i) => (
-                          <div key={i} className="font-mono text-on-surface-variant">â€¢ {w}</div>
+                          <div key={i} className="font-mono text-on-surface-variant">• {w}</div>
                         ))}
                       </div>
                     )}
 
                     {showSolution && (
-                      <pre className="p-3 rounded-lg bg-inverse-surface text-inverse-on-surface font-mono text-xs overflow-x-auto">
+                      <pre tabIndex={0} role="region" aria-label="Reference solution code" className="p-3 rounded-lg bg-inverse-surface text-inverse-on-surface font-mono text-xs overflow-x-auto">
                         <code>{activeProblem.referenceSolution}</code>
                       </pre>
                     )}
@@ -856,7 +857,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                         onChange={() => toggleProblemComplete(activeProblem.id)}
                         className="h-4 w-4 rounded border-outline-variant text-primary-ink"
                       />
-                      <span>Mark practice complete (self-reported, not auto-graded)</span>
+                      <span>Mark practice complete (self-reported)</span>
                     </label>
                   </div>
                 </div>

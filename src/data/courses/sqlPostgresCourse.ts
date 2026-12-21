@@ -61,7 +61,7 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
           availability: 'available',
           objective: 'Identify how foreign keys link rows across normalized tables.',
           conceptOneSentence: 'A primary key uniquely identifies each row in a table, while a foreign key references a primary key in another table.',
-          whyItMatters: 'Normalizing data into linked tables eliminates duplicate updates and keeps relationships consistent.',
+          whyItMatters: 'Linking tables reduces duplicated data so a value such as a name is stored and changed in one place, which keeps relationships consistent.',
           explanation:
             'Relational databases store entities in separate tables to avoid duplication. A primary key uniquely identifies each row, while a foreign key references a primary key in a related table.',
           codeLanguage: 'sql',
@@ -175,7 +175,7 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
             rows: [
               { left: 'INNER JOIN', middle: '(Asha, Python)', right: 'Excluded' },
               { left: 'LEFT JOIN', middle: '(Asha, Python)', right: '(Kabir, NULL)' },
-              { left: 'RIGHT JOIN', middle: '(Asha, Python)', right: 'Excluded unless right row unmatched' },
+              { left: 'RIGHT JOIN', middle: '(Asha, Python)', right: 'Excluded. RIGHT JOIN keeps unmatched enrollments with NULL student fields.' },
             ],
           },
           commonMistake: {
@@ -198,7 +198,7 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
     {
       id: 'sql-m2',
       sectionId: 'sql-sec-2',
-      problemIds: ['sql-prob-3', 'sql-prob-4'],
+      problemIds: ['sql-prob-3', 'sql-prob-4', 'sql-prob-5'],
       courseSlug: 'sql-postgresql',
       title: 'Module 2: Transactions, MVCC & B-Tree Indexes',
       objective: 'Understand ACID transactions, PostgreSQL MVCC tuple visibility, and B-Tree index traversal.',
@@ -218,11 +218,11 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
           conceptOneSentence: 'A transaction groups multiple statements so either every change commits together or all changes roll back.',
           whyItMatters: 'Financial transfers, inventory updates, and multi-table writes rely on atomicity so partial failures never corrupt state.',
           explanation:
-            'A transaction wraps multiple statements between BEGIN and COMMIT. If an account is missing, a balance check fails, or a constraint errors midway, ROLLBACK undoes partial changes so invariants (like total account balances) hold. Under PostgreSQL READ COMMITTED, locking target rows with SELECT ... FOR UPDATE (or using REPEATABLE READ / SERIALIZABLE) prevents concurrent transfers from racing on stale balances.',
+            'A transaction wraps multiple statements between BEGIN and COMMIT. If an account is missing, a balance check fails, or a constraint errors midway, ROLLBACK undoes partial changes so invariants (like total account balances) hold. Under PostgreSQL READ COMMITTED, the example uses `PERFORM ... FOR UPDATE` inside PL/pgSQL to lock target rows and prevent concurrent transfers from racing on stale balances.',
           codeLanguage: 'sql',
           codeExample: ATOMIC_TRANSFER_SQL,
           walkthroughSteps: [
-            '`BEGIN;` starts an atomic unit and `SELECT ... FOR UPDATE` locks both target rows to prevent concurrent races.',
+            '`BEGIN;` starts an atomic unit and `PERFORM ... FOR UPDATE` locks both target rows in the PL/pgSQL block to prevent concurrent races.',
             'Verify both accounts exist and `id = 1` has `balance >= 150` before applying both `UPDATE` statements.',
             '`COMMIT;` persists both changes atomically; `ROLLBACK;` reverts everything if any check fails.',
           ],
@@ -284,9 +284,9 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
             title: 'PostgreSQL MVCC Snapshot Trace (Simulated)',
             caption: 'Under `READ COMMITTED`, each statement takes a fresh snapshot.',
             steps: [
-              { label: 'Initial v1', activeLine: 1, state: { 'v1 (500)': 'xmin=90, xmax=—', 'v2 (350)': 'none', 'Tx B sees': 'v1 (500)' }, note: 'Only committed tuple `v1` exists.' },
-              { label: 'Tx A updates (uncommitted)', activeLine: 2, state: { 'v1 (500)': 'xmin=90, xmax=101', 'v2 (350)': 'xmin=101 (in progress)', 'Tx B sees': 'v1 (500)' }, note: '`v2` is uncommitted, so concurrent Tx B still reads `v1`.' },
-              { label: 'Tx A commits', activeLine: 3, state: { 'v1 (500)': 'expired (xmax=101)', 'v2 (350)': 'committed (xmin=101)', 'Tx B new stmt': 'v2 (350)' }, output: 'Tx B sees 350', note: 'A new statement in Tx B sees only `v2 = 350`.' },
+              { label: 'Initial v1', activeLine: 1, state: { 'v1 (500)': 'xmin=90, xmax=—', 'v2 (350)': 'none', 'Tx B sees': 'v1 (500)', 'Tx B new stmt': 'v2 (350)' }, note: 'Only committed tuple `v1` exists.' },
+              { label: 'Tx A updates (uncommitted)', activeLine: 2, state: { 'v1 (500)': 'xmin=90, xmax=101', 'v2 (350)': 'xmin=101 (in progress)', 'Tx B sees': 'v1 (500)', 'Tx B new stmt': 'v2 (350)' }, note: '`v2` is uncommitted, so concurrent Tx B still reads `v1`.' },
+              { label: 'Tx A commits', activeLine: 3, state: { 'v1 (500)': 'expired (xmax=101)', 'v2 (350)': 'committed (xmin=101)', 'Tx B sees': 'v1 (500)', 'Tx B new stmt': 'v2 (350)' }, output: 'Tx B sees 350', note: 'A new statement in Tx B sees only `v2 = 350`.' },
             ],
           },
           commonMistake: {
@@ -333,9 +333,9 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
             title: 'Seq Scan vs Composite Index Scan (Simulated)',
             caption: 'Illustrative plan comparison, not measurements. Cost is in planner units, time in milliseconds; estimates can differ from actual rows. Indexes cost storage and write maintenance.',
             steps: [
-              { label: 'Before index: Seq Scan', activeLine: 3, state: { Plan: 'Seq Scan on students', 'Rows scanned': '100,000 (filtered 98,500)', 'Illustrative cost / time': 'cost=0.00..1842.00 | 14.2 ms', 'Estimated / actual rows': '1,200 / 1,500 (invented example)' }, note: 'No matching index exists, so PostgreSQL reads every heap page sequentially.' },
-              { label: 'Create composite index', activeLine: 1, state: { Index: 'idx_students_track_active (track, active)', 'Leading key': 'track', 'Secondary key': 'active' }, note: 'B-Tree entries are ordered by `track` first, then `active` within each track.' },
-              { label: 'After index: Index Scan', activeLine: 4, state: { Plan: 'Index Scan using idx_students_track_active', 'Rows scanned': '1,500 (exact match)', 'Illustrative cost / time': 'cost=0.29..42.10 | 0.4 ms', 'Tradeoff': 'Extra storage and index updates on writes' }, output: 'Illustrative figures only; benchmark your own query', note: 'Leading-column predicate `track = \'Python\' AND active = TRUE` jumps straight to matching leaf entries.' },
+              { label: 'Before index: Seq Scan', activeLine: 3, state: { Plan: 'Seq Scan on students', 'Rows scanned': '100,000 (filtered 98,500)', 'Illustrative cost / time': 'cost=0.00..1842.00 | 14.2 ms', 'Estimated / actual rows': '1,200 / 1,500 (invented example)', Index: 'idx_students_track_active (track, active)', 'Leading key': 'track', 'Secondary key': 'active', Tradeoff: 'Extra storage and index updates on writes' }, note: 'No matching index exists, so PostgreSQL reads every heap page sequentially.' },
+              { label: 'Create composite index', activeLine: 1, state: { Plan: 'Seq Scan on students', 'Rows scanned': '100,000 (filtered 98,500)', 'Illustrative cost / time': 'cost=0.00..1842.00 | 14.2 ms', 'Estimated / actual rows': '1,200 / 1,500 (invented example)', Index: 'idx_students_track_active (track, active)', 'Leading key': 'track', 'Secondary key': 'active', Tradeoff: 'Extra storage and index updates on writes' }, note: 'B-Tree entries are ordered by `track` first, then `active` within each track.' },
+              { label: 'After index: Index Scan', activeLine: 4, state: { Plan: 'Index Scan using idx_students_track_active', 'Rows scanned': '1,500 (exact match)', 'Illustrative cost / time': 'cost=0.29..42.10 | 0.4 ms', 'Estimated / actual rows': '1,200 / 1,500 (invented example)', Index: 'idx_students_track_active (track, active)', 'Leading key': 'track', 'Secondary key': 'active', Tradeoff: 'Extra storage and index updates on writes' }, output: 'Illustrative figures only; benchmark your own query', note: 'Leading-column predicate `track = \'Python\' AND active = TRUE` jumps straight to matching leaf entries.' },
             ],
           },
           commonMistake: {
@@ -370,7 +370,7 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
           conceptOneSentence: '`WHERE` filters individual rows before `GROUP BY` aggregates them, `HAVING` filters the resulting groups, and transaction isolation levels control which committed snapshots concurrent aggregates see.',
           whyItMatters: 'Mixing up `WHERE` vs `HAVING` breaks aggregate queries, and choosing the wrong isolation level causes inconsistent totals when concurrent writes commit mid-report.',
           explanation:
-            'In SQL, logical execution runs FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY. When running summary reports alongside concurrent writes in PostgreSQL, READ COMMITTED takes a fresh snapshot per statement, REPEATABLE READ retains the snapshot established by the first non-transaction-control statement, and SERIALIZABLE detects read-write dependency cycles.',
+            'In SQL, logical execution runs FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY. When running summary reports alongside concurrent writes in PostgreSQL, READ COMMITTED takes a fresh snapshot per statement, REPEATABLE READ retains the snapshot established by the first non-transaction-control statement, and SERIALIZABLE monitors read/write dependencies and can abort a transaction if concurrent changes could produce a result impossible in any serial order. Retry the whole transaction after a serialization failure.',
           codeLanguage: 'sql',
           codeExample:
             "BEGIN ISOLATION LEVEL REPEATABLE READ;\nSELECT track, COUNT(*) AS active_count\nFROM students\nWHERE active = TRUE\nGROUP BY track\nHAVING COUNT(*) >= 2;\nCOMMIT;",
@@ -384,9 +384,9 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
             title: 'Aggregation Pipeline & Snapshot Isolation (Simulated)',
             caption: 'Watch `WHERE` filter rows, `GROUP BY` bucket them, and `HAVING` filter groups under a frozen `REPEATABLE READ` snapshot.',
             steps: [
-              { label: 'Freeze snapshot', activeLine: 1, state: { Isolation: 'REPEATABLE READ', Snapshot: 'xid < 105 (frozen)', Rows: '5 students' }, note: 'The snapshot starts with the first query, not BEGIN; later commits are invisible to this snapshot.' },
-              { label: 'WHERE active = TRUE', activeLine: 4, state: { 'Filtered rows': '4 active (1 inactive dropped)', Python: '2 rows', SQL: '1 row', DSA: '1 row' }, note: '`WHERE` removes inactive rows before any grouping.' },
-              { label: 'GROUP BY & HAVING', activeLine: 6, state: { Groups: 'Python (2), SQL (1), DSA (1)', 'HAVING >= 2': 'Python (2)' }, output: "('Python', 2)", note: '`HAVING COUNT(*) >= 2` filters out groups with count < 2.' },
+              { label: 'Freeze snapshot', activeLine: 1, state: { Isolation: 'REPEATABLE READ', Snapshot: 'xid < 105 (frozen)', Rows: '5 students', 'Filtered rows': '4 active (1 inactive dropped)', Python: '2 rows', SQL: '1 row', DSA: '1 row', Groups: 'Python (2), SQL (1), DSA (1)', 'HAVING >= 2': 'Python (2)' }, note: 'The snapshot starts with the first query, not BEGIN; later commits are invisible to this snapshot.' },
+              { label: 'WHERE active = TRUE', activeLine: 4, state: { Isolation: 'REPEATABLE READ', Snapshot: 'xid < 105 (frozen)', Rows: '5 students', 'Filtered rows': '4 active (1 inactive dropped)', Python: '2 rows', SQL: '1 row', DSA: '1 row', Groups: 'Python (2), SQL (1), DSA (1)', 'HAVING >= 2': 'Python (2)' }, note: '`WHERE` removes inactive rows before any grouping.' },
+              { label: 'GROUP BY & HAVING', activeLine: 6, state: { Isolation: 'REPEATABLE READ', Snapshot: 'xid < 105 (frozen)', Rows: '5 students', 'Filtered rows': '4 active (1 inactive dropped)', Python: '2 rows', SQL: '1 row', DSA: '1 row', Groups: 'Python (2), SQL (1), DSA (1)', 'HAVING >= 2': 'Python (2)' }, output: "('Python', 2)", note: '`HAVING COUNT(*) >= 2` filters out groups with count < 2.' },
             ],
           },
           commonMistake: {

@@ -1,0 +1,55 @@
+/* Clean lesson notes print stylesheet for /workspace ("Download lesson notes" / browser print). */
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body,
+  .cv6,
+  .cv6-workspace {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 11pt !important;
+    line-height: 1.45 !important;
+  }
+
+  /* Hide interactive chrome, playback controls, and scratchpad UI when printing notes. */
+  .cv6-skip-link,
+  .cv6-header,
+  .cv6-footer,
+  .cv6-sidebar,
+  .cv6-playback,
+  .cv6-segments,
+  .cv6-lesson-head .cv6-actions,
+  .cv6-practice textarea,
+  .cv6-practice .cv6-actions,
+  .cv6-warning {
+    display: none !important;
+  }
+
+  .cv6-container,
+  .cv6-work-grid {
+    display: block !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .cv6-panel,
+  .cv6-lesson-head,
+  .cv6-code,
+  .cv6-concept,
+  .cv6-explanation {
+    box-shadow: none !important;
+    border: 1px solid #d9e2ef !important;
+    background: #ffffff !important;
+    break-inside: avoid;
+    margin-bottom: 12pt !important;
+  }
+
+  .cv6-code > div {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+  }
+}

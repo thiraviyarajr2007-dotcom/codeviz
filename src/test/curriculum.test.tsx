@@ -112,7 +112,50 @@ describe('Course Learning Flows', () => {
     localStorage.clear();
   });
 
-  it.each(['python', 'dsa', 'c-pointers', 'sql-postgresql'])(
+  it('gives each course five Basic sections and assigns every lesson once in level order', () => {
+    const levelOrder = ['Basic', 'Medium', 'High', 'Extra High'];
+    for (const course of COURSES) {
+      const sections = course.sections ?? [];
+      expect(sections.filter((section) => section.level === 'Basic')).toHaveLength(5);
+      expect(sections.length).toBeGreaterThan(5);
+      expect(sections.every((section) => section.level && section.lessonIds?.length)).toBe(true);
+      const assigned = sections.flatMap((section) => section.lessonIds ?? []);
+      const lessons = getOrderedCourseLessons(course).map((lesson) => lesson.id);
+      expect(new Set(assigned).size).toBe(lessons.length);
+      expect([...assigned].sort()).toEqual([...lessons].sort());
+      const order = sections.map((section) => levelOrder.indexOf(section.level ?? ''));
+      expect(order.every((rank, index) => index === 0 || rank >= order[index - 1])).toBe(true);
+      for (const lesson of getOrderedCourseLessons(course)) {
+        expect(sections.find((section) => section.lessonIds?.includes(lesson.id))?.id).toBe(lesson.sectionId);
+      }
+      for (const problem of course.codingProblems ?? []) {
+        expect(sections.some((section) => section.id === problem.sectionId)).toBe(true);
+      }
+    }
+  });
+  it('aligns table headers with rendered cells', () => {
+    for (const lesson of COURSES.flatMap(getOrderedCourseLessons)) {
+      const spec = lesson.visualSpec;
+      if (!spec?.headers) continue;
+      for (const row of spec.rows ?? []) {
+        expect(spec.headers.length, lesson.id).toBe(row.middle === undefined ? 2 : 3);
+      }
+    }
+  });
+
+  it('rejects unknown course slugs', async () => {
+    await renderRoute('/courses/no-such-course');
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+  });
+
+  it('opens a legacy nonlinear link in its new course', async () => {
+    const course = COURSES.find(c => c.slug === 'dsa-nonlinear')!;
+    const lesson = getOrderedCourseLessons(course)[0];
+    await renderRoute('/workspace?course=dsa&lesson=' + lesson.id);
+    expect(await screen.findByRole('heading', { name: lesson.title })).toBeInTheDocument();
+  });
+
+  it.each(['python', 'dsa', 'dsa-nonlinear', 'c-pointers', 'sql-postgresql'])(
     'renders course details for %s and disables planned lesson checkboxes',
     async (slug) => {
       await renderRoute(`/courses/${slug}`);
@@ -122,8 +165,8 @@ describe('Course Learning Flows', () => {
       // Expand all modules
       course.modules.forEach((mod) => {
         const escaped = mod.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const btn = screen.getByRole('button', { name: new RegExp(escaped, 'i') });
-        if (btn.getAttribute('aria-expanded') === 'false') {
+        const buttons = screen.getAllByRole('button', { name: new RegExp(escaped, 'i') });
+        for (const btn of buttons) if (btn.getAttribute('aria-expanded') === 'false') {
           fireEvent.click(btn);
         }
       });
@@ -149,11 +192,11 @@ describe('Course Learning Flows', () => {
 
   it('filters PracticeQuiz by course query parameter', async () => {
     await renderRoute('/practice?course=c-pointers');
-    expect(screen.getByText('Question 1 of 3')).toBeInTheDocument();
+    expect(screen.getByText(`Question 1 of ${QUIZ_QUESTIONS.filter(q => q.courseSlug === 'c-pointers').length}`)).toBeInTheDocument();
     expect(screen.getByText(/What does \*ptr evaluate to/i)).toBeInTheDocument();
   });
 
-  it('includes sections, coding problems, and visualSpec across all 4 courses', () => {
+  it('includes sections, coding problems, and visualSpec across all 5 courses', () => {
     for (const course of COURSES) {
       expect(course.sections && course.sections.length > 0).toBe(true);
       expect(course.codingProblems && course.codingProblems.length > 0).toBe(true);

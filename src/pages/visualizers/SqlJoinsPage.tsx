@@ -62,7 +62,7 @@ export const SqlJoinsPage: React.FC = () => {
             activeEnrollmentIdx: null,
             rows: [...collected],
             line: 3,
-            note: `No enrollment match for ${st.name} (id=${st.id}). LEFT JOIN keeps row with course = NULL.`,
+            note: `No enrollment match for ${st.name} (id=${st.id}). ${joinType} JOIN keeps this row with course = NULL.`,
           });
         } else {
           out.push({
@@ -208,6 +208,7 @@ export const SqlJoinsPage: React.FC = () => {
         <div className="border border-outline-variant rounded-xl overflow-hidden">
           <div className="px-3 py-2 bg-primary-fixed/40 text-xs font-semibold text-primary-ink">
             Result Set ({step.rows.length} rows)
+            {step.rows.length === 0 && <p>Use Next Step to see which rows this {joinType} JOIN includes.</p>}
           </div>
           <table className="w-full text-xs font-mono">
             <thead className="border-b border-outline-variant text-on-surface-variant">
@@ -217,14 +218,7 @@ export const SqlJoinsPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/50">
-              {step.rows.length === 0 ? (
-                <tr>
-                  <td colSpan={2} className="px-3 py-4 text-center text-outline">
-                    Step forward to evaluate join predicates...
-                  </td>
-                </tr>
-              ) : (
-                step.rows.map((r, i) => (
+              {step.rows.map((r, i) => (
                   <tr key={i}>
                     <td className={`px-3 py-2 ${r.student === 'NULL' ? 'text-outline italic' : 'text-on-surface'}`}>
                       {r.student}
@@ -233,8 +227,7 @@ export const SqlJoinsPage: React.FC = () => {
                       {r.course}
                     </td>
                   </tr>
-                ))
-              )}
+                ))}
             </tbody>
           </table>
         </div>
