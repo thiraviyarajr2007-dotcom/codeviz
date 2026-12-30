@@ -28,6 +28,8 @@ const EXTRA_ROUTES = [
   '/visualize/c-pointers',
   '/visualize/sql-joins',
   '/visualize/binary-trees-graph-traversal',
+  '/visualize/computed-traces',
+  '/visualize/python-tracing',
   '/my-learning',
   '/profile',
   '/internships',

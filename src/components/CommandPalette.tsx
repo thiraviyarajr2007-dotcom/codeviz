@@ -1,16 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { OPEN_COMMAND_PALETTE_EVENT } from '../lib/commandPaletteEvents';
 import { COURSES, VISUALIZER_LINKS, getOrderedCourseLessons } from '../data/catalog';
 import { GLOSSARY } from '../data/glossary';
 import { useOptionalTheme } from '../state/ThemeContext';
-
-export const OPEN_COMMAND_PALETTE_EVENT = 'codeviz:open-command-palette';
-
-export function openCommandPalette() {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT));
-  }
-}
 
 interface PaletteItem {
   id: string;
@@ -20,24 +13,42 @@ interface PaletteItem {
   run: () => void;
 }
 
-export const CommandPalette: React.FC = () => {
+export interface CommandPaletteProps {
+  controlledOpen?: boolean;
+  onClose?: () => void;
+}
+
+export const CommandPalette: React.FC<CommandPaletteProps> = ({ controlledOpen, onClose }) => {
   const navigate = useNavigate();
   const themeCtx = useOptionalTheme();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : internalOpen;
+  const closePalette = () => {
+    if (isControlled) onClose?.();
+    else setInternalOpen(false);
+  };
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (isControlled) {
+      const onEsc = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') onClose?.();
+      };
+      window.addEventListener('keydown', onEsc);
+      return () => window.removeEventListener('keydown', onEsc);
+    }
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setOpen((prev) => !prev);
+        setInternalOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
-        setOpen(false);
+        setInternalOpen(false);
       }
     };
-    const onCustomOpen = () => setOpen(true);
+    const onCustomOpen = () => setInternalOpen(true);
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, onCustomOpen);
@@ -45,7 +56,7 @@ export const CommandPalette: React.FC = () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, onCustomOpen);
     };
-  }, []);
+  }, [isControlled, onClose]);
 
   useEffect(() => {
     if (open) {
@@ -156,7 +167,7 @@ export const CommandPalette: React.FC = () => {
   const safeActive = Math.min(activeIndex, Math.max(0, filtered.length - 1));
 
   const executeItem = (item: PaletteItem) => {
-    setOpen(false);
+    closePalette();
     item.run();
   };
 
@@ -179,7 +190,7 @@ export const CommandPalette: React.FC = () => {
     <div
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-16 sm:pt-24"
       onClick={(e) => {
-        if (e.target === e.currentTarget) setOpen(false);
+        if (e.target === e.currentTarget) closePalette();
       }}
     >
       <div
@@ -207,7 +218,7 @@ export const CommandPalette: React.FC = () => {
           />
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={closePalette}
             className="px-2 py-0.5 rounded border border-outline-variant text-[11px] font-mono text-on-surface-variant hover:bg-surface-container-low"
           >
             Esc

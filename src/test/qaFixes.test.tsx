@@ -59,9 +59,9 @@ describe('Verified QA Fixes & Regression Suite', () => {
     await renderRoute('/visualize/stack-queue-linked-list');
 
     // Stepper updates canvas
-    expect(screen.getByText('Step 1 / 3')).toBeInTheDocument();
+    expect(await screen.findByText('Step 1 / 3')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next Step' }));
-    expect(screen.getByText('Step 2 / 3')).toBeInTheDocument();
+    expect(await screen.findByText('Step 2 / 3')).toBeInTheDocument();
     expect(screen.getByText('52')).toBeInTheDocument();
 
     // Reset and push 77 manually; code panel should show 77 even after next input advances

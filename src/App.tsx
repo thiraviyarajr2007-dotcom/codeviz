@@ -1,5 +1,5 @@
 import { COURSE_IDS } from './data/courseIds';
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { ThemeProvider } from './state/ThemeContext';
 import { PublicNavbar } from './components/PublicNavbar';
@@ -7,8 +7,40 @@ import { StudentSidebarLayout } from './components/StudentSidebarLayout';
 import { AdminSidebarLayout } from './components/AdminSidebarLayout';
 import { AppProvider } from './state/AppContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { CommandPalette } from './components/CommandPalette';
+import { OPEN_COMMAND_PALETTE_EVENT } from './lib/commandPaletteEvents';
 import { LandingPage } from './pages/LandingPage';
+
+const LazyCommandPalette = lazy(() =>
+  import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette }))
+);
+
+function CommandPaletteHost() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setOpen((prev) => !prev);
+      }
+    };
+    const onCustomOpen = () => setOpen(true);
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, onCustomOpen);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, onCustomOpen);
+    };
+  }, []);
+
+  if (!open) return null;
+  return (
+    <Suspense fallback={null}>
+      <LazyCommandPalette controlledOpen={open} onClose={() => setOpen(false)} />
+    </Suspense>
+  );
+}
 
 const AllCoursesPage = lazy(() => import('./pages/AllCoursesPage').then((m) => ({ default: m.AllCoursesPage })));
 const CourseDetailsPage = lazy(() => import('./pages/CourseDetailsPage').then((m) => ({ default: m.CourseDetailsPage })));
@@ -246,7 +278,7 @@ export const App: React.FC = () => {
     <ThemeProvider>
       <AppProvider>
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-          <CommandPalette />
+          <CommandPaletteHost />
           <PageBoundary><AppRoutes /></PageBoundary>
         </BrowserRouter>
       </AppProvider>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { useSearchParams } from 'react-router-dom';
 
@@ -140,12 +140,12 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
 
 
+  const prevModeParamRef = useRef(modeParam);
   useEffect(() => {
-
+    if (prevModeParamRef.current === modeParam) return;
+    prevModeParamRef.current = modeParam;
     setMode(parseModeParam(modeParam)); setPlaying(false); setStepIndex(0);
-
     setManualTrace(null); setInputError('');
-
   }, [modeParam]);
 
 

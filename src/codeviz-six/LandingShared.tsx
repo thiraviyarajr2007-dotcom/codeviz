@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import React, { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { useOptionalTheme } from '../state/ThemeContext';
-import { openCommandPalette } from '../components/CommandPalette';
+import { openCommandPalette } from '../lib/commandPaletteEvents';
 
 import './codeviz-six.css';
 

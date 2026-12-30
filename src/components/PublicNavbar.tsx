@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
-import { openCommandPalette } from './CommandPalette';
+import { openCommandPalette } from '../lib/commandPaletteEvents';
 import { useAppState } from '../state/AppContext';
 import { useOptionalTheme } from '../state/ThemeContext';
 
