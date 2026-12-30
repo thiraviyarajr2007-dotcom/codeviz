@@ -55,6 +55,8 @@ await admin.auth().setCustomUserClaims(targetUid, { admin: true });
 
 ## 6. Local Development & Verification Commands
 
+Requires **Node.js 18+**, `firebase-tools`, and **Java JDK 17+** (required by the local Firestore Emulator runtime):
+
 ```powershell
 # 1. Start local Firebase Emulators (Auth: 9099, Firestore: 8080, UI: 4000)
 firebase emulators:start --only auth,firestore
