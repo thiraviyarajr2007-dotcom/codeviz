@@ -1,0 +1,248 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { COURSES, VISUALIZER_LINKS, getOrderedCourseLessons } from '../data/catalog';
+import { GLOSSARY } from '../data/glossary';
+import { useOptionalTheme } from '../state/ThemeContext';
+
+export const OPEN_COMMAND_PALETTE_EVENT = 'codeviz:open-command-palette';
+
+export function openCommandPalette() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT));
+  }
+}
+
+interface PaletteItem {
+  id: string;
+  category: 'Action' | 'Course' | 'Visualizer' | 'Lesson' | 'Glossary';
+  title: string;
+  subtitle: string;
+  run: () => void;
+}
+
+export const CommandPalette: React.FC = () => {
+  const navigate = useNavigate();
+  const themeCtx = useOptionalTheme();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+    const onCustomOpen = () => setOpen(true);
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, onCustomOpen);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, onCustomOpen);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      setQuery('');
+      setActiveIndex(0);
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [open]);
+
+  const allItems = useMemo<PaletteItem[]>(() => {
+    const items: PaletteItem[] = [
+      {
+        id: 'act-theme',
+        category: 'Action',
+        title: 'Toggle Dark / Light Theme',
+        subtitle: 'Switch application color theme',
+        run: () => {
+          if (themeCtx) {
+            themeCtx.setTheme(themeCtx.resolvedTheme === 'dark' ? 'light' : 'dark');
+          } else if (typeof document !== 'undefined') {
+            document.documentElement.dataset.theme =
+              document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          }
+        },
+      },
+      {
+        id: 'act-practice',
+        category: 'Action',
+        title: 'Practice Quiz',
+        subtitle: 'Test Python, DSA, C, and SQL concepts',
+        run: () => navigate('/practice'),
+      },
+      {
+        id: 'act-mylearning',
+        category: 'Action',
+        title: 'My Learning',
+        subtitle: 'Resume enrolled and bookmarked courses',
+        run: () => navigate('/my-learning'),
+      },
+      {
+        id: 'act-profile',
+        category: 'Action',
+        title: 'Profile & Progress',
+        subtitle: 'View mastery, verified problems, and backups',
+        run: () => navigate('/profile'),
+      },
+    ];
+
+    for (const c of COURSES) {
+      items.push({
+        id: `course-${c.slug}`,
+        category: 'Course',
+        title: c.title,
+        subtitle: `${c.category} · ${c.level}`,
+        run: () => navigate(`/courses/${c.slug}`),
+      });
+    }
+
+    for (const v of VISUALIZER_LINKS) {
+      items.push({
+        id: `viz-${v.path}`,
+        category: 'Visualizer',
+        title: v.title,
+        subtitle: 'Interactive Visual Lab',
+        run: () => navigate(v.path),
+      });
+    }
+
+    for (const c of COURSES) {
+      for (const l of getOrderedCourseLessons(c)) {
+        if (!l.route) continue;
+        items.push({
+          id: `lesson-${l.id}`,
+          category: 'Lesson',
+          title: l.title,
+          subtitle: `${c.title} · ${l.type}`,
+          run: () => navigate(l.route!),
+        });
+      }
+    }
+
+    for (const g of GLOSSARY) {
+      items.push({
+        id: `glossary-${g.term}`,
+        category: 'Glossary',
+        title: g.term,
+        subtitle: g.plainDefinition,
+        run: () => navigate(`/courses/${g.tracks[0]}`),
+      });
+    }
+
+    return items;
+  }, [navigate, themeCtx]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return allItems.slice(0, 12);
+    return allItems
+      .filter(
+        (item) =>
+          item.title.toLowerCase().includes(q) ||
+          item.subtitle.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q),
+      )
+      .slice(0, 15);
+  }, [allItems, query]);
+
+  const safeActive = Math.min(activeIndex, Math.max(0, filtered.length - 1));
+
+  const executeItem = (item: PaletteItem) => {
+    setOpen(false);
+    item.run();
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (filtered.length > 0) setActiveIndex((i) => (i + 1) % filtered.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (filtered.length > 0) setActiveIndex((i) => (i - 1 + filtered.length) % filtered.length);
+    } else if (e.key === 'Enter' && filtered[safeActive]) {
+      e.preventDefault();
+      executeItem(filtered[safeActive]);
+    }
+  };
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-16 sm:pt-24"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setOpen(false);
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Global command palette"
+        className="w-full max-w-xl rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-2xl overflow-hidden"
+      >
+        <div className="flex items-center gap-2 border-b border-outline-variant px-4 py-3">
+          <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant text-[20px]">
+            search
+          </span>
+          <input
+            ref={inputRef}
+            type="text"
+            aria-label="Search courses, lessons, visualizers, glossary, or actions"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={handleInputKeyDown}
+            placeholder="Search courses, lessons, visualizers, glossary, or actions..."
+            className="w-full bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="px-2 py-0.5 rounded border border-outline-variant text-[11px] font-mono text-on-surface-variant hover:bg-surface-container-low"
+          >
+            Esc
+          </button>
+        </div>
+
+        <ul role="listbox" aria-label="Command results" className="max-h-80 overflow-y-auto divide-y divide-outline-variant/50">
+          {filtered.length === 0 ? (
+            <li className="px-4 py-6 text-center text-xs text-on-surface-variant">
+              No matching courses, lessons, or actions found.
+            </li>
+          ) : (
+            filtered.map((item, idx) => (
+              <li key={item.id} role="option" aria-selected={idx === safeActive}>
+                <button
+                  type="button"
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={() => executeItem(item)}
+                  className={`w-full px-4 py-2.5 text-left flex items-center justify-between gap-3 transition-colors ${
+                    idx === safeActive ? 'bg-primary-fixed/60 text-on-surface' : 'hover:bg-surface-container-low'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-on-surface truncate">{item.title}</div>
+                    <div className="text-xs text-on-surface-variant truncate">{item.subtitle}</div>
+                  </div>
+                  <span className="shrink-0 px-2 py-0.5 rounded-full bg-surface-container text-[11px] font-semibold text-on-surface-variant">
+                    {item.category}
+                  </span>
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      </div>
+    </div>
+  );
+};

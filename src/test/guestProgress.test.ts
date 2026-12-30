@@ -5,7 +5,7 @@ import { mergeGuest, readGuest } from '../state/guestProgress'
 const answer = { selectedIndex: 1, isCorrect: true }
 const base: AppState = {
   user: { name: 'Guest', email: '', handle: '', role: 'student', signedIn: false },
-  completedLessons: ['py-3'], completedProblems: [], bookmarkedCourses: [], enrolledCourses: [],
+  completedLessons: ['py-3'], completedProblems: [], verifiedProblems: [], activityDates: [], bookmarkedCourses: [], enrolledCourses: [],
   quizAnswers: { old: answer }, notifications: [], applications: [], featureFlags: [], coursePricing: [],
 }
 

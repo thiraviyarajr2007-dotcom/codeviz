@@ -1,6 +1,6 @@
 import type { AppState } from './AppContext'
 
-const lists = ['completedLessons', 'completedProblems', 'bookmarkedCourses', 'enrolledCourses'] as const
+const lists = ['completedLessons', 'completedProblems', 'verifiedProblems', 'activityDates', 'bookmarkedCourses', 'enrolledCourses'] as const
 
 export function readGuest(raw: string | null, defaults: AppState) {
   if (raw === null) return { state: defaults, repaired: false }

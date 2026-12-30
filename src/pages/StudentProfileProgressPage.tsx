@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { StudentSidebarLayout } from '../components/StudentSidebarLayout';
 import { ProgressRing } from '../components/ProgressRing';
 import { CourseCertificateModal } from '../components/CourseCertificateModal';
+import { StudyStreakCard } from '../components/StudyStreakCard';
 import { COURSES, getCourseStats } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
 
@@ -168,15 +169,20 @@ export const StudentProfileProgressPage: React.FC = () => {
             </p>
           </div>
           <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 depth-card">
-            <div className="text-xs font-semibold text-on-surface-variant uppercase">Active Applications</div>
-            <div className="text-3xl font-bold text-on-surface mt-2 tabular-nums">
-              {state.applications.length}
+            <div className="text-xs font-semibold text-on-surface-variant uppercase">Verified Problems</div>
+            <div className="text-3xl font-bold text-primary-ink mt-2 tabular-nums">
+              {state.verifiedProblems.length}
             </div>
+            <p className="text-xs text-on-surface-variant mt-1">
+              {state.completedProblems.length} total practiced · {state.applications.length} demo apps
+            </p>
             <Link to="/internships/applications" className="text-xs text-primary-ink font-semibold hover:underline mt-1 inline-block">
               View Application Status →
             </Link>
           </div>
         </section>
+
+        <StudyStreakCard activityDates={state.activityDates} />
 
         <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4 depth-card">
           <h2 className="font-title-sm text-title-sm text-on-surface">Track-by-Track Progress</h2>
@@ -213,7 +219,9 @@ export const StudentProfileProgressPage: React.FC = () => {
         </section>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4 depth-card">
+          <StudyStreakCard activityDates={state.activityDates} />
+
+        <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4 depth-card">
             <div>
               <h2 className="font-title-sm text-title-sm text-on-surface">Backup &amp; Portability</h2>
               <p className="text-xs text-on-surface-variant mt-1">
@@ -253,7 +261,9 @@ export const StudentProfileProgressPage: React.FC = () => {
             )}
           </section>
 
-          <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4 depth-card">
+          <StudyStreakCard activityDates={state.activityDates} />
+
+        <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4 depth-card">
             <div>
               <h2 className="font-title-sm text-title-sm text-on-surface">Reading &amp; Accessibility Preferences</h2>
               <p className="text-xs text-on-surface-variant mt-1">

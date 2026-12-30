@@ -61,7 +61,7 @@ interface LessonWorkspacePageProps {
 }
 
 export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ forceMobile = false }) => {
-  const { state, toggleLessonComplete, toggleProblemComplete, recordQuizAnswer, isFirebaseConfigured } = useAppState();
+  const { state, toggleLessonComplete, toggleProblemComplete, markProblemVerified, recordQuizAnswer, isFirebaseConfigured } = useAppState();
   const [searchParams] = useSearchParams();
   const courseParam = searchParams.get('course');
   const lessonParam = searchParams.get('lesson');
@@ -877,10 +877,22 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                     />
 
                     {(course.slug === 'python' || lesson.codeLanguage === 'python') && (
-                      <PythonCodeRunnerPanel code={pad.value} samples={activeProblem.samples} />
+                      <PythonCodeRunnerPanel
+                        code={pad.value}
+                        samples={activeProblem.samples}
+                        problemId={activeProblem.id}
+                        isVerified={state.verifiedProblems.includes(activeProblem.id)}
+                        onVerified={markProblemVerified}
+                      />
                     )}
                     {(course.slug === 'sql-postgresql' || lesson.codeLanguage === 'sql') && (
-                      <SqlCodeRunnerPanel sql={pad.value} />
+                      <SqlCodeRunnerPanel
+                        sql={pad.value}
+                        problemId={activeProblem.id}
+                        referenceSolution={activeProblem.referenceSolution}
+                        isVerified={state.verifiedProblems.includes(activeProblem.id)}
+                        onVerified={markProblemVerified}
+                      />
                     )}
 
                     <div className="flex flex-wrap gap-2">

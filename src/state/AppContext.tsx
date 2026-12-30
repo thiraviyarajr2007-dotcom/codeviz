@@ -83,6 +83,8 @@ export interface AppState {
   enrolledCourses: string[];
   completedLessons: string[];
   completedProblems: string[];
+  verifiedProblems: string[];
+  activityDates: string[];
   bookmarkedCourses: string[];
   quizAnswers: Record<string, { selectedIndex: number; isCorrect: boolean }>;
   notifications: NotificationItem[];
@@ -109,6 +111,8 @@ const DEFAULT_STATE: AppState = {
     'sql-1',
   ],
   completedProblems: [],
+  verifiedProblems: [],
+  activityDates: [],
   bookmarkedCourses: ['dsa', 'c-pointers'],
   quizAnswers: {},
   notifications: [
@@ -273,6 +277,7 @@ interface AppContextValue {
   signOutDemo: () => Promise<void>;
   toggleLessonComplete: (lessonId: string) => void;
   toggleProblemComplete: (problemId: string) => void;
+  markProblemVerified: (problemId: string) => void;
   enrollCourse: (courseSlug: string) => void;
   toggleBookmarkCourse: (courseSlug: string) => void;
   recordQuizAnswer: (questionId: string, selectedIndex: number, isCorrect: boolean) => void;
@@ -292,9 +297,14 @@ const AppContext = createContext<AppContextValue | null>(null);
 const EMPTY_ACCOUNT_STATE: AppState = {
   ...DEFAULT_STATE,
   user: { name: 'Guest', email: '', handle: '@guest', role: 'student', signedIn: false },
-  enrolledCourses: [], completedLessons: [], completedProblems: [], bookmarkedCourses: [],
+  enrolledCourses: [], completedLessons: [], completedProblems: [], verifiedProblems: [], activityDates: [], bookmarkedCourses: [],
   quizAnswers: {}, notifications: [], applications: [],
 };
+
+function recordToday(dates: string[]): string[] {
+  const today = new Date().toISOString().slice(0, 10);
+  return dates.includes(today) ? dates : [...dates, today];
+}
 
 function makeHandle(name: string): string {
   const clean = name.trim() || 'learner';
@@ -471,6 +481,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       enrolledCourses?: string[];
       completedLessons?: string[];
       completedProblems?: string[];
+      verifiedProblems?: string[];
+      activityDates?: string[];
       bookmarkedCourses?: string[];
       quizAnswers?: Record<string, { selectedIndex: number; isCorrect: boolean }>;
     }
@@ -553,8 +565,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const completedLessons = exists
         ? prev.completedLessons.filter((id) => id !== lessonId)
         : [...prev.completedLessons, lessonId];
-      persistLearningPatch(prev.user.uid, { completedLessons });
-      return { ...prev, completedLessons };
+      const activityDates = exists ? prev.activityDates : recordToday(prev.activityDates);
+      persistLearningPatch(prev.user.uid, { completedLessons, activityDates });
+      return { ...prev, completedLessons, activityDates };
     });
   };
 
@@ -565,8 +578,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const completedProblems = exists
         ? prev.completedProblems.filter((id) => id !== problemId)
         : [...prev.completedProblems, problemId];
-      persistLearningPatch(prev.user.uid, { completedProblems });
-      return { ...prev, completedProblems };
+      const activityDates = exists ? prev.activityDates : recordToday(prev.activityDates);
+      persistLearningPatch(prev.user.uid, { completedProblems, activityDates });
+      return { ...prev, completedProblems, activityDates };
+    });
+  };
+
+  const markProblemVerified = (problemId: string) => {
+    if (!PROBLEM_IDS.has(problemId)) return;
+    setState((prev) => {
+      const verifiedProblems = prev.verifiedProblems.includes(problemId)
+        ? prev.verifiedProblems
+        : [...prev.verifiedProblems, problemId];
+      const completedProblems = prev.completedProblems.includes(problemId)
+        ? prev.completedProblems
+        : [...prev.completedProblems, problemId];
+      const activityDates = recordToday(prev.activityDates);
+      persistLearningPatch(prev.user.uid, { verifiedProblems, completedProblems, activityDates });
+      return { ...prev, verifiedProblems, completedProblems, activityDates };
     });
   };
 
@@ -615,8 +644,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ...prev.quizAnswers,
         [questionId]: { selectedIndex, isCorrect },
       };
-      persistLearningPatch(prev.user.uid, { quizAnswers });
-      return { ...prev, quizAnswers };
+      const activityDates = recordToday(prev.activityDates);
+      persistLearningPatch(prev.user.uid, { quizAnswers, activityDates });
+      return { ...prev, quizAnswers, activityDates };
     });
   };
 
@@ -756,6 +786,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       const nextLessons = parsed.completedLessons.filter((id) => validLessonSet.has(id));
       const nextProblems = parsed.completedProblems.filter((id) => validProblemSet.has(id));
+      const nextVerified = parsed.verifiedProblems.filter((id) => validProblemSet.has(id));
       const nextEnrolled = parsed.enrolledCourses.filter((id) => validCourseSet.has(id));
       const nextBookmarked = parsed.bookmarkedCourses.filter((id) => validCourseSet.has(id));
 
@@ -764,6 +795,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         enrolledCourses: nextEnrolled.length > 0 ? nextEnrolled : prev.enrolledCourses,
         completedLessons: nextLessons,
         completedProblems: nextProblems,
+        verifiedProblems: nextVerified,
+        activityDates: parsed.activityDates,
         bookmarkedCourses: nextBookmarked,
         quizAnswers: parsed.quizAnswers,
       }));
@@ -804,6 +837,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         signOutDemo,
         toggleLessonComplete,
         toggleProblemComplete,
+        markProblemVerified,
         enrollCourse,
         toggleBookmarkCourse,
         recordQuizAnswer,

@@ -10,25 +10,54 @@ import {
 
 export interface SqlCodeRunnerPanelProps {
   sql: string;
+  problemId?: string;
+  referenceSolution?: string;
+  isVerified?: boolean;
+  onVerified?: (problemId: string) => void;
   runner?: typeof runSqlQuery;
   resetter?: typeof resetSqlDatabase;
   canceller?: typeof cancelSqlRun;
 }
 
+function isStandardRunnableSql(referenceSolution?: string): boolean {
+  if (!referenceSolution) return false;
+  const upper = referenceSolution.toUpperCase();
+  if (upper.includes('DO $$') || upper.includes('BEGIN;') || upper.includes('EXPLAIN') || upper.includes('CREATE INDEX')) {
+    return false;
+  }
+  return true;
+}
+
+function normalizeTables(res: SqlRunResult): string {
+  return JSON.stringify(
+    res.tables.map((t) => ({
+      columns: t.columns.map((c) => c.toLowerCase()),
+      rows: t.rows,
+    })),
+  );
+}
+
 export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
   sql,
+  problemId,
+  referenceSolution,
+  isVerified = false,
+  onVerified,
   runner = runSqlQuery,
   resetter = resetSqlDatabase,
   canceller = cancelSqlRun,
 }) => {
   const [status, setStatus] = useState<SqlRunStatus>('idle');
   const [result, setResult] = useState<SqlRunResult | null>(null);
+  const [verifyFeedback, setVerifyFeedback] = useState<{ passed: boolean; message: string } | null>(null);
   const [showSchema, setShowSchema] = useState(false);
 
   const isBusy = status === 'loading' || status === 'running';
+  const canVerify = isStandardRunnableSql(referenceSolution);
 
   const handleRun = async () => {
     if (isBusy) return;
+    setVerifyFeedback(null);
     setStatus('loading');
     const res = await runner(sql, {
       onStatusChange: (next) => setStatus(next),
@@ -37,8 +66,54 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
     setStatus(res.status);
   };
 
+  const handleVerifyQuery = async () => {
+    if (isBusy || !referenceSolution || !canVerify) return;
+    setVerifyFeedback(null);
+    setStatus('loading');
+
+    await resetter({ onStatusChange: (next) => setStatus(next) });
+    const userRes = await runner(sql, { onStatusChange: (next) => setStatus(next) });
+    setResult(userRes);
+
+    if (userRes.status !== 'success') {
+      setStatus(userRes.status);
+      setVerifyFeedback({
+        passed: false,
+        message: userRes.error || 'Query failed to execute.',
+      });
+      return;
+    }
+
+    await resetter({ onStatusChange: (next) => setStatus(next) });
+    const refRes = await runner(referenceSolution, { onStatusChange: (next) => setStatus(next) });
+    setStatus(userRes.status);
+
+    if (refRes.status !== 'success') {
+      setVerifyFeedback({
+        passed: false,
+        message: 'Reference query could not be compared in SQLite WASM.',
+      });
+      return;
+    }
+
+    const matched = normalizeTables(userRes) === normalizeTables(refRes);
+    if (matched) {
+      setVerifyFeedback({
+        passed: true,
+        message: 'Query output matches expected result!',
+      });
+      if (problemId && onVerified) onVerified(problemId);
+    } else {
+      setVerifyFeedback({
+        passed: false,
+        message: `Mismatch: your query returned ${userRes.tables[0]?.rows.length ?? 0} rows, expected ${refRes.tables[0]?.rows.length ?? 0} rows with matching columns.`,
+      });
+    }
+  };
+
   const handleResetDb = async () => {
     if (isBusy) return;
+    setVerifyFeedback(null);
     setStatus('loading');
     const res = await resetter({
       onStatusChange: (next) => setStatus(next),
@@ -54,6 +129,7 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
 
   const handleClear = () => {
     setResult(null);
+    setVerifyFeedback(null);
     setStatus('idle');
   };
 
@@ -82,9 +158,10 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
   })();
 
   const chipTone = (() => {
+    if (isVerified || verifyFeedback?.passed || status === 'success') {
+      return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+    }
     switch (status) {
-      case 'success':
-        return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
       case 'error':
       case 'timeout':
         return 'bg-error-container text-on-error-container border-error/30';
@@ -108,6 +185,20 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
           >
             Run SQL
           </button>
+          {canVerify ? (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={handleVerifyQuery}
+              className="px-3.5 py-2 min-h-[40px] rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold hover:opacity-90 disabled:opacity-50 active:scale-[0.97] transition-transform duration-100"
+            >
+              Verify Query
+            </button>
+          ) : referenceSolution ? (
+            <span className="px-2.5 py-1 rounded-full border border-outline-variant bg-surface-container text-[11px] font-semibold text-on-surface-variant">
+              Guided PostgreSQL Walkthrough
+            </span>
+          ) : null}
           <button
             type="button"
             disabled={isBusy}
@@ -133,7 +224,7 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
               Stop
             </button>
           )}
-          {result && !isBusy && (
+          {(result || verifyFeedback) && !isBusy && (
             <button
               type="button"
               onClick={handleClear}
@@ -144,14 +235,34 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
           )}
         </div>
 
-        <span
-          role="status"
-          aria-live="polite"
-          className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold tabular-nums ${chipTone}`}
-        >
-          {statusLabel}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {isVerified && (
+            <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
+              Verified Passed
+            </span>
+          )}
+          <span
+            role="status"
+            aria-live="polite"
+            className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold tabular-nums ${chipTone}`}
+          >
+            {statusLabel}
+          </span>
+        </div>
       </div>
+
+      {verifyFeedback && (
+        <div
+          role={verifyFeedback.passed ? 'status' : 'alert'}
+          className={`rounded-lg border p-3 text-xs font-semibold ${
+            verifyFeedback.passed
+              ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200'
+              : 'border-error/30 bg-error-container/80 text-on-error-container'
+          }`}
+        >
+          {verifyFeedback.message}
+        </div>
+      )}
 
       {showSchema && (
         <div className="rounded-lg border border-outline-variant bg-surface-container-low p-3 space-y-2">

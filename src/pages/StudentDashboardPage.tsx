@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { DashboardView, Icon, type NavItem } from '../codeviz-six/CodeVizViews';
+import { StudyStreakCard } from '../components/StudyStreakCard';
 import { chrome, labs } from '../codeviz-six/adapters';
 import { COURSES, QUIZ_QUESTIONS, getContinueLesson, getCourseStats } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
@@ -37,6 +38,7 @@ export const StudentDashboardPage: React.FC = () => {
     secondary={secondary} completed={completed} total={total} nextTitle={course.title} nextSymbol={course.icon}
     workspaceMenu={<Link to="/my-learning" aria-label="Open student workspace" className="cv6-icon-button"><Icon name="chevron" size={18} /></Link>}
     profileMenu={<Link to="/profile" aria-label="Open profile" className="cv6-icon-button"><Icon name="chevron" size={18} /></Link>}
+    streakSlot={<StudyStreakCard activityDates={state.activityDates} compact />}
     continueAction={{ label: `Continue: ${lesson?.title || 'Pick a lesson'}`, href: lesson?.route || '/workspace' }}
     stats={[
       { label: 'Enrolled courses', value: state.enrolledCourses.length, icon: 'layers', action: { label: 'My Learning ', href: '/my-learning' } },

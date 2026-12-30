@@ -48,7 +48,7 @@ export const LessonWorkspacePage: React.FC<{forceMobile?: boolean}> = ({forceMob
 
 const AliasingLesson = () => {
   const navigate = useNavigate();
-  const {state,toggleLessonComplete,toggleProblemComplete,recordQuizAnswer,isFirebaseConfigured} = useAppState();
+  const {state,toggleLessonComplete,toggleProblemComplete,markProblemVerified,recordQuizAnswer,isFirebaseConfigured} = useAppState();
   const course = COURSES.find(item=>item.slug==='python')!;
   const lesson = getOrderedCourseLessons(course).find(item=>item.id==='py-3')!;
   const module = course.modules.find(item=>item.id===lesson.moduleId)!;
@@ -140,7 +140,7 @@ const AliasingLesson = () => {
     practiceIndex={practiceIndex} setPracticeIndex={setPracticeIndex}
     scratchpad={{value:pad.value,onChange:pad.change,reset:pad.reset}}
     executionNotice={<>{pad.undo && <button type="button" onClick={pad.undo}>Undo reset</button>}{pad.failed && <p role="alert">Draft storage unavailable. Copy your work before leaving.</p>}<strong>Browser Python Sandbox (Pyodide):</strong> Runs locally in your browser via WebAssembly (5s timeout). First run loads the Python runtime.</>}
-    executionControls={activeProblem&&<div className="space-y-3"><PythonCodeRunnerPanel code={pad.value} samples={activeProblem.samples}/><label className="inline-flex items-center gap-2"><input type="checkbox" checked={state.completedProblems.includes(activeProblem.id)} onChange={()=>toggleProblemComplete(activeProblem.id)}/> I practiced this problem</label></div>}
+    executionControls={activeProblem&&<div className="space-y-3"><PythonCodeRunnerPanel code={pad.value} samples={activeProblem.samples} problemId={activeProblem.id} isVerified={state.verifiedProblems.includes(activeProblem.id)} onVerified={markProblemVerified}/><label className="inline-flex items-center gap-2"><input type="checkbox" checked={state.completedProblems.includes(activeProblem.id)} onChange={()=>toggleProblemComplete(activeProblem.id)}/> I practiced this problem</label></div>}
     />
     <section className="cv6-container flex flex-col gap-6 py-8" aria-label="Lesson study resources">
       <details className="cv6-accordion" open>

@@ -28,7 +28,7 @@ describe('Configured account isolation', () => {
     await waitFor(() => expect(mocks.callback).toBeTypeOf('function'));
     await act(async () => { await mocks.callback!(user('alice')); });
     fireEvent.click(screen.getByText('Complete'));
-    await waitFor(() => expect(mocks.save).toHaveBeenCalledWith('alice', { completedProblems: ['sql-prob-3'] }));
+    await waitFor(() => expect(mocks.save).toHaveBeenCalledWith('alice', expect.objectContaining({ completedProblems: ['sql-prob-3'] })));
     fireEvent.click(screen.getByText('Reset demo'));
     expect(screen.getByTestId('state')).toHaveTextContent('alice');
     await act(async () => { await mocks.callback!(null); });

@@ -90,6 +90,7 @@ export const InternshipOpportunitiesPage: React.FC = () => {
             const completedLessonsCount = prerequisites.filter((lesson) => state.completedLessons.includes(lesson.id)).length;
             const correctQuizzesCount = checks.filter((question) => state.quizAnswers[question.id]?.isCorrect).length;
             const completedProblemsCount = practice.filter((problem) => state.completedProblems.includes(problem.id)).length;
+            const verifiedProblemsCount = practice.filter((problem) => state.verifiedProblems.includes(problem.id)).length;
             const totalEvidence = prerequisites.length + checks.length + practice.length;
             const earnedEvidence = completedLessonsCount + correctQuizzesCount + completedProblemsCount;
             const readinessPct = totalEvidence > 0 ? Math.round((earnedEvidence / totalEvidence) * 100) : 0;
@@ -172,7 +173,7 @@ export const InternshipOpportunitiesPage: React.FC = () => {
                     {courses.length ? <>
                       <p>{completedLessonsCount}/{prerequisites.length} lessons marked complete (self-reported).</p>
                       <p>{correctQuizzesCount}/{checks.length} quiz questions answered correctly.</p>
-                      <p>{completedProblemsCount}/{practice.length} practice problems marked complete (self-reported).</p>
+                      <p>{completedProblemsCount}/{practice.length} practice problems marked complete ({verifiedProblemsCount} auto-verified).</p>
                       <p>Project requirement: build and explain an original project using these skills. Project review is unavailable.</p>
                       {courses.map(course => <Link key={course.slug} className="block text-primary-ink underline" to={`/courses/${course.slug}`}>Review {course.title} prerequisites</Link>)}
                     </> : <p>React and TypeScript prerequisites are not covered by the current curriculum.</p>}

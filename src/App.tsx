@@ -7,6 +7,7 @@ import { StudentSidebarLayout } from './components/StudentSidebarLayout';
 import { AdminSidebarLayout } from './components/AdminSidebarLayout';
 import { AppProvider } from './state/AppContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { CommandPalette } from './components/CommandPalette';
 import { LandingPage } from './pages/LandingPage';
 
 const AllCoursesPage = lazy(() => import('./pages/AllCoursesPage').then((m) => ({ default: m.AllCoursesPage })));
@@ -245,6 +246,7 @@ export const App: React.FC = () => {
     <ThemeProvider>
       <AppProvider>
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <CommandPalette />
           <PageBoundary><AppRoutes /></PageBoundary>
         </BrowserRouter>
       </AppProvider>

@@ -5,30 +5,42 @@ import {
   type PythonRunResult,
   type PythonRunStatus,
 } from '../lib/pythonRunner';
+import { gradePythonProblem, type PythonGradeSummary } from '../lib/pythonGrader';
 import type { CodingProblemSample } from '../data/curriculumTypes';
 
 export interface PythonCodeRunnerPanelProps {
   code: string;
   samples?: CodingProblemSample[];
+  problemId?: string;
+  isVerified?: boolean;
+  onVerified?: (problemId: string) => void;
   runner?: typeof runPythonCode;
   canceller?: typeof cancelPythonRun;
+  grader?: typeof gradePythonProblem;
 }
 
 export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
   code,
   samples,
+  problemId,
+  isVerified = false,
+  onVerified,
   runner = runPythonCode,
   canceller = cancelPythonRun,
+  grader = gradePythonProblem,
 }) => {
   const [status, setStatus] = useState<PythonRunStatus>('idle');
   const [result, setResult] = useState<PythonRunResult | null>(null);
+  const [gradeSummary, setGradeSummary] = useState<PythonGradeSummary | null>(null);
+  const [verifying, setVerifying] = useState(false);
   const [ranWithSample, setRanWithSample] = useState(false);
 
-  const isBusy = status === 'loading' || status === 'running';
+  const isBusy = status === 'loading' || status === 'running' || verifying;
   const primarySample = samples && samples.length > 0 ? samples[0] : undefined;
 
   const execute = async (stdin?: string) => {
     if (isBusy) return;
+    setGradeSummary(null);
     setRanWithSample(Boolean(stdin !== undefined));
     setStatus('loading');
     const res = await runner(code, {
@@ -39,18 +51,42 @@ export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
     setStatus(res.status);
   };
 
+  const handleVerify = async () => {
+    if (isBusy || !samples || samples.length === 0) return;
+    setVerifying(true);
+    setStatus('running');
+    try {
+      const summary = await grader(code, samples, runner);
+      setGradeSummary(summary);
+      setStatus(summary.passedAll ? 'success' : 'error');
+      if (summary.passedAll && problemId && onVerified) {
+        onVerified(problemId);
+      }
+    } finally {
+      setVerifying(false);
+    }
+  };
+
   const handleStop = () => {
     canceller();
+    setVerifying(false);
     setStatus('cancelled');
   };
 
   const handleClear = () => {
     setResult(null);
+    setGradeSummary(null);
     setRanWithSample(false);
     setStatus('idle');
   };
 
   const statusLabel = (() => {
+    if (verifying) return 'Verifying samples...';
+    if (gradeSummary) {
+      return gradeSummary.passedAll
+        ? `Verified (${gradeSummary.passedCount}/${gradeSummary.totalCount} samples)`
+        : `${gradeSummary.passedCount}/${gradeSummary.totalCount} samples passed`;
+    }
     switch (status) {
       case 'loading':
         return 'Loading Python runtime...';
@@ -70,9 +106,10 @@ export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
   })();
 
   const chipTone = (() => {
+    if (isVerified || gradeSummary?.passedAll || status === 'success') {
+      return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+    }
     switch (status) {
-      case 'success':
-        return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
       case 'error':
       case 'timeout':
         return 'bg-error-container text-on-error-container border-error/30';
@@ -96,6 +133,16 @@ export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
           >
             Run Python
           </button>
+          {samples && samples.length > 0 && (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={handleVerify}
+              className="px-3.5 py-2 min-h-[40px] rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold hover:opacity-90 disabled:opacity-50 active:scale-[0.97] transition-transform duration-100"
+            >
+              Verify Solution
+            </button>
+          )}
           {primarySample && primarySample.input && (
             <button
               type="button"
@@ -115,7 +162,7 @@ export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
               Stop
             </button>
           )}
-          {result && !isBusy && (
+          {(result || gradeSummary) && !isBusy && (
             <button
               type="button"
               onClick={handleClear}
@@ -126,14 +173,51 @@ export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
           )}
         </div>
 
-        <span
-          role="status"
-          aria-live="polite"
-          className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold tabular-nums ${chipTone}`}
-        >
-          {statusLabel}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {isVerified && (
+            <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
+              Verified Passed
+            </span>
+          )}
+          <span
+            role="status"
+            aria-live="polite"
+            className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold tabular-nums ${chipTone}`}
+          >
+            {statusLabel}
+          </span>
+        </div>
       </div>
+
+      {gradeSummary && (
+        <div className="space-y-2 rounded-lg border border-outline-variant bg-surface-container-low p-3 text-xs">
+          <div className="font-semibold text-on-surface">
+            Sample Verification ({gradeSummary.passedCount} / {gradeSummary.totalCount} passed)
+          </div>
+          <div className="space-y-1.5">
+            {gradeSummary.results.map((r) => (
+              <div
+                key={r.index}
+                className={`rounded border p-2 font-mono ${
+                  r.passed
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+                    : 'border-error/30 bg-error-container/70 text-on-error-container'
+                }`}
+              >
+                <div className="font-semibold">
+                  Sample {r.index + 1}: {r.passed ? 'PASS' : 'FAIL'}
+                </div>
+                {!r.passed && (
+                  <div className="mt-1 space-y-0.5 text-[11px]">
+                    <div>Expected: {r.expected || '(empty)'}</div>
+                    <div>Actual: {r.actual || '(empty)'}</div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {result && (
         <div className="space-y-2">

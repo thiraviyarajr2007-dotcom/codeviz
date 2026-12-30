@@ -6,6 +6,8 @@ export interface UserLearningDoc {
   enrolledCourses: string[];
   completedLessons: string[];
   completedProblems: string[];
+  verifiedProblems?: string[];
+  activityDates?: string[];
   bookmarkedCourses: string[];
   quizAnswers: Record<string, { selectedIndex: number; isCorrect: boolean }>;
   updatedAt?: unknown;

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
+import { openCommandPalette } from './CommandPalette';
 import { useAppState } from '../state/AppContext';
 import { useOptionalTheme } from '../state/ThemeContext';
 
@@ -74,6 +75,15 @@ export const PublicNavbar: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label="Search (Ctrl+K)"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors shrink-0"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">search</span>
+            <span>Search (Ctrl+K)</span>
+          </button>
           <button
             type="button"
             onClick={toggleTheme}

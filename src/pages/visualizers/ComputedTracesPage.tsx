@@ -33,7 +33,6 @@ interface SimConfig {
   filename: string;
   modeLabel: string;
   codeLines: string[];
-  buildSteps: () => SimStep[];
   Diagram: React.FC<{ step: SimStep }>;
 }
 
@@ -73,7 +72,6 @@ const SIMS: SimConfig[] = [
       '    if i >= k - 1: out.append(arr[dq[0]])',
       '  return out',
     ],
-    buildSteps: () => buildMonotonicDequeSteps(DEQUE_INPUT, DEQUE_K),
     Diagram: (props) => <DequeDiagram step={props.step as MonotonicDequeStep} />,
   },
   {
@@ -94,7 +92,6 @@ const SIMS: SimConfig[] = [
       '  if bf < -1: return rotate_left(rotate_right(node.right))',
       '  return node',
     ],
-    buildSteps: () => buildAvlSteps(AVL_VALUES),
     Diagram: (props) => <AvlDiagram step={props.step as AvlSimStep} />,
   },
   {
@@ -117,7 +114,6 @@ const SIMS: SimConfig[] = [
       '  if leaf: tree[idx] = val',
       '  else: update child; tree[idx] = left + right',
     ],
-    buildSteps: () => buildSegmentTreeSteps(SEG_ARRAY, SEG_OPS),
     Diagram: (props) => <SegmentTreeDiagram step={props.step as SegmentTreeStep} />,
   },
   {
@@ -139,7 +135,6 @@ const SIMS: SimConfig[] = [
       '  parent[rb] = ra',
       '  if rank[ra] == rank[rb]: rank[ra] += 1',
     ],
-    buildSteps: () => buildDsuSteps(5, DSU_OPS),
     Diagram: (props) => <DsuDiagram step={props.step as DsuSimStep} />,
   },
   {
@@ -159,19 +154,23 @@ const SIMS: SimConfig[] = [
       '  ROWS BETWEEN UNBOUNDED PRECEDING',
       '           AND CURRENT ROW)',
     ],
-    buildSteps: () => buildSqlWindowSteps(DEFAULT_WINDOW_ROWS, 'unbounded'),
     Diagram: (props) => <SqlWindowDiagram step={props.step as SqlWindowStep} />,
   },
 ];
 
 const SIM_IDS = new Set(SIMS.map((s) => s.id));
 
-/**
- * Computed-trace playground for the five hard topics. Each simulator is a pure
- * step builder in src/simulators/; this page only owns playback state and picks
- * which trace + diagram to render. Not yet routed — lessons consume the same
- * builders through build*Spec() -> TraceEngineViewer.
- */
+function parseIntList(raw: string): number[] | null {
+  const parts = raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return null;
+  const nums = parts.map(Number);
+  if (nums.some((n) => !Number.isInteger(n))) return null;
+  return nums;
+}
+
 export const ComputedTracesPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const sharedSim = searchParams.get('sim');
@@ -186,18 +185,121 @@ export const ComputedTracesPage: React.FC = () => {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
 
+  // Custom inputs for parameterizable simulators
+  const [dequeArr, setDequeArr] = useState<number[]>(DEQUE_INPUT);
+  const [dequeK, setDequeK] = useState<number>(DEQUE_K);
+  const [dequeArrText, setDequeArrText] = useState(DEQUE_INPUT.join(', '));
+  const [dequeKText, setDequeKText] = useState(String(DEQUE_K));
+
+  const [avlVals, setAvlVals] = useState<number[]>(AVL_VALUES);
+  const [avlText, setAvlText] = useState(AVL_VALUES.join(', '));
+
+  const [segArr, setSegArr] = useState<number[]>(SEG_ARRAY);
+  const [segOps, setSegOps] = useState<typeof SEG_OPS | { type: 'query'; l: number; r: number }[]>(SEG_OPS);
+  const [segArrText, setSegArrText] = useState(SEG_ARRAY.join(', '));
+  const [segLText, setSegLText] = useState('1');
+  const [segRText, setSegRText] = useState('4');
+
+  const [inputError, setInputError] = useState('');
+
   const sim = SIMS.find((s) => s.id === simId)!;
-  const steps = useMemo(() => sim.buildSteps(), [sim]);
+
+  const steps: SimStep[] = useMemo(() => {
+    switch (simId) {
+      case 'monotonic-deque':
+        return buildMonotonicDequeSteps(dequeArr, dequeK);
+      case 'avl-tree':
+        return buildAvlSteps(avlVals);
+      case 'segment-tree':
+        return buildSegmentTreeSteps(segArr, segOps);
+      case 'disjoint-set':
+        return buildDsuSteps(5, DSU_OPS);
+      case 'sql-window':
+      default:
+        return buildSqlWindowSteps(DEFAULT_WINDOW_ROWS, 'unbounded');
+    }
+  }, [simId, dequeArr, dequeK, avlVals, segArr, segOps]);
+
   const safeIdx = Math.min(stepIndex, steps.length - 1);
   const step = steps[safeIdx];
 
   const selectSim = (id: string) => {
     setPlaying(false);
     setSimId(id);
+    setInputError('');
     setStepIndex(0);
   };
 
+  const applyCustomInput = (e: React.FormEvent) => {
+    e.preventDefault();
+    setInputError('');
+
+    if (simId === 'avl-tree') {
+      const nums = parseIntList(avlText);
+      if (!nums || nums.length < 3 || nums.length > 9 || nums.some((n) => n < 1 || n > 99) || new Set(nums).size !== nums.length) {
+        setInputError('Enter 3 to 9 unique integers between 1 and 99.');
+        return;
+      }
+      setPlaying(false);
+      setAvlVals(nums);
+      setStepIndex(0);
+    } else if (simId === 'monotonic-deque') {
+      const nums = parseIntList(dequeArrText);
+      const k = Number(dequeKText.trim());
+      if (!nums || nums.length < 3 || nums.length > 10 || nums.some((n) => n < -99 || n > 99)) {
+        setInputError('Enter 3 to 10 integers between -99 and 99.');
+        return;
+      }
+      if (!Number.isInteger(k) || k < 1 || k > nums.length) {
+        setInputError(`Window size k must be an integer from 1 to ${nums.length}.`);
+        return;
+      }
+      setPlaying(false);
+      setDequeArr(nums);
+      setDequeK(k);
+      setStepIndex(0);
+    } else if (simId === 'segment-tree') {
+      const nums = parseIntList(segArrText);
+      const l = Number(segLText.trim());
+      const r = Number(segRText.trim());
+      if (!nums || nums.length < 2 || nums.length > 8 || nums.some((n) => n < 0 || n > 99)) {
+        setInputError('Enter 2 to 8 integers between 0 and 99.');
+        return;
+      }
+      if (!Number.isInteger(l) || !Number.isInteger(r) || l < 0 || r > nums.length || l >= r) {
+        setInputError(`Range [L, R) must satisfy 0 <= L < R <= ${nums.length}.`);
+        return;
+      }
+      setPlaying(false);
+      setSegArr(nums);
+      setSegOps([{ type: 'query', l, r }]);
+      setStepIndex(0);
+    }
+  };
+
+  const resetCustomInput = () => {
+    setPlaying(false);
+    setInputError('');
+    setStepIndex(0);
+    if (simId === 'avl-tree') {
+      setAvlVals(AVL_VALUES);
+      setAvlText(AVL_VALUES.join(', '));
+    } else if (simId === 'monotonic-deque') {
+      setDequeArr(DEQUE_INPUT);
+      setDequeK(DEQUE_K);
+      setDequeArrText(DEQUE_INPUT.join(', '));
+      setDequeKText(String(DEQUE_K));
+    } else if (simId === 'segment-tree') {
+      setSegArr(SEG_ARRAY);
+      setSegOps(SEG_OPS);
+      setSegArrText(SEG_ARRAY.join(', '));
+      setSegLText('1');
+      setSegRText('4');
+    }
+  };
+
   const Diagram = sim.Diagram;
+  const hasCustomInputs = simId === 'avl-tree' || simId === 'monotonic-deque' || simId === 'segment-tree';
 
   return (
     <VisualizerShell
@@ -238,7 +340,111 @@ export const ComputedTracesPage: React.FC = () => {
         </div>
       }
     >
-      <Diagram step={step} />
+      <div className="space-y-4">
+        {hasCustomInputs && (
+          <form
+            onSubmit={applyCustomInput}
+            className="rounded-xl border border-outline-variant bg-surface-container-low p-3.5 flex flex-wrap items-end gap-3 text-xs"
+          >
+            {simId === 'avl-tree' && (
+              <label className="flex flex-col gap-1">
+                <span className="font-semibold text-on-surface-variant">AVL Keys (3–9 unique, 1–99)</span>
+                <input
+                  type="text"
+                  aria-label="AVL custom keys"
+                  value={avlText}
+                  onChange={(e) => setAvlText(e.target.value)}
+                  className="w-56 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2.5 py-1.5"
+                />
+              </label>
+            )}
+
+            {simId === 'monotonic-deque' && (
+              <>
+                <label className="flex flex-col gap-1">
+                  <span className="font-semibold text-on-surface-variant">Array (3–10 ints, -99..99)</span>
+                  <input
+                    type="text"
+                    aria-label="Deque array values"
+                    value={dequeArrText}
+                    onChange={(e) => setDequeArrText(e.target.value)}
+                    className="w-56 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2.5 py-1.5"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-semibold text-on-surface-variant">Window k</span>
+                  <input
+                    type="number"
+                    aria-label="Window size k"
+                    value={dequeKText}
+                    onChange={(e) => setDequeKText(e.target.value)}
+                    className="w-16 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2.5 py-1.5 text-center"
+                  />
+                </label>
+              </>
+            )}
+
+            {simId === 'segment-tree' && (
+              <>
+                <label className="flex flex-col gap-1">
+                  <span className="font-semibold text-on-surface-variant">Array (2–8 ints, 0–99)</span>
+                  <input
+                    type="text"
+                    aria-label="Segment tree array"
+                    value={segArrText}
+                    onChange={(e) => setSegArrText(e.target.value)}
+                    className="w-48 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2.5 py-1.5"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-semibold text-on-surface-variant">Query L</span>
+                  <input
+                    type="number"
+                    aria-label="Query L"
+                    value={segLText}
+                    onChange={(e) => setSegLText(e.target.value)}
+                    className="w-14 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2 py-1.5 text-center"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-semibold text-on-surface-variant">Query R</span>
+                  <input
+                    type="number"
+                    aria-label="Query R"
+                    value={segRText}
+                    onChange={(e) => setSegRText(e.target.value)}
+                    className="w-14 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2 py-1.5 text-center"
+                  />
+                </label>
+              </>
+            )}
+
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-semibold hover:bg-primary"
+              >
+                Apply Input
+              </button>
+              <button
+                type="button"
+                onClick={resetCustomInput}
+                className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-semibold hover:bg-surface-container"
+              >
+                Reset Input
+              </button>
+            </div>
+
+            {inputError && (
+              <span role="alert" className="w-full text-xs font-medium text-error">
+                {inputError}
+              </span>
+            )}
+          </form>
+        )}
+
+        <Diagram step={step} />
+      </div>
     </VisualizerShell>
   );
 };
