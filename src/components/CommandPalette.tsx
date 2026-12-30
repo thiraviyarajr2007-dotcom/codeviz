@@ -153,7 +153,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ controlledOpen, 
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return allItems.slice(0, 12);
+    if (!q) {
+      return allItems.filter(
+        (item) => item.category === 'Action' || item.category === 'Visualizer' || item.category === 'Course'
+      );
+    }
     return allItems
       .filter(
         (item) =>

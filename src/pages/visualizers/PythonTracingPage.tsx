@@ -88,7 +88,7 @@ export const PythonTracingPage: React.FC = () => {
       codeLines={activeLines}
       activeLine={step.activeLine}
       explanation={step.note}
-      modeLabel={customMode ? 'Live Python Trace (sys.settrace)' : 'Curated Interactive Simulation'}
+      modeLabel={customMode ? 'Live Browser Trace (Pyodide)' : 'Curated Interactive Simulation'}
       extraControls={
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 bg-surface-container p-1 rounded-lg">
@@ -149,7 +149,7 @@ export const PythonTracingPage: React.FC = () => {
                   : traceStatus === 'running'
                     ? 'Tracing...'
                     : traceStatus === 'ready'
-                      ? `Traced ${customSteps.length} steps`
+                      ? `Traced ${customSteps.length} ${customSteps.length === 1 ? 'step' : 'steps'}`
                       : traceStatus === 'error'
                         ? 'Trace error'
                         : 'Ready'}
@@ -209,18 +209,30 @@ export const PythonTracingPage: React.FC = () => {
             ))}
           </section>
         )}
-        {Object.keys(step.state).length > 0 && (
-          <dl className="grid grid-cols-2 gap-2">
-            {Object.entries(step.state).map(([key, value]) => (
-              <div key={key} className="rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
-                <dt className="font-mono text-sm text-on-surface-variant">{key}</dt><dd className="font-mono text-xl font-semibold">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        <div className="rounded-xl bg-inverse-surface p-4 text-inverse-on-surface">
+        {(() => {
+          const listNames = new Set(step.lists?.flatMap((l) => l.names) ?? []);
+          const visibleStateEntries = Object.entries(step.state).filter(
+            ([key]) => !customMode || !listNames.has(key)
+          );
+          if (visibleStateEntries.length === 0) return null;
+          return (
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {visibleStateEntries.map(([key, value]) => (
+                <div key={key} className="min-w-0 overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
+                  <dt className="font-mono text-sm text-on-surface-variant truncate">{key}</dt>
+                  <dd className="font-mono text-lg sm:text-xl font-semibold break-all overflow-x-auto max-w-full">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          );
+        })()}
+        <div className="min-w-0 overflow-hidden rounded-xl bg-inverse-surface p-4 text-inverse-on-surface">
           <div className="text-xs uppercase opacity-75">Printed output</div>
-          <pre className="mt-1 font-mono text-sm">{step.output || '(nothing printed yet)'}</pre>
+          <pre className="mt-1 font-mono text-sm whitespace-pre-wrap break-all overflow-x-auto max-w-full">
+            {step.output || '(nothing printed yet)'}
+          </pre>
         </div>
       </div>
     </VisualizerShell>

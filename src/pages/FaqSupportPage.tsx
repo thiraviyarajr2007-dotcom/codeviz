@@ -178,17 +178,24 @@ export const FaqSupportPage: React.FC = () => {
                   className="w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant text-sm"
                 />
               </div>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-5 py-2.5 rounded-lg bg-primary-container text-on-primary text-sm font-semibold hover:bg-primary disabled:opacity-60"
-              >
-                {submitting
-                  ? 'Sending...'
-                  : isFirebaseConfigured
-                  ? 'Submit Support Request'
-                  : 'Preview Support Request'}
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="px-5 py-2.5 rounded-lg bg-primary-container text-on-primary text-sm font-semibold hover:bg-primary disabled:opacity-60"
+                >
+                  {submitting
+                    ? 'Sending...'
+                    : isFirebaseConfigured
+                    ? 'Submit Support Request'
+                    : 'Preview Support Request'}
+                </button>
+                {!isFirebaseConfigured && (
+                  <span className="text-[11px] text-on-surface-variant">
+                    Local demo only — validates inputs here without sending tickets to a server.
+                  </span>
+                )}
+              </div>
             </form>
           )}
           </section>

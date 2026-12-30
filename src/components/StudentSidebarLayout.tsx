@@ -152,18 +152,6 @@ export const StudentSidebarLayout: React.FC<StudentSidebarLayoutProps> = ({ chil
               <span aria-hidden="true" className="material-symbols-outlined text-[18px]">explore</span>
               <span>Browse Catalog</span>
             </Link>
-            <Link
-              to="/pricing"
-              className="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
-            >
-              <span className="flex items-center gap-3">
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">payments</span>
-                <span>Future Plans</span>
-              </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-semibold">
-                Inactive
-              </span>
-            </Link>
             {showAdminLink && (
               <Link
                 to="/admin"

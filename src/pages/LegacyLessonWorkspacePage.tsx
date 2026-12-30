@@ -1,10 +1,14 @@
 import { useScratchpad } from '../lib/useScratchpad';
 import { CodeEditor } from '../components/CodeEditor';
+import { GlossaryPanel } from '../components/GlossaryPanel';
+import { StudyGuideView } from '../components/StudyGuideView';
 import { PythonCodeRunnerPanel } from '../components/PythonCodeRunnerPanel';
 import { SqlCodeRunnerPanel } from '../components/SqlCodeRunnerPanel';
 import { Icon } from '../codeviz-six/CodeVizViews';
-﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import type { GlossaryTrackSlug } from '../data/glossary';
+import type { StudyGuideTrackSlug } from '../data/studyGuides';
 import { BrandLogo } from '../components/BrandLogo';
 import { TraceEngineViewer } from '../components/TraceEngineViewer';
 import { COURSES, getOrderedCourseLessons } from '../data/catalog';
@@ -63,6 +67,7 @@ interface LessonWorkspacePageProps {
 
 export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ forceMobile = false }) => {
   const { state, toggleLessonComplete, toggleProblemComplete, markProblemVerified, recordQuizAnswer, isFirebaseConfigured } = useAppState();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const courseParam = searchParams.get('course');
   const lessonParam = searchParams.get('lesson');
@@ -401,6 +406,40 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
           </div>
         </div>
 
+        {/* Recommended Beginner Path */}
+        <nav
+          aria-label="Recommended learning path"
+          className="px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant flex flex-wrap items-center gap-x-2 gap-y-1"
+        >
+          <strong className="text-on-surface">Recommended Path:</strong>
+          <span>1. Read concept</span>
+          <span aria-hidden="true">→</span>
+          <span>2. Step trace</span>
+          <span aria-hidden="true">→</span>
+          <span className={savedCheck?.isCorrect ? 'font-semibold text-emerald-700 dark:text-emerald-300' : ''}>
+            3. Quick Check{savedCheck?.isCorrect ? ' ✓' : ''}
+          </span>
+          {activeProblem && (
+            <>
+              <span aria-hidden="true">→</span>
+              <span
+                className={
+                  state.verifiedProblems.includes(activeProblem.id) || state.completedProblems.includes(activeProblem.id)
+                    ? 'font-semibold text-emerald-700 dark:text-emerald-300'
+                    : ''
+                }
+              >
+                4. Solve &amp; verify
+                {state.verifiedProblems.includes(activeProblem.id) || state.completedProblems.includes(activeProblem.id) ? ' ✓' : ''}
+              </span>
+            </>
+          )}
+          <span aria-hidden="true">→</span>
+          <span className={isCompleted ? 'font-semibold text-emerald-700 dark:text-emerald-300' : ''}>
+            {activeProblem ? '5.' : '4.'} Mark complete{isCompleted ? ' ✓' : ''}
+          </span>
+        </nav>
+
         <WorkspaceViewPicker<WorkspacePane> label="Workspace pane" options={workspacePanes} value={mobileTab}
           onChange={setMobileTab} className={forceMobile ? 'block' : 'md:hidden'} />
         {!forceMobile && <WorkspaceViewPicker<WorkspaceFocus> label="Workspace focus" options={workspaceFocusModes}
@@ -505,7 +544,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
         <div className={forceMobile ? 'grid grid-cols-1 gap-5 w-full min-w-0' : 'grid grid-cols-1 gap-5 md:grid-cols-12 w-full min-w-0'}>
           {/* Code & Progressive Disclosure Notes Pane */}
           <section
-            className={`${mobileTab !== 'canvas' ? 'block' : 'hidden'} ${forceMobile ? 'w-full min-w-0' : focus === 'canvas' ? 'md:hidden' : focus === 'code' ? 'md:block md:col-span-12 w-full min-w-0' : 'md:block md:col-span-5 w-full min-w-0'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card`}
+            className={`${mobileTab !== 'canvas' ? 'block' : 'hidden'} ${forceMobile ? 'w-full min-w-0' : focus === 'canvas' ? 'md:hidden' : focus === 'code' ? 'md:block md:col-span-12 w-full min-w-0' : 'md:block md:col-span-5 w-full min-w-0'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 sm:p-5 space-y-4 depth-card`}
           >
             <div className={mobileTab === 'code' ? 'block' : forceMobile ? 'hidden' : 'hidden md:block'}>
             <div className="flex items-center justify-between">
@@ -695,7 +734,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             ref={canvasRef}
             tabIndex={-1}
             aria-label="Lesson visualization"
-            className={`${mobileTab === 'canvas' ? 'block' : 'hidden'} ${forceMobile ? 'w-full min-w-0' : focus === 'code' ? 'md:hidden' : focus === 'canvas' ? 'md:block md:col-span-12 w-full min-w-0' : 'md:block md:col-span-7 w-full min-w-0'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card`}
+            className={`${mobileTab === 'canvas' ? 'block' : 'hidden'} ${forceMobile ? 'w-full min-w-0' : focus === 'code' ? 'md:hidden' : focus === 'canvas' ? 'md:block md:col-span-12 w-full min-w-0' : 'md:block md:col-span-7 w-full min-w-0'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 sm:p-5 space-y-4 depth-card`}
           >
             {isBinarySearchLesson ? (
               <>
@@ -1039,6 +1078,40 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             </div>
           </section>
         </div>
+
+        {/* Plain-Language Glossary & Study Guide */}
+        <section className="space-y-3 pt-2" aria-label="Lesson study resources">
+          <details className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 depth-card">
+            <summary className="text-sm font-semibold text-on-surface cursor-pointer select-none">
+              Plain-language glossary ({course.category})
+            </summary>
+            <div className="pt-4">
+              <GlossaryPanel
+                initialTrack={course.slug as GlossaryTrackSlug}
+                onSelectLesson={(targetId) => {
+                  const target = COURSES.flatMap((c) => getOrderedCourseLessons(c)).find((l) => l.id === targetId);
+                  if (target?.route) navigate(target.route);
+                }}
+              />
+            </div>
+          </details>
+          <details className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 depth-card">
+            <summary className="text-sm font-semibold text-on-surface cursor-pointer select-none">
+              Track study guide
+            </summary>
+            <div className="pt-4">
+              <StudyGuideView
+                trackSlug={course.slug as StudyGuideTrackSlug}
+                onSelectLesson={(targetId) => {
+                  const target = COURSES.flatMap((c) => getOrderedCourseLessons(c)).find((l) => l.id === targetId);
+                  if (target?.route) navigate(target.route);
+                }}
+                onPrint={() => window.print()}
+              />
+            </div>
+          </details>
+        </section>
+
         {hasTrace && mobileTab === 'canvas' && <div aria-hidden="true" className={forceMobile ? 'h-28' : 'h-28 md:hidden'} />}
       </main>
     </div>

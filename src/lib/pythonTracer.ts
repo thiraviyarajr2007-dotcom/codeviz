@@ -190,6 +190,14 @@ export function tracePythonCode(
   onStatusChange?: (status: 'loading' | 'running') => void,
 ): Promise<PythonTraceResult> {
   const lines = code.split(/\r?\n/);
+  if (!code.trim()) {
+    return Promise.resolve({
+      ok: false,
+      steps: [],
+      lines,
+      error: 'Enter at least one line of Python code before generating a trace.',
+    });
+  }
 
   return new Promise<PythonTraceResult>((resolve) => {
     if (typeof Worker === 'undefined') {
@@ -241,11 +249,14 @@ export function tracePythonCode(
       if (data.type === 'result' && !settled) {
         settled = true;
         cleanup();
+        const rawError = typeof data.error === 'string'
+          ? data.error.replace(/<cv_user>/g, 'custom_trace.py')
+          : undefined;
         resolve({
           ok: Boolean(data.ok),
           steps: data.steps ?? [],
           lines,
-          error: data.error,
+          error: rawError,
           truncated: Boolean(data.truncated),
         });
       }

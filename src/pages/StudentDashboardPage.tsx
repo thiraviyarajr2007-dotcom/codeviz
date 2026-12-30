@@ -18,7 +18,6 @@ const sidebar: NavItem[] = [
 ];
 const baseSecondary: NavItem[] = [
   { label: 'Browse Catalog', href: '/courses', icon: 'grid' },
-  { label: 'Future Plans', href: '/pricing', icon: 'layers', note: 'Inactive' },
 ];
 
 export const StudentDashboardPage: React.FC = () => {

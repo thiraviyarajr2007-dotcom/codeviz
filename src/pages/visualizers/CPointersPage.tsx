@@ -299,16 +299,30 @@ function isScenarioId(val: string | null): val is CScenarioId {
   return Boolean(val && Object.prototype.hasOwnProperty.call(SCENARIOS, val));
 }
 
+function parseBoundedInt(raw: string | null, min: number, max: number, fallback: number): number {
+  if (!raw) return fallback;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
+}
+
+function parseSpeedParam(raw: string | null): number {
+  const n = Number(raw);
+  return n === 0.5 || n === 1 || n === 1.5 || n === 2 ? n : 1;
+}
+
 export const CPointersPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const scenarioParam = searchParams.get('scenario');
   const scenarioId: CScenarioId = isScenarioId(scenarioParam) ? scenarioParam : 'stack-heap';
+  const initialValue = parseBoundedInt(searchParams.get('value'), 1, 99, 25);
+  const initialStep = parseBoundedInt(searchParams.get('step'), 0, 50, 0);
+  const initialSpeed = parseSpeedParam(searchParams.get('speed'));
 
-  const [stepIndex, setStepIndex] = useState(0);
+  const [stepIndex, setStepIndex] = useState(initialStep);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1);
-  const [valInput, setValInput] = useState('25');
-  const [activeValue, setActiveValue] = useState(25);
+  const [speed, setSpeed] = useState(initialSpeed);
+  const [valInput, setValInput] = useState(String(initialValue));
+  const [activeValue, setActiveValue] = useState(initialValue);
   const [valError, setValError] = useState('');
 
   const scenario = SCENARIOS[scenarioId];
@@ -319,16 +333,27 @@ export const CPointersPage: React.FC = () => {
   const grid = React.useRef<HTMLDivElement>(null);
   const marker = React.useId();
   const [hover, setHover] = useState('');
-  const [paths, setPaths] = useState<Record<string, string>>({});
+  const [paths, setPaths] = useState<Record<string, { d: string; target: string; isHeap: boolean }>>({});
   const color = 'var(--cv-viz-pointer-arrow, #7c3aed)';
-  const active = hover || (step.line === 4 ? 'p' : step.line === 6 ? 'arr' : '');
+  const stackColor = 'var(--cv-color-primary, #2563eb)';
+  const active = hover || (step.line === 4 ? 'p' : step.line >= 5 ? 'arr' : '');
+
+  const syncUrlParams = (nextScenario: CScenarioId, nextVal: number, nextStep: number, nextSpeed: number) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('scenario', nextScenario);
+    if (nextVal !== 25) next.set('value', String(nextVal));
+    else next.delete('value');
+    if (nextStep > 0) next.set('step', String(nextStep));
+    else next.delete('step');
+    if (nextSpeed !== 1) next.set('speed', String(nextSpeed));
+    else next.delete('speed');
+    setSearchParams(next, { replace: true });
+  };
 
   const handleScenarioChange = (nextId: CScenarioId) => {
     setPlaying(false);
     setStepIndex(0);
-    const next = new URLSearchParams(searchParams);
-    next.set('scenario', nextId);
-    setSearchParams(next, { replace: true });
+    syncUrlParams(nextId, activeValue, 0, speed);
   };
 
   const applyValue = (e: React.FormEvent) => {
@@ -342,6 +367,7 @@ export const CPointersPage: React.FC = () => {
     setPlaying(false);
     setActiveValue(parsed);
     setStepIndex(0);
+    syncUrlParams(scenarioId, parsed, 0, speed);
   };
 
   React.useLayoutEffect(() => {
@@ -349,20 +375,36 @@ export const CPointersPage: React.FC = () => {
     const cells = Array.from(root.querySelectorAll<HTMLElement>('[data-address]'));
     const measure = () => {
       const box = root.getBoundingClientRect();
-      const next: Record<string, string> = {};
+      const next: Record<string, { d: string; target: string; isHeap: boolean }> = {};
       for (const slot of step.stack) {
         if (!slot.isPointer) continue;
         const rect = (address: string) => cells.find(c => c.dataset.address === address)?.getBoundingClientRect();
         const from = rect(slot.addr);
         const to = rect(slot.val);
         if (!from || !to) continue;
+        const isHeap = step.heap.some(h => h.addr === slot.val);
         const x = from.right - box.left;
         const y = from.top + from.height / 2 - box.top;
-        const across = to.left > from.right;
-        const end = (across ? to.left - 2 : to.right + 2) - box.left;
-        const bottom = to.top + to.height / 2 - box.top;
-        const bend = across ? (end - x) / 2 : 28;
-        next[slot.name] = ['M', x, y, 'C', x + bend, y, end + (across ? -bend : bend), bottom, end, bottom].join(' ');
+        const across = isHeap && to.left >= from.right - 4;
+        if (across) {
+          const end = to.left - 3 - box.left;
+          const bottom = to.top + to.height / 2 - box.top;
+          const bend = Math.max(24, (end - x) * 0.45);
+          next[slot.name] = {
+            target: slot.val,
+            isHeap: true,
+            d: ['M', x, y, 'C', x + bend, y, end - bend, bottom, end, bottom].join(' '),
+          };
+        } else {
+          const end = to.right + 2 - box.left;
+          const bottom = to.top + to.height / 2 - box.top;
+          const bend = 26;
+          next[slot.name] = {
+            target: slot.val,
+            isHeap,
+            d: ['M', x, y, 'C', x + bend, y, end + bend, bottom, end, bottom].join(' '),
+          };
+        }
       }
       setPaths(next);
     };
@@ -394,13 +436,20 @@ export const CPointersPage: React.FC = () => {
       totalSteps={steps.length}
       playing={playing}
       speed={speed}
-      onStepChange={setStepIndex}
+      onStepChange={(idx) => {
+        setStepIndex(idx);
+        syncUrlParams(scenarioId, activeValue, idx, speed);
+      }}
       onTogglePlay={() => setPlaying((p) => !p)}
       onReset={() => {
         setPlaying(false);
         setStepIndex(0);
+        syncUrlParams(scenarioId, activeValue, 0, speed);
       }}
-      onSpeedChange={setSpeed}
+      onSpeedChange={(nextSpeed) => {
+        setSpeed(nextSpeed);
+        syncUrlParams(scenarioId, activeValue, safeIdx, nextSpeed);
+      }}
       codeLines={codeLines}
       activeLine={step.line}
       explanation={step.note}
@@ -446,16 +495,28 @@ export const CPointersPage: React.FC = () => {
         </div>
       }
     >
-      <div ref={grid} className="relative grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-10 pr-8 md:pr-0">
+      <div ref={grid} className="relative grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-12 md:gap-x-16 pr-8 md:pr-0">
         <svg aria-hidden="true" className="absolute inset-0 z-10 pointer-events-none h-full w-full">
           <defs>
-            <marker id={marker} markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+            <marker id={marker} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
               <path d="M0 0 L8 4 L0 8 Z" fill={color} />
             </marker>
+            <marker id={`${marker}-stack`} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+              <path d="M0 0 L8 4 L0 8 Z" fill={stackColor} />
+            </marker>
           </defs>
-          {Object.entries(paths).map(([name, d]) => (
-            <path key={name} d={d} stroke={color} fill="none" markerEnd={'url(#' + marker + ')'}
-              strokeWidth={active === name ? 3 : 2} opacity={active === name ? 1 : 0.75} />
+          {Object.entries(paths).map(([name, info]) => (
+            <path
+              key={name}
+              data-pointer={name}
+              data-target={info.target}
+              d={info.d}
+              stroke={info.isHeap ? color : stackColor}
+              fill="none"
+              markerEnd={`url(#${info.isHeap ? marker : `${marker}-stack`})`}
+              strokeWidth={active === name ? 3 : 2}
+              opacity={active === name ? 1 : 0.8}
+            />
           ))}
         </svg>
         <div className="space-y-3">
@@ -504,7 +565,7 @@ export const CPointersPage: React.FC = () => {
                     : 'bg-secondary-fixed/40 border-secondary depth-cell-active'
                 }`}
               >
-                <div className="flex items-center justify-between text-xs font-mono mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono mb-2">
                   <span className="font-semibold text-secondary-ink">{blk.addr}</span>
                   <span className={blk.hazard ? 'text-error font-semibold' : 'text-on-surface-variant'}>{blk.label}</span>
                 </div>

@@ -137,6 +137,11 @@ export const MyLearningPage: React.FC = () => {
                         >
                           Certificate
                         </button>
+                        {stats.progressPct < 100 && (
+                          <span className="text-[10px] font-normal text-on-surface-variant">
+                            (Demo record · {stats.progressPct}%)
+                          </span>
+                        )}
                       </div>
                       <Link
                         to={nextLesson?.route || `/courses/${course.slug}`}

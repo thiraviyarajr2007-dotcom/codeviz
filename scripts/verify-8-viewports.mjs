@@ -199,8 +199,13 @@ async function run() {
         });
       }
 
-      // Keyboard shortcut checks (ArrowRight, Space) on /visualize/postgresql and /workspace?course=python&lesson=py-7
-      for (const shortcutRoute of ['/visualize/postgresql', '/workspace?course=python&lesson=py-7']) {
+      // Keyboard shortcut checks (ArrowRight, Space) on visualizers & workspace
+      for (const shortcutRoute of [
+        '/visualize/postgresql',
+        '/visualize/bubble-sort',
+        '/visualize/stack-queue-linked-list',
+        '/workspace?course=python&lesson=py-7',
+      ]) {
         activeContextLabel = `${theme} shortcuts ${shortcutRoute}`;
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.goto(`${BASE_URL}${shortcutRoute}`, { waitUntil: 'domcontentloaded' });

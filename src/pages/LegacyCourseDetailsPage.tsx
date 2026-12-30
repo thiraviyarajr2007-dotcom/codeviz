@@ -314,7 +314,19 @@ export const LegacyCourseDetailsPage: React.FC = () => {
                     <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-outline-variant pb-2">
                       <div>
                         <h3 className="font-title-sm text-title-sm text-primary-ink">{sec.title}</h3>
-                        <p className="text-xs text-on-surface-variant">{sec.level} &middot; {sec.summary}</p>
+                        <p className="text-xs text-on-surface-variant">
+                          {sec.level}
+                          {sec.level === 'Basic'
+                            ? ' (Foundations)'
+                            : sec.level === 'Medium'
+                              ? ' (Core Practice)'
+                              : sec.level === 'High'
+                                ? ' (Applied Systems)'
+                                : sec.level === 'Extra High'
+                                  ? ' (Capstone · builds on earlier sections)'
+                                  : ''}
+                          {' · '}{sec.summary}
+                        </p>
                       </div>
                       <span className="text-xs font-mono text-on-surface-variant shrink-0">
                         {secModules.length} modules • {secProblemCount} problems

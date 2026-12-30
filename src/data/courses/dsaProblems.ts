@@ -5,7 +5,7 @@ export const dsaProblems: CodingProblem[] = [
     id: 'dsa-first-slot', courseSlug: 'dsa', sectionId: 'dsa-search', moduleId: 'dsa-m1',
     title: 'Find the first open time slot', difficulty: 'Medium',
     concepts: ['Binary search', 'Half-open intervals'],
-    statement: 'A sorted list holds available departure times as integer minutes. Return the index of the earliest time at or after the requested minute. Return the length when all departures are earlier.',
+    statement: 'Unlike the O(n) linear scan baseline shown above, exploit sorted order using binary search. A sorted list holds available departure times as integer minutes. Return the index of the earliest time at or after the requested minute, or return the length when all departures are earlier.',
     inputDescription: 'A nondecreasing list of minutes and one requested minute.',
     outputDescription: 'One zero-based index in the inclusive range 0 to len(times).',
     constraints: ['Times can repeat.', 'Use constant extra space and logarithmic search time.'],

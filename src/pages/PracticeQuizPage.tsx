@@ -371,6 +371,15 @@ export const PracticeQuizPage: React.FC = () => {
                       {recorded.isCorrect ? 'Correct!' : 'Not quite — here is why:'}
                     </p>
                     <p>{q.explanation}</p>
+                    {(/rebinding|moves label/i.test(q.explanation) || /b\.append\(3\)/i.test(q.codeSnippet)) && (
+                      <div className="mt-2.5 p-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-mono text-xs text-on-surface">
+                        <div className="font-sans text-[11px] font-semibold text-on-surface-variant mb-1">
+                          Reference diagram: Mutation vs. Rebinding
+                        </div>
+                        <div>a ─▶ [1, 2, 3] ◀─ b  (b.append(3) mutates shared object)</div>
+                        <div>b ─▶ [9, 10]           (b = [9, 10] moves only label b)</div>
+                      </div>
+                    )}
                   </div>
                   <div className="pt-1 flex flex-wrap items-center gap-3">
                     <Link

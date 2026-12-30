@@ -267,19 +267,35 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
         </div>
       </div>
 
-      {verifyFeedback && (
-        <div
-          role={verifyFeedback.passed ? 'status' : 'alert'}
-          className={`rounded-lg border p-3 text-xs font-semibold transition-opacity ${
-            isStale ? 'opacity-70 ' : ''
-          }${
-            verifyFeedback.passed
-              ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200'
-              : 'border-error/30 bg-error-container/80 text-on-error-container'
-          }`}
-        >
-          {verifyFeedback.message}
+      {isStale ? (
+        <div className="rounded-lg border border-outline-variant bg-surface-container-low p-3 text-xs text-on-surface-variant space-y-2">
+          <div>
+            Not run for current code — click <strong>Run SQL</strong> or <strong>Verify Query</strong> to evaluate your edits.
+          </div>
+          {(verifyFeedback || result) && (
+            <details className="pt-1 border-t border-outline-variant/60">
+              <summary className="cursor-pointer select-none font-semibold text-on-surface-variant hover:text-on-surface">
+                View previous run output
+              </summary>
+              <div className="mt-2 opacity-75 text-[11px] font-mono">
+                {verifyFeedback ? verifyFeedback.message : result?.error ? result.error : `Previous query returned ${totalRows} row(s).`}
+              </div>
+            </details>
+          )}
         </div>
+      ) : (
+        verifyFeedback && (
+          <div
+            role={verifyFeedback.passed ? 'status' : 'alert'}
+            className={`rounded-lg border p-3 text-xs font-semibold ${
+              verifyFeedback.passed
+                ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200'
+                : 'border-error/30 bg-error-container/80 text-on-error-container'
+            }`}
+          >
+            {verifyFeedback.message}
+          </div>
+        )
       )}
 
       {showSchema && (
@@ -298,8 +314,8 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
         </div>
       )}
 
-      {result && (
-        <div className={`space-y-3 transition-opacity ${isStale ? 'opacity-70' : ''}`}>
+      {!isStale && result && (
+        <div className="space-y-3">
           {result.error && (
             <pre
               role="alert"

@@ -1,7 +1,14 @@
 import React, { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { VisualizerShell } from '../../components/VisualizerShell';
 
 type JoinType = 'INNER' | 'LEFT' | 'RIGHT' | 'FULL OUTER' | 'CROSS';
+const JOIN_TYPES: readonly JoinType[] = ['INNER', 'LEFT', 'RIGHT', 'FULL OUTER', 'CROSS'];
+
+function parseJoinParam(raw: string | null): JoinType {
+  if (raw && (JOIN_TYPES as readonly string[]).includes(raw)) return raw as JoinType;
+  return 'INNER';
+}
 
 interface StudentRow {
   id: number;
@@ -31,7 +38,8 @@ const DEFAULT_ENROLLMENTS: EnrollmentRow[] = [
 const MAX_SANDBOX_ROWS = 6;
 
 export const SqlJoinsPage: React.FC = () => {
-  const [joinType, setJoinType] = useState<JoinType>('INNER');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [joinType, setJoinType] = useState<JoinType>(() => parseJoinParam(searchParams.get('join')));
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -43,6 +51,7 @@ export const SqlJoinsPage: React.FC = () => {
   const [newStudentName, setNewStudentName] = useState('Meera');
   const [newEnrollStudentId, setNewEnrollStudentId] = useState('3');
   const [newEnrollCourse, setNewEnrollCourse] = useState('Graph');
+  const [datasetError, setDatasetError] = useState('');
 
   const activeStudents = useMemo(() => studentRows.filter((s) => s.enabled), [studentRows]);
   const activeEnrollments = useMemo(() => enrollmentRows.filter((e) => e.enabled), [enrollmentRows]);
@@ -152,7 +161,7 @@ export const SqlJoinsPage: React.FC = () => {
   const codeLines = [
     'SELECT s.name, e.course',
     'FROM students s',
-    `${joinType} JOIN enrollments e`,
+    `${joinType} JOIN enrollments e${joinType === 'CROSS' ? ';' : ''}`,
     ...(joinType === 'CROSS' ? [] : ['  ON s.id = e.student_id;']),
   ];
 
@@ -161,10 +170,20 @@ export const SqlJoinsPage: React.FC = () => {
     if (studentRows.length >= MAX_SANDBOX_ROWS) return;
     const id = Number(newStudentId);
     const name = newStudentName.trim();
-    if (!Number.isInteger(id) || id < 1 || id > 99 || !name) return;
+    if (!Number.isInteger(id) || id < 1 || id > 99 || !name) {
+      setDatasetError('Enter a valid student ID (1-99) and non-empty name.');
+      return;
+    }
+    if (studentRows.some((s) => s.id === id)) {
+      setDatasetError(`Student ID ${id} already exists. Primary keys must be unique.`);
+      return;
+    }
+    setDatasetError('');
     setPlaying(false);
     setStepIndex(0);
     setStudentRows((prev) => [...prev, { id, name, enabled: true }]);
+    setNewStudentId(String(Math.min(99, id + 1)));
+    setNewStudentName('');
   };
 
   const addEnrollmentRow = (e: React.FormEvent) => {
@@ -172,17 +191,31 @@ export const SqlJoinsPage: React.FC = () => {
     if (enrollmentRows.length >= MAX_SANDBOX_ROWS) return;
     const sid = Number(newEnrollStudentId);
     const course = newEnrollCourse.trim();
-    if (!Number.isInteger(sid) || sid < 1 || sid > 99 || !course) return;
+    if (!Number.isInteger(sid) || sid < 1 || sid > 99 || !course) {
+      setDatasetError('Enter a valid student_id (1-99) and course name.');
+      return;
+    }
+    if (enrollmentRows.some((row) => row.student_id === sid && row.course.toLowerCase() === course.toLowerCase())) {
+      setDatasetError(`Enrollment (${sid}, ${course}) already exists.`);
+      return;
+    }
+    setDatasetError('');
     setPlaying(false);
     setStepIndex(0);
     setEnrollmentRows((prev) => [...prev, { student_id: sid, course, enabled: true }]);
+    setNewEnrollCourse('');
   };
 
   const resetDataset = () => {
     setPlaying(false);
     setStepIndex(0);
+    setDatasetError('');
     setStudentRows(DEFAULT_STUDENTS);
     setEnrollmentRows(DEFAULT_ENROLLMENTS);
+    setNewStudentId('4');
+    setNewStudentName('Meera');
+    setNewEnrollStudentId('3');
+    setNewEnrollCourse('Graph');
   };
 
   return (
@@ -216,6 +249,10 @@ export const SqlJoinsPage: React.FC = () => {
                   setPlaying(false);
                   setJoinType(jt);
                   setStepIndex(0);
+                  const next = new URLSearchParams(searchParams);
+                  if (jt === 'INNER') next.delete('join');
+                  else next.set('join', jt);
+                  setSearchParams(next, { replace: true });
                 }}
                 className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
                   joinType === jt ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
@@ -251,6 +288,11 @@ export const SqlJoinsPage: React.FC = () => {
                 Reset Dataset
               </button>
             </div>
+            {datasetError && (
+              <div role="alert" className="rounded-lg border border-error/30 bg-error-container/80 px-3 py-2 text-xs font-medium text-on-error-container">
+                {datasetError}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div className="space-y-2">
@@ -336,7 +378,7 @@ export const SqlJoinsPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={enrollmentRows.length >= MAX_SANDBOX_ROWS}
-                    className="px-2.5 py-1 rounded bg-secondary-fixed text-on-secondary-fixed-variant font-semibold disabled:opacity-40"
+                    className="px-2.5 py-1 rounded bg-primary-container text-on-primary font-semibold disabled:opacity-40"
                   >
                     Add Enrollment
                   </button>

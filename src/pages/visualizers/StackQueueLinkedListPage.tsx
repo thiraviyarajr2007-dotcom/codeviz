@@ -154,6 +154,8 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
     setMode(nextMode); setPlaying(false); setStepIndex(0); setManualTrace(null); setInputError('');
 
+    if (!validInput) setInputVal('52');
+
     setSearchParams({ mode: nextMode });
 
   };
@@ -250,7 +252,7 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
     lines={codeByMode[mode]}
 
-    activeLine={inputError ? 0 : activeLine}
+    activeLine={activeLine}
 
     message={displayedNote}
 
@@ -274,7 +276,7 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
     remove={{ label: mode === 'stack' ? 'Pop' : mode === 'queue' ? 'Dequeue' : 'Delete Head', run: handlePop }}
 
-    notice={<>{inputError && <strong role="alert">{inputError} </strong>}Whole numbers from -999 to 999; up to 7 nodes. Repeated values and zero are supported. Playback follows your operation history; Reset restores the example.</>}
+    notice={<>{inputError && <span role="alert" className="mr-1.5 inline-block px-2 py-0.5 rounded bg-error-container text-on-error-container font-semibold">{inputError}</span>}Whole numbers from -999 to 999; up to 7 nodes. Repeated values and zero are supported. Playback follows your operation history; Reset restores the example.</>}
 
   />
   </div>;

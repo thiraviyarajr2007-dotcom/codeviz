@@ -95,20 +95,32 @@ export function parseBubbleSortInputParam(raw: string | null): number[] | null {
   return parsed;
 }
 
+function parseSpeedParam(raw: string | null): number {
+  const n = Number(raw);
+  return n === 0.5 || n === 1 || n === 1.5 || n === 2 ? n : 1;
+}
+
 export const BubbleSortPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const sharedInput = parseBubbleSortInputParam(searchParams.get('input'));
   const sharedStep = Number(searchParams.get('step'));
+  const sharedSpeed = parseSpeedParam(searchParams.get('speed'));
 
-  const [presetKey, setPresetKey] = useState<string>('Classic [5, 1, 4, 2, 8]');
-  const [customArray, setCustomArray] = useState<number[] | null>(sharedInput);
+  const matchingPreset = sharedInput
+    ? Object.entries(PRESETS).find(([, arr]) => arr.join(',') === sharedInput.join(','))?.[0]
+    : undefined;
+
+  const [presetKey, setPresetKey] = useState<string>(matchingPreset ?? 'Classic [5, 1, 4, 2, 8]');
+  const [customArray, setCustomArray] = useState<number[] | null>(
+    sharedInput && !matchingPreset ? sharedInput : null
+  );
   const [customInput, setCustomInput] = useState(sharedInput ? sharedInput.join(', ') : '5, 1, 4, 2, 8');
   const [inputError, setInputError] = useState(
     searchParams.has('input') && !sharedInput ? 'Shared input was invalid and ignored. Enter 2 to 8 integers between 1 and 99.' : ''
   );
   const [stepIndex, setStepIndex] = useState(Number.isInteger(sharedStep) && sharedStep > 0 ? sharedStep : 0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(sharedSpeed);
 
   const activeInput = customArray ?? PRESETS[presetKey];
   const steps = useMemo(() => buildBubbleSortSteps(activeInput), [activeInput]);
@@ -119,13 +131,15 @@ export const BubbleSortPage: React.FC = () => {
   const shareTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(shareTimer.current), []);
 
-  const writeShareParams = (input: number[], stepIdx: number) => {
+  const writeShareParams = (input: number[], stepIdx: number, nextSpeed = speed) => {
     window.clearTimeout(shareTimer.current);
     shareTimer.current = window.setTimeout(() => {
       setSearchParams(params => {
         const next = new URLSearchParams(params);
         next.set('input', input.join(','));
         next.set('step', String(stepIdx));
+        if (nextSpeed !== 1) next.set('speed', String(nextSpeed));
+        else next.delete('speed');
         return next;
       }, { replace: true });
     }, 150);
@@ -175,11 +189,15 @@ export const BubbleSortPage: React.FC = () => {
         setStepIndex(0);
         writeShareParams(activeInput, 0);
       }}
-      onSpeedChange={setSpeed}
+      onSpeedChange={(nextSpeed) => {
+        setSpeed(nextSpeed);
+        writeShareParams(activeInput, safeIdx, nextSpeed);
+      }}
       codeLines={codeLines}
       activeLine={step.line}
       explanation={step.note}
       modeLabel="Input-Driven Simulation"
+      wrapCode
       extraControls={
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -251,7 +269,7 @@ export const BubbleSortPage: React.FC = () => {
               <div key={idx} className="flex flex-col items-center gap-2 flex-1 max-w-[64px] h-full justify-end">
                 <span className="font-mono text-xs font-bold text-on-surface tabular-nums">{val}</span>
                 <div
-                  className={`w-full rounded-t-lg transition-all duration-200 ${
+                  className={`w-full rounded-t-lg ${playing ? 'transition-all duration-200' : 'transition-none'} ${
                     isSorted
                       ? 'bg-emerald-500 depth-cell'
                       : isComparing && step.swapped

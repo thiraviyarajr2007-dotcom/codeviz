@@ -31,7 +31,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <img
         src="/assets/code_viz_logo.png"
         alt="CodeViz"
-        className={`${heightClass} w-auto object-contain mix-blend-multiply`}
+        className={`${heightClass} w-auto object-contain mix-blend-multiply dark:mix-blend-normal dark:bg-white/95 dark:px-2 dark:py-0.5 dark:rounded-md`}
       />
     </Link>
   );

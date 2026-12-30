@@ -222,3 +222,4 @@
 .cv6 .cv6-kpi>div{flex:1 1 130px;min-width:0}
 .cv6 .cv6-kpi small{line-height:1.35;white-space:normal}
 .cv6 .cv6-kpi .cv6-button{flex-shrink:0;white-space:nowrap}
+[data-theme="dark"] .cv6 .cv6-logo img{background:rgba(255,255,255,0.94);padding:4px 8px;border-radius:8px}

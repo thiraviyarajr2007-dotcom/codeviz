@@ -200,13 +200,19 @@ export const StudentProfileProgressPage: React.FC = () => {
                       <span className="font-mono text-xs text-on-surface-variant tabular-nums">
                         {stats.completedCount}/{stats.completableLessons} ({stats.progressPct}%)
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setCertCourseSlug(course.slug)}
-                        className="text-xs font-semibold text-primary-ink hover:underline"
-                      >
-                        Certificate
-                      </button>
+                      {stats.progressPct === 100 ? (
+                        <button
+                          type="button"
+                          onClick={() => setCertCourseSlug(course.slug)}
+                          className="text-xs font-semibold text-primary-ink hover:underline"
+                        >
+                          Certificate
+                        </button>
+                      ) : (
+                        <span className="text-[11px] font-medium text-on-surface-variant">
+                          Unlock at 100%
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="h-2 rounded-full bg-surface-container overflow-hidden">
@@ -219,8 +225,6 @@ export const StudentProfileProgressPage: React.FC = () => {
         </section>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <StudyStreakCard activityDates={state.activityDates} />
-
         <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4 depth-card">
             <div>
               <h2 className="font-title-sm text-title-sm text-on-surface">Backup &amp; Portability</h2>
@@ -260,8 +264,6 @@ export const StudentProfileProgressPage: React.FC = () => {
               </div>
             )}
           </section>
-
-          <StudyStreakCard activityDates={state.activityDates} />
 
         <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4 depth-card">
             <div>

@@ -19,6 +19,42 @@ export interface PythonCodeRunnerPanelProps {
   grader?: typeof gradePythonProblem;
 }
 
+function explainPythonError(stderr: string): string | null {
+  const text = stderr.trim();
+  if (!text) return null;
+  if (/IndentationError/i.test(text)) {
+    return 'Indentation error: Python expected consistent indentation (for example, 4 spaces after a statement ending in ":").';
+  }
+  if (/SyntaxError/i.test(text)) {
+    return 'Syntax error: check for a missing colon ":", unmatched quotes, or unclosed parentheses.';
+  }
+  if (/NameError/i.test(text)) {
+    const match = text.match(/name ['"]([^'"]+)['"] is not defined/i);
+    return match
+      ? `Undefined name: "${match[1]}" has not been assigned before it is used (check spelling or quotes).`
+      : 'Undefined name: a variable or function is referenced before being assigned.';
+  }
+  if (/TypeError/i.test(text)) {
+    return 'Type error: an operation or function was given values of incompatible types (for example, adding text and a number).';
+  }
+  if (/ZeroDivisionError/i.test(text)) {
+    return 'Division by zero: check that the divisor is not 0 before dividing.';
+  }
+  if (/IndexError/i.test(text)) {
+    return 'Index out of range: verify the list index is between 0 and len(items) - 1.';
+  }
+  if (/KeyError/i.test(text)) {
+    return 'Missing dictionary key: use dict.get(key) or check with "in" before accessing the key.';
+  }
+  if (/EOFError/i.test(text)) {
+    return 'Input error (EOFError): your code called input() without enough sample input lines.';
+  }
+  if (/ValueError/i.test(text)) {
+    return 'Value error: a function received a value of the right type that cannot be converted or used as expected.';
+  }
+  return null;
+}
+
 export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
   code,
   samples,
@@ -214,73 +250,112 @@ export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
           <span
             role="status"
             aria-live="polite"
-            className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold tabular-nums ${chipTone}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold tabular-nums ${chipTone}`}
           >
-            {statusLabel}
+            {isBusy && (
+              <span
+                aria-hidden="true"
+                className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin"
+              />
+            )}
+            <span>{statusLabel}</span>
           </span>
         </div>
       </div>
 
-      {gradeSummary && (
-        <div className={`space-y-2 rounded-lg border border-outline-variant bg-surface-container-low p-3 text-xs transition-opacity ${isStale ? 'opacity-70' : ''}`}>
-          <div className="font-semibold text-on-surface">
-            Sample Verification ({gradeSummary.passedCount} / {gradeSummary.totalCount} passed)
+      {isStale ? (
+        <div className="rounded-lg border border-outline-variant bg-surface-container-low p-3 text-xs text-on-surface-variant space-y-2">
+          <div>
+            Not run for current code — click <strong>Run Python</strong> or <strong>Verify Solution</strong> to evaluate your edits.
           </div>
-          <div className="space-y-1.5">
-            {gradeSummary.results.map((r) => (
-              <div
-                key={r.index}
-                className={`rounded border p-2 font-mono ${
-                  r.passed
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
-                    : 'border-error/30 bg-error-container/70 text-on-error-container'
-                }`}
-              >
-                <div className="font-semibold">
-                  Sample {r.index + 1}: {r.passed ? 'PASS' : 'FAIL'}
-                </div>
-                {!r.passed && (
-                  <div className="mt-1 space-y-0.5 text-[11px]">
-                    <div>Expected: {r.expected || '(empty)'}</div>
-                    <div>Actual: {r.actual || '(empty)'}</div>
-                  </div>
+          {(gradeSummary || result?.stdout || result?.stderr) && (
+            <details className="pt-1 border-t border-outline-variant/60">
+              <summary className="cursor-pointer select-none font-semibold text-on-surface-variant hover:text-on-surface">
+                View previous run output
+              </summary>
+              <div className="mt-2 opacity-75 space-y-1.5 font-mono text-[11px]">
+                {gradeSummary && (
+                  <div>Previous verification: {gradeSummary.passedCount} / {gradeSummary.totalCount} samples passed</div>
                 )}
+                {result?.stdout && <pre className="whitespace-pre-wrap break-words">{result.stdout}</pre>}
+                {result?.stderr && <pre className="whitespace-pre-wrap break-words text-error">{result.stderr}</pre>}
               </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {result && (
-        <div className={`space-y-2 transition-opacity ${isStale ? 'opacity-70' : ''}`}>
-          <div className="rounded-lg border border-outline-variant bg-surface-container-low p-3 font-mono text-xs text-on-surface overflow-x-auto">
-            {result.stdout ? (
-              <pre className="whitespace-pre-wrap break-words">{result.stdout}</pre>
-            ) : (
-              !result.stderr && <span className="text-on-surface-variant">(no output)</span>
-            )}
-            {result.stderr && (
-              <pre
-                role="alert"
-                className="mt-2 rounded border border-error/30 bg-error-container/70 p-2 text-on-error-container whitespace-pre-wrap break-words"
-              >
-                {result.stderr}
-              </pre>
-            )}
-            {result.truncated && (
-              <p className="mt-2 text-[11px] text-on-surface-variant">
-                Output truncated at 64 KB safety limit.
-              </p>
-            )}
-          </div>
-
-          {ranWithSample && primarySample && (
-            <div className="rounded-lg border border-outline-variant bg-surface-container p-3 text-xs text-on-surface-variant space-y-1">
-              <div className="font-semibold text-on-surface">Expected Sample Output:</div>
-              <pre className="font-mono text-on-surface whitespace-pre-wrap">{primarySample.output}</pre>
-            </div>
+            </details>
           )}
         </div>
+      ) : (
+        <>
+          {gradeSummary && (
+            <div className="space-y-2 rounded-lg border border-outline-variant bg-surface-container-low p-3 text-xs">
+              <div className="font-semibold text-on-surface">
+                Sample Verification ({gradeSummary.passedCount} / {gradeSummary.totalCount} passed)
+              </div>
+              <div className="space-y-1.5">
+                {gradeSummary.results.map((r) => (
+                  <div
+                    key={r.index}
+                    className={`rounded border p-2 font-mono ${
+                      r.passed
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+                        : 'border-error/30 bg-error-container/70 text-on-error-container'
+                    }`}
+                  >
+                    <div className="font-semibold">
+                      Sample {r.index + 1}: {r.passed ? 'PASS' : 'FAIL'}
+                    </div>
+                    {!r.passed && (
+                      <div className="mt-1 space-y-0.5 text-[11px]">
+                        <div>Expected: {r.expected || '(empty)'}</div>
+                        <div>Actual: {r.actual || '(empty)'}</div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {result && (
+            <div className="space-y-2">
+              <div className="rounded-lg border border-outline-variant bg-surface-container-low p-3 font-mono text-xs text-on-surface overflow-x-auto">
+                {result.stdout ? (
+                  <pre className="whitespace-pre-wrap break-words">{result.stdout}</pre>
+                ) : (
+                  !result.stderr && <span className="text-on-surface-variant">(no output)</span>
+                )}
+                {result.stderr && (
+                  <div role="alert" className="mt-2 space-y-2">
+                    {explainPythonError(result.stderr) && (
+                      <div className="rounded border border-error/40 bg-error-container/80 p-2.5 font-sans text-xs font-medium text-on-error-container">
+                        {explainPythonError(result.stderr)}
+                      </div>
+                    )}
+                    <details open={!explainPythonError(result.stderr)} className="rounded border border-error/30 bg-error-container/50 p-2 text-on-error-container">
+                      <summary className="font-sans text-[11px] font-semibold cursor-pointer select-none">
+                        Technical details (traceback)
+                      </summary>
+                      <pre className="mt-1.5 whitespace-pre-wrap break-words text-[11px]">
+                        {result.stderr}
+                      </pre>
+                    </details>
+                  </div>
+                )}
+                {result.truncated && (
+                  <p className="mt-2 text-[11px] text-on-surface-variant">
+                    Output truncated at 64 KB safety limit.
+                  </p>
+                )}
+              </div>
+
+              {ranWithSample && primarySample && (
+                <div className="rounded-lg border border-outline-variant bg-surface-container p-3 text-xs text-on-surface-variant space-y-1">
+                  <div className="font-semibold text-on-surface">Expected Sample Output:</div>
+                  <pre className="font-mono text-on-surface whitespace-pre-wrap">{primarySample.output}</pre>
+                </div>
+              )}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

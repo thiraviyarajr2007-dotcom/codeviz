@@ -370,6 +370,33 @@ export const GLOSSARY: GlossaryEntry[] = [
     relatedLessonIds: ['sql-add-report-project'],
   },
   {
+    term: 'Big-O Notation',
+    plainDefinition:
+      'A way to describe how the number of steps or memory used by an algorithm grows as the input size n gets larger (for example, O(log n) halves the search range each step, while O(n) checks up to every element).',
+    tracks: ['dsa', 'dsa-nonlinear', 'python'],
+    relatedLessonIds: ['dsa-6'],
+  },
+  {
+    term: 'Variable Rebinding',
+    plainDefinition:
+      'Assigning a Python variable name to point to a different object (like b = [9, 10]); unlike mutating a shared list in place, rebinding only moves that single variable label.',
+    tracks: ['python'],
+    relatedLessonIds: ['py-3', 'py-7'],
+  },
+  {
+    term: 'LIFO (Last-In, First-Out)',
+    plainDefinition:
+      'The ordering rule of a stack: whichever item was pushed most recently is the first one popped back off, like a stack of plates.',
+    tracks: ['dsa'],
+  },
+  {
+    term: 'Pyodide (Browser Python Sandbox)',
+    plainDefinition:
+      'A WebAssembly build of Python that runs your code directly inside your own browser tab with no remote server execution required.',
+    tracks: ['python'],
+    relatedLessonIds: ['py-7'],
+  },
+  {
     term: 'PERFORM ... FOR UPDATE',
     plainDefinition:
       'A PL/pgSQL statement that locks selected rows for the current transaction (like `SELECT ... FOR UPDATE`) when you do not need to return the queried columns to a caller.',

@@ -53,7 +53,7 @@ export const DSA_COURSE: CourseInfo = {
           availability: 'available',
           objective: 'Compare O(1), O(log n), O(n), and O(n²) growth rates.',
           explanation:
-            'Big-O notation describes how the number of operations scales as input size n grows. Halving a search space each step gives O(log n), while nested passes over n items typically give O(n²).',
+            'Big-O notation describes how the number of operations scales as input size n grows. Halving a search space each step gives O(log n), while nested passes over n items typically give O(n²). Note: locate() below shows an O(n) linear scan baseline; in the coding challenge, replace that linear scan with O(log n) binary search because the input timetable is already sorted.',
           codeLanguage: 'python',
           codeExample:
             'def locate(values, wanted):\n    for index, value in enumerate(values):\n        if value == wanted:\n            return index\n    return -1',

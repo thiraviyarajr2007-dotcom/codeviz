@@ -3,6 +3,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { VISUALIZER_LINKS } from '../data/catalog';
+import { useOptionalTheme } from '../state/ThemeContext';
 
 interface VisualizerShellProps {
   title: string;
@@ -47,6 +48,19 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const themeCtx = useOptionalTheme();
+  const [fallbackDark, setFallbackDark] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark'
+  );
+  const isDark = themeCtx ? themeCtx.resolvedTheme === 'dark' : fallbackDark;
+  const toggleTheme = () => {
+    const next = isDark ? 'light' : 'dark';
+    if (themeCtx) themeCtx.setTheme(next);
+    else {
+      setFallbackDark(next === 'dark');
+      if (typeof document !== 'undefined') document.documentElement.dataset.theme = next;
+    }
+  };
   const [copiedLink, setCopiedLink] = useState(false);
 
   const handleCopyLink = async () => {
@@ -114,6 +128,12 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
         event.preventDefault();
         const next = stepIndex + (event.key === 'ArrowLeft' ? -1 : 1);
         if (next >= 0 && next < totalSteps) seek(next);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        seek(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        seek(Math.max(0, totalSteps - 1));
       } else if (event.key.toLowerCase() === 'r' && !event.repeat) {
         event.preventDefault();
         onReset();
@@ -162,19 +182,26 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
             </Link>
             <button
               type="button"
-              onClick={handleCopyLink}
-              className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low active:scale-[0.97] transition-transform duration-100"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-pressed={isDark}
+              title={isDark ? 'Light mode' : 'Dark mode'}
+              className="p-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors shrink-0"
             >
-              Copy Link
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+                {isDark ? 'light_mode' : 'dark_mode'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low active:scale-[0.97] transition-transform duration-100 min-w-[88px] text-center"
+            >
+              {copiedLink ? 'Link copied' : 'Copy Link'}
             </button>
             <span role="status" aria-live="polite" className="sr-only">
               {copiedLink ? 'Link copied' : ''}
             </span>
-            {copiedLink && (
-              <span aria-hidden="true" className="text-xs font-semibold text-primary-ink">
-                Link copied
-              </span>
-            )}
             <Link
               to="/dashboard"
               className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary active:scale-[0.97] transition-transform duration-100"
@@ -193,7 +220,13 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
             <span className="px-2.5 py-1 rounded-lg bg-primary-fixed text-on-primary-fixed-variant font-mono text-xs font-semibold">
               {filename}
             </span>
-            <span className="text-xs font-medium text-on-surface-variant">Curated simulation</span>
+            <span className="text-xs font-medium text-on-surface-variant">
+              {modeLabel.startsWith('Live ')
+                ? 'Live execution trace'
+                : modeLabel === 'Input-Driven Simulation'
+                  ? 'Interactive simulation'
+                  : 'Curated simulation'}
+            </span>
             {extraControls}
           </div>
 
