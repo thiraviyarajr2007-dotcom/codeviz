@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandLogo } from '../components/BrandLogo';
+import { ThemeIconButton } from '../components/ThemeToggle';
 import { useAppState } from '../state/AppContext';
 
 export const LoginPage: React.FC = () => {
@@ -68,11 +69,14 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="viz-grid-bg bg-background text-on-surface font-body-base antialiased min-h-screen flex flex-col justify-center items-center px-4 py-10">
       <main className="w-full max-w-[420px] flex flex-col items-center">
-        <BrandLogo
-          to="/"
-          size="lg"
-          className="mb-6 bg-transparent dark:[&_img]:mix-blend-screen dark:[&_img]:invert dark:[&_img]:hue-rotate-180"
-        />
+        <div className="w-full flex items-center justify-between gap-2 mb-6">
+          <BrandLogo
+            to="/"
+            size="lg"
+            className="bg-transparent dark:[&_img]:mix-blend-screen dark:[&_img]:invert dark:[&_img]:hue-rotate-180"
+          />
+          <ThemeIconButton compact variant="outline" />
+        </div>
 
         <div className="w-full bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-6 sm:p-8 animate-fade-slide-in hero-stage">
           <div className="text-center mb-6">

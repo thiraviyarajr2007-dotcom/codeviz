@@ -201,7 +201,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ controlledOpen, 
         role="dialog"
         aria-modal="true"
         aria-label="Global command palette"
-        className="w-full max-w-xl rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-2xl overflow-hidden"
+        className="cv-palette-panel w-full max-w-xl rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-2xl overflow-hidden"
       >
         <div className="flex items-center gap-2 border-b border-outline-variant px-4 py-3">
           <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant text-[20px]">

@@ -1,9 +1,29 @@
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { CodeEditor } from '../../components/CodeEditor';
+import { SqlCodeRunnerPanel } from '../../components/SqlCodeRunnerPanel';
 import { VisualizerShell } from '../../components/VisualizerShell';
 
 type JoinType = 'INNER' | 'LEFT' | 'RIGHT' | 'FULL OUTER' | 'CROSS';
 const JOIN_TYPES: readonly JoinType[] = ['INNER', 'LEFT', 'RIGHT', 'FULL OUTER', 'CROSS'];
+
+const STARTER_PLAYGROUND_SQL = `SELECT s.name, s.track, e.course_slug, e.completed
+FROM students s
+INNER JOIN enrollments e
+  ON s.id = e.student_id
+ORDER BY s.name, e.course_slug;`;
+
+const PLAYGROUND_PRESETS: { label: string; sql: string }[] = [
+  { label: 'Inner Join', sql: STARTER_PLAYGROUND_SQL },
+  {
+    label: 'Left Join (Unmatched)',
+    sql: `SELECT s.name, e.course_slug\nFROM students s\nLEFT JOIN enrollments e ON s.id = e.student_id\nWHERE e.id IS NULL;`,
+  },
+  {
+    label: 'Group By Enrollments',
+    sql: `SELECT s.name, COUNT(e.id) AS total_courses\nFROM students s\nLEFT JOIN enrollments e ON s.id = e.student_id\nGROUP BY s.id, s.name\nORDER BY total_courses DESC;`,
+  },
+];
 
 function parseJoinParam(raw: string | null): JoinType {
   if (raw && (JOIN_TYPES as readonly string[]).includes(raw)) return raw as JoinType;
@@ -39,6 +59,10 @@ const MAX_SANDBOX_ROWS = 6;
 
 export const SqlJoinsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [viewTab, setViewTab] = useState<'visual' | 'playground'>(() =>
+    searchParams.get('tab') === 'playground' ? 'playground' : 'visual'
+  );
+  const [playgroundSql, setPlaygroundSql] = useState(STARTER_PLAYGROUND_SQL);
   const [joinType, setJoinType] = useState<JoinType>(() => parseJoinParam(searchParams.get('join')));
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -218,14 +242,28 @@ export const SqlJoinsPage: React.FC = () => {
     setNewEnrollCourse('Graph');
   };
 
+  const activeCodeLines =
+    viewTab === 'playground'
+      ? playgroundSql.split(/\r?\n/)
+      : codeLines;
+
+  const switchViewTab = (nextTab: 'visual' | 'playground') => {
+    setPlaying(false);
+    setViewTab(nextTab);
+    const next = new URLSearchParams(searchParams);
+    if (nextTab === 'visual') next.delete('tab');
+    else next.set('tab', 'playground');
+    setSearchParams(next, { replace: true });
+  };
+
   return (
     <VisualizerShell
       title="SQL Joins & Relational Tables"
       trackLabel="SQL"
-      filename="joins_query.sql"
-      stepIndex={safeIdx}
-      totalSteps={steps.length}
-      playing={playing}
+      filename={viewTab === 'playground' ? 'playground.sql' : 'joins_query.sql'}
+      stepIndex={viewTab === 'playground' ? 0 : safeIdx}
+      totalSteps={viewTab === 'playground' ? 1 : steps.length}
+      playing={viewTab === 'playground' ? false : playing}
       speed={speed}
       onStepChange={setStepIndex}
       onTogglePlay={() => setPlaying((p) => !p)}
@@ -234,45 +272,110 @@ export const SqlJoinsPage: React.FC = () => {
         setStepIndex(0);
       }}
       onSpeedChange={setSpeed}
-      codeLines={codeLines}
-      activeLine={step.line}
-      explanation={step.note}
-      modeLabel="Input-Driven Simulation"
+      codeLines={activeCodeLines}
+      activeLine={viewTab === 'playground' ? 1 : step.line}
+      explanation={
+        viewTab === 'playground'
+          ? 'Write any standard SQL SELECT / JOIN / WHERE / GROUP BY query and execute it directly against the in-browser SQLite WASM sandbox.'
+          : step.note
+      }
+      modeLabel={viewTab === 'playground' ? 'Live Browser SQL Sandbox' : 'Input-Driven Simulation'}
       extraControls={
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap items-center gap-1 bg-surface-container p-1 rounded-lg">
-            {(['INNER', 'LEFT', 'RIGHT', 'FULL OUTER', 'CROSS'] as const).map((jt) => (
-              <button
-                key={jt}
-                type="button"
-                onClick={() => {
-                  setPlaying(false);
-                  setJoinType(jt);
-                  setStepIndex(0);
-                  const next = new URLSearchParams(searchParams);
-                  if (jt === 'INNER') next.delete('join');
-                  else next.set('join', jt);
-                  setSearchParams(next, { replace: true });
-                }}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
-                  joinType === jt ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
-                }`}
-              >
-                {jt} JOIN
-              </button>
-            ))}
+          <div className="flex items-center gap-1 bg-surface-container p-1 rounded-lg" role="group" aria-label="SQL Joins lab view mode">
+            <button
+              type="button"
+              aria-pressed={viewTab === 'visual'}
+              onClick={() => switchViewTab('visual')}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                viewTab === 'visual' ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
+              }`}
+            >
+              Visual Join Tracer
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewTab === 'playground'}
+              onClick={() => switchViewTab('playground')}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                viewTab === 'playground' ? 'bg-surface-container-lowest text-secondary-ink shadow-sm' : 'text-on-surface-variant'
+              }`}
+            >
+              Free-Form SQL Playground
+            </button>
           </div>
-          <button
-            type="button"
-            aria-expanded={showEditor}
-            onClick={() => setShowEditor((v) => !v)}
-            className="px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container-low"
-          >
-            Edit Sandbox Rows
-          </button>
+          {viewTab === 'visual' && (
+            <>
+              <div className="flex flex-wrap items-center gap-1 bg-surface-container p-1 rounded-lg">
+                {(['INNER', 'LEFT', 'RIGHT', 'FULL OUTER', 'CROSS'] as const).map((jt) => (
+                  <button
+                    key={jt}
+                    type="button"
+                    onClick={() => {
+                      setPlaying(false);
+                      setJoinType(jt);
+                      setStepIndex(0);
+                      const next = new URLSearchParams(searchParams);
+                      if (jt === 'INNER') next.delete('join');
+                      else next.set('join', jt);
+                      setSearchParams(next, { replace: true });
+                    }}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                      joinType === jt ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
+                    }`}
+                  >
+                    {jt} JOIN
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                aria-expanded={showEditor}
+                onClick={() => setShowEditor((v) => !v)}
+                className="px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container-low"
+              >
+                Edit Sandbox Rows
+              </button>
+            </>
+          )}
         </div>
       }
     >
+      {viewTab === 'playground' ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-on-surface">Free-Form SQL Playground (SQLite WASM)</h2>
+              <p className="text-xs text-on-surface-variant">
+                Experiment with real <code className="font-mono">SELECT</code>, <code className="font-mono">JOIN</code>, <code className="font-mono">WHERE</code>, and <code className="font-mono">GROUP BY</code> queries against seeded curriculum tables.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {PLAYGROUND_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setPlaygroundSql(preset.sql)}
+                  className="px-2.5 py-1 rounded-lg border border-outline-variant bg-surface-container-low text-xs font-medium text-on-surface hover:bg-surface-container"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <CodeEditor
+            id="sql-joins-playground-editor"
+            rows={6}
+            language="sql"
+            ariaLabel="Free-form SQL query editor"
+            value={playgroundSql}
+            onChange={setPlaygroundSql}
+          />
+
+          <SqlCodeRunnerPanel sql={playgroundSql} />
+        </div>
+      ) : (
       <div className="space-y-5">
         {showEditor && (
           <div className="rounded-xl border border-outline-variant bg-surface-container-low p-4 space-y-4">
@@ -448,11 +551,11 @@ export const SqlJoinsPage: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-outline-variant/50">
               {step.rows.map((r, i) => (
-                <tr key={i}>
-                  <td className={`px-3 py-2 ${r.student === 'NULL' ? 'text-outline italic' : 'text-on-surface'}`}>
+                <tr key={`${i}-${r.student}-${r.course}`} data-cv-motion="" className="cv-sql-row-enter">
+                  <td className={`px-3 py-2 cv-step ${r.student === 'NULL' ? 'text-outline italic' : 'text-on-surface'}`}>
                     {r.student}
                   </td>
-                  <td className={`px-3 py-2 ${r.course === 'NULL' ? 'text-outline italic' : 'text-on-surface'}`}>
+                  <td className={`px-3 py-2 cv-step ${r.course === 'NULL' ? 'text-outline italic' : 'text-on-surface'}`}>
                     {r.course}
                   </td>
                 </tr>
@@ -461,6 +564,7 @@ export const SqlJoinsPage: React.FC = () => {
           </table>
         </div>
       </div>
+      )}
     </VisualizerShell>
   );
 };

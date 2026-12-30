@@ -12,6 +12,28 @@ for n in nums:
     print("sum:", total)
 `;
 
+const INITIAL_CUSTOM_STEP: LiveTraceStep = {
+  activeLine: 1,
+  label: 'Ready',
+  state: {},
+  lists: [],
+  output: '',
+  note: 'Click "Generate Live Trace" to step through your custom Python code line by line.',
+};
+
+function getFriendlyTraceHint(error: string): string | null {
+  if (/IndentationError/i.test(error)) {
+    return 'Hint: Check leading spaces—blocks after ":" (for/if/def) must be indented consistently.';
+  }
+  if (/SyntaxError/i.test(error)) {
+    return 'Hint: Check for missing colons (:), unmatched quotes, or unclosed parentheses.';
+  }
+  if (/NameError/i.test(error)) {
+    return 'Hint: Make sure every variable is assigned before it is used or printed.';
+  }
+  return null;
+}
+
 export const PythonTracingPage: React.FC = () => {
   const [params, setParams] = useSearchParams();
   const initial = params.get('example');
@@ -19,16 +41,7 @@ export const PythonTracingPage: React.FC = () => {
   const [customMode, setCustomMode] = useState(false);
   const [customCode, setCustomCode] = useState(DEFAULT_CUSTOM_CODE);
   const [customLines, setCustomLines] = useState<string[]>(DEFAULT_CUSTOM_CODE.trimEnd().split('\n'));
-  const [customSteps, setCustomSteps] = useState<LiveTraceStep[]>([
-    {
-      activeLine: 1,
-      label: 'Ready',
-      state: {},
-      lists: [],
-      output: '',
-      note: 'Click "Generate Live Trace" to step through your custom Python code line by line.',
-    },
-  ]);
+  const [customSteps, setCustomSteps] = useState<LiveTraceStep[]>([INITIAL_CUSTOM_STEP]);
   const [traceStatus, setTraceStatus] = useState<'idle' | 'loading' | 'running' | 'ready' | 'error'>('idle');
   const [traceError, setTraceError] = useState('');
 
@@ -54,19 +67,40 @@ export const PythonTracingPage: React.FC = () => {
   async function handleGenerateLiveTrace() {
     setPlaying(false);
     setTraceError('');
+    setStepIndex(0);
     setTraceStatus('loading');
+    setCustomSteps([
+      {
+        activeLine: 1,
+        label: 'Tracing...',
+        state: {},
+        lists: [],
+        output: '',
+        note: 'Executing your Python code in the browser sandbox...',
+      },
+    ]);
     const res = await tracePythonCode(customCode, (st) => setTraceStatus(st));
-    if (res.steps.length > 0) {
-      setCustomLines(res.lines);
-      setCustomSteps(res.steps);
-      setStepIndex(0);
-      setTraceStatus(res.ok ? 'ready' : 'error');
-      if (res.error) setTraceError(res.error);
-      else if (res.truncated) setTraceError('Trace capped at 80 steps.');
-    } else {
+    setCustomLines(res.lines.length > 0 ? res.lines : customCode.split(/\r?\n/));
+    setStepIndex(0);
+    if (!res.ok || res.steps.length === 0) {
+      const msg = res.error || 'No executable lines traced.';
+      setCustomSteps([
+        {
+          activeLine: 1,
+          label: 'Trace Error',
+          state: {},
+          lists: [],
+          output: '',
+          note: 'Fix the error shown above and click "Generate Live Trace" to re-run.',
+        },
+      ]);
       setTraceStatus('error');
-      setTraceError(res.error || 'No executable lines traced.');
+      setTraceError(msg);
+      return;
     }
+    setCustomSteps(res.steps);
+    setTraceStatus('ready');
+    if (res.truncated) setTraceError('Trace capped at 80 steps.');
   }
 
   return (
@@ -173,9 +207,12 @@ export const PythonTracingPage: React.FC = () => {
                 Generate Live Trace
               </button>
               {traceError && (
-                <span role="alert" className="text-xs font-medium text-error">
-                  {traceError}
-                </span>
+                <div role="alert" className="w-full rounded-lg border border-error/30 bg-error-container/70 px-3 py-2 text-xs text-on-error-container space-y-1">
+                  <div className="font-mono font-medium">{traceError}</div>
+                  {getFriendlyTraceHint(traceError) && (
+                    <div className="text-[11px] opacity-90">{getFriendlyTraceHint(traceError)}</div>
+                  )}
+                </div>
               )}
             </div>
           </section>
@@ -215,16 +252,53 @@ export const PythonTracingPage: React.FC = () => {
             ([key]) => !customMode || !listNames.has(key)
           );
           if (visibleStateEntries.length === 0) return null;
+          const prevState = safeIndex > 0 ? activeSteps[safeIndex - 1]?.state : undefined;
           return (
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {visibleStateEntries.map(([key, value]) => (
-                <div key={key} className="min-w-0 overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
-                  <dt className="font-mono text-sm text-on-surface-variant truncate">{key}</dt>
-                  <dd className="font-mono text-lg sm:text-xl font-semibold break-all overflow-x-auto max-w-full">
-                    {value}
-                  </dd>
-                </div>
-              ))}
+              {visibleStateEntries.map(([key, value]) => {
+                const hadBefore = prevState !== undefined && Object.prototype.hasOwnProperty.call(prevState, key);
+                const before = hadBefore && prevState ? prevState[key] : undefined;
+                const status =
+                  prevState === undefined
+                    ? 'unchanged'
+                    : !hadBefore
+                      ? 'added'
+                      : before !== value
+                        ? 'changed'
+                        : 'unchanged';
+                return (
+                  <div
+                    key={key}
+                    data-cv-motion=""
+                    className={`min-w-0 overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest p-3 ${
+                      status !== 'unchanged' ? 'cv-diff-tint border-l-4 border-l-secondary' : ''
+                    }`}
+                  >
+                    <dt className="flex items-center justify-between gap-2 font-mono text-sm text-on-surface-variant">
+                      <span className="truncate">{key}</span>
+                      {status !== 'unchanged' && (
+                        <span className="px-1.5 py-0.5 rounded bg-secondary-fixed text-secondary-ink text-[10px] font-sans font-bold uppercase shrink-0">
+                          {status === 'added' ? 'Added' : 'Changed'}
+                        </span>
+                      )}
+                    </dt>
+                    <dd
+                      key={status !== 'unchanged' ? `${key}-${value}` : key}
+                      data-cv-motion=""
+                      className={`font-mono text-lg sm:text-xl font-semibold break-all overflow-x-auto max-w-full ${
+                        status !== 'unchanged' ? 'cv-diff-enter' : ''
+                      }`}
+                    >
+                      {status === 'changed' && before !== undefined && (
+                        <span className="text-xs font-normal text-on-surface-variant mr-1.5">
+                          <del>{before}</del> →
+                        </span>
+                      )}
+                      {value}
+                    </dd>
+                  </div>
+                );
+              })}
             </dl>
           );
         })()}

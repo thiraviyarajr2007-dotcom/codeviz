@@ -3,7 +3,8 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { VISUALIZER_LINKS } from '../data/catalog';
-import { useOptionalTheme } from '../state/ThemeContext';
+import { ThemeIconButton } from './ThemeToggle';
+import { useActiveLineGlide, useScrubGuard } from '../lib/useScrubGuard';
 
 interface VisualizerShellProps {
   title: string;
@@ -48,20 +49,12 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const themeCtx = useOptionalTheme();
-  const [fallbackDark, setFallbackDark] = useState(
-    () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark'
-  );
-  const isDark = themeCtx ? themeCtx.resolvedTheme === 'dark' : fallbackDark;
-  const toggleTheme = () => {
-    const next = isDark ? 'light' : 'dark';
-    if (themeCtx) themeCtx.setTheme(next);
-    else {
-      setFallbackDark(next === 'dark');
-      if (typeof document !== 'undefined') document.documentElement.dataset.theme = next;
-    }
-  };
   const [copiedLink, setCopiedLink] = useState(false);
+  const { isScrubbing, rangeScrubProps, pulseRepeatScrub } = useScrubGuard();
+  const { containerRef: codeContainerRef, metrics: glideMetrics } = useActiveLineGlide<HTMLElement>(
+    activeLine,
+    codeLines.length,
+  );
 
   const handleCopyLink = async () => {
     const url = typeof window !== 'undefined' ? window.location.href : '';
@@ -126,6 +119,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
         if (!event.repeat) togglePlayback();
       } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
+        if (event.repeat) pulseRepeatScrub();
         const next = stepIndex + (event.key === 'ArrowLeft' ? -1 : 1);
         if (next >= 0 && next < totalSteps) seek(next);
       } else if (event.key === 'Home') {
@@ -145,7 +139,10 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-background">
+    <div
+      className={`min-h-screen flex flex-col bg-background text-on-background ${isScrubbing ? 'is-scrubbing' : ''}`}
+      style={{ '--speed': speed } as React.CSSProperties}
+    >
       <a className="cv6-skip-link" href="#main-content">Skip to content</a>
       {/* Top Bar */}
       <header className="sticky top-0 z-30 glass-chrome border-b border-outline-variant/60">
@@ -180,18 +177,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
             >
               Courses
             </Link>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-pressed={isDark}
-              title={isDark ? 'Light mode' : 'Dark mode'}
-              className="p-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors shrink-0"
-            >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-                {isDark ? 'light_mode' : 'dark_mode'}
-              </span>
-            </button>
+            <ThemeIconButton compact variant="outline" />
             <button
               type="button"
               onClick={handleCopyLink}
@@ -305,6 +291,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 max={Math.max(0, totalSteps - 1)}
                 value={stepIndex}
                 onChange={(e) => seek(Number(e.target.value))}
+                {...rangeScrubProps}
                 className="w-24 sm:w-32 accent-primary-container min-h-[32px] [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5"
               />
               <span className="font-mono text-xs font-semibold text-primary-ink tabular-nums min-w-[78px] text-right">
@@ -328,16 +315,33 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 </span>
               </div>
               <pre tabIndex={0} role="region" aria-label="Execution trace code" className="max-w-full font-code-base text-xs sm:text-code-base leading-relaxed overflow-x-auto bg-surface-container-low/70 p-3 rounded-lg border border-outline-variant/60">
-                <code className={`block space-y-0.5 ${wrapCode ? "xl:whitespace-pre-wrap xl:break-words" : "min-w-max"}`}>
+                <code
+                  ref={codeContainerRef}
+                  className={`cv-code-track block space-y-0.5 ${wrapCode ? "xl:whitespace-pre-wrap xl:break-words" : "min-w-max"}`}
+                >
+                  {glideMetrics && (
+                    <span
+                      aria-hidden="true"
+                      data-cv-motion=""
+                      className="cv-code-glide"
+                      style={{
+                        height: `${glideMetrics.h}px`,
+                        transform: `translate3d(0, ${glideMetrics.y}px, 0)`,
+                      }}
+                    />
+                  )}
                   {codeLines.map((line, i) => {
                     const lineNum = i + 1;
                     const isActive = lineNum === activeLine;
                     return (
                       <div
                         key={lineNum}
-                        className={`px-2 py-0.5 rounded transition-colors ${
+                        data-code-line={lineNum}
+                        className={`relative z-[1] px-2 py-0.5 rounded transition-colors ${
                           isActive
-                            ? 'bg-primary-fixed text-on-primary-fixed font-semibold border-l-[3px] border-primary-container'
+                            ? glideMetrics
+                              ? 'text-on-primary-fixed font-semibold'
+                              : 'bg-primary-fixed text-on-primary-fixed font-semibold border-l-[3px] border-primary-container'
                             : 'text-on-surface'
                         }`}
                       >
@@ -373,8 +377,11 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
               <div className="flex items-center gap-2">
                 <div className="w-24 h-1.5 rounded-full bg-surface-container-high overflow-hidden">
                   <div
-                    className="h-full bg-primary-container transition-[width] duration-200"
-                    style={{ width: `${totalSteps > 1 ? Math.round(((stepIndex + 1) / totalSteps) * 100) : 100}%` }}
+                    data-cv-motion=""
+                    className="h-full w-full origin-left bg-primary-container cv-step"
+                    style={{
+                      transform: `scaleX(${totalSteps > 1 ? (stepIndex + 1) / totalSteps : 1})`,
+                    }}
                   />
                 </div>
                 <span className="font-mono text-[11px] font-semibold text-on-surface-variant tabular-nums">

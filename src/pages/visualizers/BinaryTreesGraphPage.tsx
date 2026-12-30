@@ -444,13 +444,31 @@ export const BinaryTreesGraphPage: React.FC = () => {
               {GRAPH_EDGES.map(([u, v]) => {
                 const a = GRAPH_NODES.find((n) => n.id === u)!;
                 const b = GRAPH_NODES.find((n) => n.id === v)!;
-                return <line key={`${u}-${v}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#c3c6d7" strokeWidth="2.5" />;
+                const edgeActive = step.activeId !== null && (u === step.activeId || v === step.activeId) && (step.visited.includes(u) || step.visited.includes(v));
+                return (
+                  <line
+                    key={`${u}-${v}-${edgeActive ? 'active' : 'idle'}`}
+                    data-cv-motion=""
+                    pathLength={1}
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    stroke={edgeActive ? '#2563eb' : '#c3c6d7'}
+                    strokeWidth={edgeActive ? '3' : '2.5'}
+                    className={edgeActive ? 'cv-edge-draw' : undefined}
+                  />
+                );
               })}
               {GRAPH_NODES.map((n) => {
                 const isActive = step.activeId === n.id;
                 const isVisited = step.visited.includes(n.id);
                 return (
-                  <g key={n.id}>
+                  <g
+                    key={isActive ? `${n.id}-active` : n.id}
+                    data-cv-motion=""
+                    className={isActive ? 'cv-node-pulse' : undefined}
+                  >
                     <circle
                       cx={n.x}
                       cy={n.y}
@@ -480,11 +498,39 @@ export const BinaryTreesGraphPage: React.FC = () => {
                 <React.Fragment key={`edges-${n.id}`}>
                   {n.left !== undefined && (() => {
                     const child = treeNodes.find((c) => c.id === n.left)!;
-                    return <line x1={n.x} y1={n.y} x2={child.x} y2={child.y} stroke="#c3c6d7" strokeWidth="2" />;
+                    const edgeActive = step.activeId === child.id;
+                    return (
+                      <line
+                        key={edgeActive ? `l-${n.id}-${child.id}-act` : `l-${n.id}-${child.id}`}
+                        data-cv-motion=""
+                        pathLength={1}
+                        x1={n.x}
+                        y1={n.y}
+                        x2={child.x}
+                        y2={child.y}
+                        stroke={edgeActive ? '#2563eb' : '#c3c6d7'}
+                        strokeWidth={edgeActive ? '2.5' : '2'}
+                        className={edgeActive ? 'cv-edge-draw' : undefined}
+                      />
+                    );
                   })()}
                   {n.right !== undefined && (() => {
                     const child = treeNodes.find((c) => c.id === n.right)!;
-                    return <line x1={n.x} y1={n.y} x2={child.x} y2={child.y} stroke="#c3c6d7" strokeWidth="2" />;
+                    const edgeActive = step.activeId === child.id;
+                    return (
+                      <line
+                        key={edgeActive ? `r-${n.id}-${child.id}-act` : `r-${n.id}-${child.id}`}
+                        data-cv-motion=""
+                        pathLength={1}
+                        x1={n.x}
+                        y1={n.y}
+                        x2={child.x}
+                        y2={child.y}
+                        stroke={edgeActive ? '#2563eb' : '#c3c6d7'}
+                        strokeWidth={edgeActive ? '2.5' : '2'}
+                        className={edgeActive ? 'cv-edge-draw' : undefined}
+                      />
+                    );
                   })()}
                 </React.Fragment>
               ))}
@@ -493,7 +539,11 @@ export const BinaryTreesGraphPage: React.FC = () => {
                 const isActive = step.activeId === n.id;
                 const isVisited = step.visited.includes(n.id);
                 return (
-                  <g key={n.id}>
+                  <g
+                    key={isActive ? `${n.id}-active` : n.id}
+                    data-cv-motion=""
+                    className={isActive ? 'cv-node-pulse' : undefined}
+                  >
                     <circle
                       cx={n.x}
                       cy={n.y}

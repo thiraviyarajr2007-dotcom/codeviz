@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Button, CourseCard, Diagram, Footer, Heading, Panel } from './LandingShared';
 import { chrome } from './chrome';
@@ -12,6 +12,7 @@ const labs = __LANDING_LABS__;
 export function LandingBelowFold() {
   const { state, toggleBookmarkCourse } = useAppState();
   const location = useLocation();
+  const containerRef = useRef<HTMLDivElement>(null);
   const courses = __LANDING_CARDS__.map(({ lessonIds, ...card }) => ({
     ...card,
     completed: lessonIds.filter(id => state.completedLessons.includes(id)).length,
@@ -25,8 +26,27 @@ export function LandingBelowFold() {
     }
   }, [location.hash]);
 
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root || typeof IntersectionObserver === 'undefined') return;
+    const targets = root.querySelectorAll<HTMLElement>('.cv6-course, .cv6-lab');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute('data-diagram-visible', 'true');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.25 },
+    );
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <>
+    <div ref={containerRef}>
       <section className="cv6-landing-section">
         <Heading
           title="Visual curriculum"
@@ -60,6 +80,6 @@ export function LandingBelowFold() {
         <Button action={{ label: 'Explore internship examples', href: '/internships' }} icon="briefcase" kind="violet" />
       </div>
       <Footer chrome={chrome} />
-    </>
+    </div>
   );
 }

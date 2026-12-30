@@ -3,25 +3,11 @@ import { Link, useLocation } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { openCommandPalette } from '../lib/commandPaletteEvents';
 import { useAppState } from '../state/AppContext';
-import { useOptionalTheme } from '../state/ThemeContext';
+import { ThemeIconButton } from './ThemeToggle';
 
 export const PublicNavbar: React.FC = () => {
   const { state, isAdminClaim } = useAppState();
   const showAdminLink = state.user.role === 'admin' || isAdminClaim;
-  const themeCtx = useOptionalTheme();
-  const [fallbackDark, setFallbackDark] = useState(
-    () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark'
-  );
-  const isDark = themeCtx ? themeCtx.resolvedTheme === 'dark' : fallbackDark;
-  const toggleTheme = () => {
-    const next = isDark ? 'light' : 'dark';
-    if (themeCtx) {
-      themeCtx.setTheme(next);
-    } else {
-      setFallbackDark(next === 'dark');
-      if (typeof document !== 'undefined') document.documentElement.dataset.theme = next;
-    }
-  };
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -85,18 +71,7 @@ export const PublicNavbar: React.FC = () => {
             <span aria-hidden="true" className="material-symbols-outlined text-[16px]">search</span>
             <span>Search (Ctrl+K)</span>
           </button>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            aria-pressed={isDark}
-            title={isDark ? 'Light mode' : 'Dark mode'}
-            className="p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors shrink-0"
-          >
-            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-              {isDark ? 'light_mode' : 'dark_mode'}
-            </span>
-          </button>
+          <ThemeIconButton variant="ghost" />
 
           <Link
             to="/notifications"

@@ -10,7 +10,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { GlossaryTrackSlug } from '../data/glossary';
 import type { StudyGuideTrackSlug } from '../data/studyGuides';
 import { BrandLogo } from '../components/BrandLogo';
+import { EscapeFooter, ThemeIconButton } from '../components/ThemeToggle';
 import { TraceEngineViewer } from '../components/TraceEngineViewer';
+import { useActiveLineGlide } from '../lib/useScrubGuard';
 import { COURSES, getOrderedCourseLessons } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
 
@@ -48,17 +50,18 @@ export const workspaceFocusModes = [['code', 'Focus Code'], ['canvas', 'Focus Ca
 export function WorkspacePlaybackStyles({ scope }: { scope: 'legacy' | 'alias' }) {
   const workspace = `[data-workspace-studio="${scope}"]`;
   const controls = scope === 'legacy' ? '.trace-controls, .binary-workspace-playback' : '.cv6-canvas .cv6-playback';
-  const dock = `${workspace} :is(${controls})`;
-  const rules = (selector: string) => `
-    ${selector} {
-      position: fixed; inset: auto 0 0; z-index: 35; justify-content: center;
-      flex-wrap: wrap; padding: 0.5rem 0.5rem max(0.5rem, env(safe-area-inset-bottom));
-      background: var(--workspace-dock-background);
-      border-top: 1px solid var(--workspace-dock-border);
-    }
-    ${selector} :is(button, select) { min-width: 44px; min-height: 44px; }
-  `;
-  return <style>{`@media (width < 768px) { ${rules(dock)} } ${rules(`${workspace}[data-force-mobile] :is(${controls})`)}`}</style>;
+  const anchored = `${workspace} :is(${controls})`;
+  return (
+    <style>{`
+      @media (width < 768px) {
+        ${anchored} { flex-wrap: wrap; gap: 0.375rem; }
+        ${anchored} :is(button, select) { min-width: 40px; min-height: 40px; }
+      }
+      ${workspace}[data-force-mobile] :is(${controls}) :is(button, select) {
+        min-width: 40px; min-height: 40px;
+      }
+    `}</style>
+  );
 }
 
 interface LessonWorkspacePageProps {
@@ -225,6 +228,11 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
     ? step.line
     : simStep?.activeLine ?? -1;
 
+  const { containerRef: workspaceCodeRef, metrics: workspaceGlide } = useActiveLineGlide<HTMLElement>(
+    activeCodeLine,
+    displayCodeLines.length,
+  );
+
   if (lessonUnavailable) {
     const copy =
       lessonUnavailable === 'invalid-course'
@@ -244,8 +252,23 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
     return (
       <div className="min-h-screen flex flex-col bg-background text-on-background">
         <header className="border-b border-outline-variant/60 bg-surface-container-lowest">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
             <BrandLogo to="/dashboard" size="sm" />
+            <div className="flex items-center gap-2">
+              <ThemeIconButton compact variant="outline" />
+              <Link
+                to="/courses"
+                className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+              >
+                Courses
+              </Link>
+              <Link
+                to="/dashboard"
+                className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+              >
+                Dashboard
+              </Link>
+            </div>
           </div>
         </header>
         <main className="flex-1 flex items-center justify-center px-4 py-12">
@@ -269,6 +292,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             </div>
           </div>
         </main>
+        <EscapeFooter />
       </div>
     );
   }
@@ -285,8 +309,8 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
       </a>
       {/* Workspace Header */}
       <header className="sticky top-0 z-30 glass-chrome border-b border-outline-variant/60">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 min-h-14 py-2 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <BrandLogo to="/dashboard" size="sm" />
             <span className="text-outline-variant hidden sm:inline">/</span>
             <Link
@@ -296,20 +320,30 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
               {course.title}
             </Link>
             <span className="text-outline-variant hidden md:inline">/</span>
-            <h1 className="text-sm font-semibold text-on-surface truncate">
+            <h1
+              title={lesson.title}
+              className="text-sm font-semibold text-on-surface leading-snug line-clamp-2 break-words"
+            >
               {lesson.title}
             </h1>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <Link
+              to="/courses"
+              className="hidden sm:inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+            >
+              Courses
+            </Link>
+            <ThemeIconButton compact variant="outline" />
             <button
               type="button"
               aria-pressed={isCompleted}
               aria-label={isCompleted ? 'Mark lesson incomplete' : 'Mark lesson complete'}
               onClick={() => toggleLessonComplete(lesson.id)}
-              className={`px-3 py-1.5 min-h-[40px] rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1.5 ${
+              className={`px-2.5 sm:px-3 py-1.5 min-h-[40px] min-w-[40px] justify-center rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1.5 ${
                 isCompleted
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200'
                   : 'bg-surface-container-lowest border-outline-variant text-on-surface hover:bg-surface-container-low'
               }`}
             >
@@ -317,13 +351,19 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 <circle cx="10" cy="10" r="8"/>
                 {isCompleted && <path d="M6 10l3 3 5-6"/>}
               </svg>
-              <span className="hidden sm:inline">{isCompleted ? 'Mark lesson incomplete' : 'Mark lesson complete'}</span>
+              <span className="hidden md:inline">{isCompleted ? 'Mark lesson incomplete' : 'Mark lesson complete'}</span>
             </button>
             <Link
               to={`/practice?course=${course.slug}&module=${currentModule.id}`}
-              className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+              className="inline-flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
             >
               Quiz
+            </Link>
+            <Link
+              to="/dashboard"
+              className="hidden lg:inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+            >
+              Dashboard
             </Link>
           </div>
         </div>
@@ -555,17 +595,37 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 <span className="font-mono text-xs text-primary-ink font-semibold">Line {activeCodeLine}</span>
               )}
             </div>
-            <pre tabIndex={0} role="region" aria-label="Lesson code example" className="max-w-full font-code-base text-xs sm:text-code-base leading-relaxed overflow-x-auto bg-surface-container-low p-3 rounded-lg border border-outline-variant/60">
-              <code className="block space-y-0.5 min-w-max">
+            <pre
+              tabIndex={0}
+              role="region"
+              aria-label="Lesson code example"
+              style={{ '--speed': simSpeed } as React.CSSProperties}
+              className="max-w-full font-code-base text-xs sm:text-code-base leading-relaxed overflow-x-auto bg-surface-container-low p-3 rounded-lg border border-outline-variant/60"
+            >
+              <code ref={workspaceCodeRef} className="cv-code-track block space-y-0.5 min-w-max">
+                {workspaceGlide && (
+                  <span
+                    aria-hidden="true"
+                    data-cv-motion=""
+                    className="cv-code-glide"
+                    style={{
+                      height: `${workspaceGlide.h}px`,
+                      transform: `translate3d(0, ${workspaceGlide.y}px, 0)`,
+                    }}
+                  />
+                )}
                 {displayCodeLines.map((line, i) => {
                   const num = i + 1;
                   const active = num === activeCodeLine;
                   return (
                     <div
                       key={num}
-                      className={`px-2 py-0.5 rounded ${
+                      data-code-line={num}
+                      className={`relative z-[1] px-2 py-0.5 rounded ${
                         active
-                          ? 'bg-primary-fixed text-on-primary-fixed font-semibold border-l-[3px] border-primary-container'
+                          ? workspaceGlide
+                            ? 'text-on-primary-fixed font-semibold'
+                            : 'bg-primary-fixed text-on-primary-fixed font-semibold border-l-[3px] border-primary-container'
                           : 'text-on-surface'
                       }`}
                     >
@@ -1111,8 +1171,6 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             </div>
           </details>
         </section>
-
-        {hasTrace && mobileTab === 'canvas' && <div aria-hidden="true" className={forceMobile ? 'h-28' : 'h-28 md:hidden'} />}
       </main>
     </div>
   );

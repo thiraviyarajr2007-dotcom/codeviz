@@ -83,8 +83,30 @@ def _cv_fmt(val):
     except Exception:
         return "<object>"
 
+def _cv_extract_state(locals_dict):
+    state = {}
+    list_groups = {}
+    for k, v in locals_dict.items():
+        if (
+            k == "__builtins__"
+            or k.startswith("__")
+            or k.startswith("_cv_")
+            or callable(v)
+            or isinstance(v, type(sys))
+        ):
+            continue
+        state[k] = _cv_fmt(v)
+        if isinstance(v, list):
+            oid = id(v)
+            if oid not in list_groups:
+                list_groups[oid] = {"names": [], "values": [_cv_fmt(x) for x in v[:10]]}
+            list_groups[oid]["names"].append(k)
+    return state, list(list_groups.values())
+
+_cv_last_lineno = 1
+
 def _cv_trace(frame, event, arg):
-    global _cv_truncated
+    global _cv_truncated, _cv_last_lineno
     if frame.f_code.co_filename != "<cv_user>":
         return None
     if event == "line":
@@ -92,29 +114,14 @@ def _cv_trace(frame, event, arg):
             _cv_truncated = True
             raise RuntimeError("Trace step limit reached (" + str(__cv_max_steps__) + " steps).")
         lineno = frame.f_lineno
+        _cv_last_lineno = lineno
         src_line = _cv_lines[lineno - 1].strip() if 1 <= lineno <= len(_cv_lines) else ""
-        state = {}
-        list_groups = {}
-        for k, v in frame.f_locals.items():
-            if (
-                k == "__builtins__"
-                or k.startswith("__")
-                or k.startswith("_cv_")
-                or callable(v)
-                or isinstance(v, type(sys))
-            ):
-                continue
-            state[k] = _cv_fmt(v)
-            if isinstance(v, list):
-                oid = id(v)
-                if oid not in list_groups:
-                    list_groups[oid] = {"names": [], "values": [_cv_fmt(x) for x in v[:10]]}
-                list_groups[oid]["names"].append(k)
+        state, lists = _cv_extract_state(frame.f_locals)
         _cv_steps.append({
             "activeLine": lineno,
             "label": "Line " + str(lineno),
             "state": state,
-            "lists": list(list_groups.values()),
+            "lists": lists,
             "output": _cv_stdout.getvalue(),
             "note": "Executed line " + str(lineno) + (": " + src_line if src_line else "")
         })
@@ -131,6 +138,23 @@ try:
 except Exception as exc:
     if not _cv_truncated:
         _cv_error = type(exc).__name__ + ": " + str(exc)
+else:
+    sys.settrace(None)
+    if hasattr(_cv_stdout, "flush"):
+        _cv_stdout.flush()
+    _cv_final_output = _cv_stdout.getvalue()
+    _cv_final_state, _cv_final_lists = _cv_extract_state(_cv_ns)
+    if _cv_steps:
+        _cv_last = _cv_steps[-1]
+        if _cv_last.get("output") != _cv_final_output or _cv_last.get("state") != _cv_final_state:
+            _cv_steps.append({
+                "activeLine": _cv_last_lineno,
+                "label": "Program finished",
+                "state": _cv_final_state,
+                "lists": _cv_final_lists,
+                "output": _cv_final_output,
+                "note": "Execution finished cleanly. Final variable state and printed output captured."
+            })
 finally:
     sys.settrace(None)
     sys.stdout = _cv_old_stdout

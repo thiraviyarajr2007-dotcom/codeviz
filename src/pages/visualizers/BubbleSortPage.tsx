@@ -1,16 +1,25 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { VisualizerShell } from '../../components/VisualizerShell';
+import { useFlipAnimation } from '../../lib/useFlipAnimation';
+
+type SortAlgo = 'bubble' | 'selection' | 'insertion';
 
 interface SortStep {
   array: number[];
   comparing: [number, number] | null;
   swapped: boolean;
   sortedFrom: number;
+  sortedPrefixEnd?: number;
   line: number;
   comparisons: number;
   swaps: number;
   note: string;
+}
+
+function parseAlgoParam(raw: string | null): SortAlgo {
+  if (raw === 'selection' || raw === 'insertion') return raw;
+  return 'bubble';
 }
 
 const PRESETS: Record<string, number[]> = {
@@ -83,6 +92,148 @@ export function buildBubbleSortSteps(initial: number[]): SortStep[] {
   return steps;
 }
 
+export function buildSelectionSortSteps(initial: number[]): SortStep[] {
+  const arr = [...initial];
+  const n = arr.length;
+  const steps: SortStep[] = [
+    {
+      array: [...arr],
+      comparing: null,
+      swapped: false,
+      sortedFrom: n,
+      sortedPrefixEnd: 0,
+      line: 1,
+      comparisons: 0,
+      swaps: 0,
+      note: `Start Selection Sort on [${arr.join(', ')}].`,
+    },
+  ];
+  let comparisons = 0;
+  let swaps = 0;
+
+  for (let i = 0; i < n - 1; i++) {
+    let minIdx = i;
+    for (let j = i + 1; j < n; j++) {
+      comparisons++;
+      steps.push({
+        array: [...arr],
+        comparing: [minIdx, j],
+        swapped: false,
+        sortedFrom: n,
+        sortedPrefixEnd: i,
+        line: 5,
+        comparisons,
+        swaps,
+        note: `Compare current minimum arr[${minIdx}] (${arr[minIdx]}) with arr[${j}] (${arr[j]}).`,
+      });
+      if (arr[j] < arr[minIdx]) {
+        minIdx = j;
+      }
+    }
+    if (minIdx !== i) {
+      const oldHead = arr[i];
+      const nextMin = arr[minIdx];
+      [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
+      swaps++;
+      steps.push({
+        array: [...arr],
+        comparing: [i, minIdx],
+        swapped: true,
+        sortedFrom: n,
+        sortedPrefixEnd: i + 1,
+        line: 7,
+        comparisons,
+        swaps,
+        note: `Place minimum ${nextMin} at index ${i} (swapped with ${oldHead}).`,
+      });
+    }
+  }
+
+  steps.push({
+    array: [...arr],
+    comparing: null,
+    swapped: false,
+    sortedFrom: 0,
+    sortedPrefixEnd: n,
+    line: 8,
+    comparisons,
+    swaps,
+    note: `Selection Sort complete in ${comparisons} comparisons and ${swaps} swaps.`,
+  });
+  return steps;
+}
+
+export function buildInsertionSortSteps(initial: number[]): SortStep[] {
+  const arr = [...initial];
+  const n = arr.length;
+  const steps: SortStep[] = [
+    {
+      array: [...arr],
+      comparing: null,
+      swapped: false,
+      sortedFrom: n,
+      sortedPrefixEnd: 1,
+      line: 1,
+      comparisons: 0,
+      swaps: 0,
+      note: `Start Insertion Sort on [${arr.join(', ')}] with prefix [arr[0]] sorted.`,
+    },
+  ];
+  let comparisons = 0;
+  let swaps = 0;
+
+  for (let i = 1; i < n; i++) {
+    let j = i;
+    while (j > 0) {
+      comparisons++;
+      steps.push({
+        array: [...arr],
+        comparing: [j - 1, j],
+        swapped: false,
+        sortedFrom: n,
+        sortedPrefixEnd: i,
+        line: 4,
+        comparisons,
+        swaps,
+        note: `Compare arr[${j - 1}] (${arr[j - 1]}) with key arr[${j}] (${arr[j]}).`,
+      });
+      if (arr[j - 1] > arr[j]) {
+        const shifted = arr[j - 1];
+        const keyVal = arr[j];
+        [arr[j - 1], arr[j]] = [arr[j], arr[j - 1]];
+        swaps++;
+        steps.push({
+          array: [...arr],
+          comparing: [j - 1, j],
+          swapped: true,
+          sortedFrom: n,
+          sortedPrefixEnd: i,
+          line: 5,
+          comparisons,
+          swaps,
+          note: `Shift ${shifted} right and insert ${keyVal} left to index ${j - 1}.`,
+        });
+        j--;
+      } else {
+        break;
+      }
+    }
+  }
+
+  steps.push({
+    array: [...arr],
+    comparing: null,
+    swapped: false,
+    sortedFrom: 0,
+    sortedPrefixEnd: n,
+    line: 7,
+    comparisons,
+    swaps,
+    note: `Insertion Sort complete in ${comparisons} comparisons and ${swaps} shifts/swaps.`,
+  });
+  return steps;
+}
+
 /** Validate a shared ?input= value with the same rules as the custom form. */
 export function parseBubbleSortInputParam(raw: string | null): number[] | null {
   if (!raw || raw.length > 64) return null;
@@ -100,8 +251,51 @@ function parseSpeedParam(raw: string | null): number {
   return n === 0.5 || n === 1 || n === 1.5 || n === 2 ? n : 1;
 }
 
+const ALGO_META: Record<SortAlgo, { title: string; filename: string; codeLines: string[] }> = {
+  bubble: {
+    title: 'Bubble Sort',
+    filename: 'bubble_sort.py',
+    codeLines: [
+      'def bubble_sort(arr):',
+      '  for i in range(len(arr) - 1):',
+      '    for j in range(len(arr) - 1 - i):',
+      '      if arr[j] > arr[j + 1]:',
+      '        arr[j], arr[j + 1] = arr[j + 1], arr[j]',
+      '  return arr',
+    ],
+  },
+  selection: {
+    title: 'Selection Sort',
+    filename: 'selection_sort.py',
+    codeLines: [
+      'def selection_sort(arr):',
+      '  for i in range(len(arr) - 1):',
+      '    min_idx = i',
+      '    for j in range(i + 1, len(arr)):',
+      '      if arr[j] < arr[min_idx]: min_idx = j',
+      '    if min_idx != i:',
+      '      arr[i], arr[min_idx] = arr[min_idx], arr[i]',
+      '  return arr',
+    ],
+  },
+  insertion: {
+    title: 'Insertion Sort',
+    filename: 'insertion_sort.py',
+    codeLines: [
+      'def insertion_sort(arr):',
+      '  for i in range(1, len(arr)):',
+      '    j = i',
+      '    while j > 0 and arr[j - 1] > arr[j]:',
+      '      arr[j - 1], arr[j] = arr[j], arr[j - 1]',
+      '      j -= 1',
+      '  return arr',
+    ],
+  },
+};
+
 export const BubbleSortPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [algo, setAlgo] = useState<SortAlgo>(() => parseAlgoParam(searchParams.get('algo')));
   const sharedInput = parseBubbleSortInputParam(searchParams.get('input'));
   const sharedStep = Number(searchParams.get('step'));
   const sharedSpeed = parseSpeedParam(searchParams.get('speed'));
@@ -123,19 +317,36 @@ export const BubbleSortPage: React.FC = () => {
   const [speed, setSpeed] = useState(sharedSpeed);
 
   const activeInput = customArray ?? PRESETS[presetKey];
-  const steps = useMemo(() => buildBubbleSortSteps(activeInput), [activeInput]);
+  const steps = useMemo(() => {
+    if (algo === 'selection') return buildSelectionSortSteps(activeInput);
+    if (algo === 'insertion') return buildInsertionSortSteps(activeInput);
+    return buildBubbleSortSteps(activeInput);
+  }, [algo, activeInput]);
   const safeIdx = Math.min(stepIndex, steps.length - 1);
   const step = steps[safeIdx];
   const maxVal = Math.max(...step.array, 1);
 
+  const barKeys = useMemo(() => {
+    const counts = new Map<number, number>();
+    return step.array.map((val) => {
+      const occ = (counts.get(val) ?? 0) + 1;
+      counts.set(val, occ);
+      return `bar-${val}-${occ}`;
+    });
+  }, [step.array]);
+
+  const setFlipBarRef = useFlipAnimation(barKeys);
+
   const shareTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(shareTimer.current), []);
 
-  const writeShareParams = (input: number[], stepIdx: number, nextSpeed = speed) => {
+  const writeShareParams = (input: number[], stepIdx: number, nextSpeed = speed, nextAlgo = algo) => {
     window.clearTimeout(shareTimer.current);
     shareTimer.current = window.setTimeout(() => {
       setSearchParams(params => {
         const next = new URLSearchParams(params);
+        if (nextAlgo === 'bubble') next.delete('algo');
+        else next.set('algo', nextAlgo);
         next.set('input', input.join(','));
         next.set('step', String(stepIdx));
         if (nextSpeed !== 1) next.set('speed', String(nextSpeed));
@@ -164,20 +375,13 @@ export const BubbleSortPage: React.FC = () => {
     writeShareParams(parsed, 0);
   };
 
-  const codeLines = [
-    'def bubble_sort(arr):',
-    '  for i in range(len(arr) - 1):',
-    '    for j in range(len(arr) - 1 - i):',
-    '      if arr[j] > arr[j + 1]:',
-    '        arr[j], arr[j + 1] = arr[j + 1], arr[j]',
-    '  return arr',
-  ];
+  const algoMeta = ALGO_META[algo];
 
   return (
     <VisualizerShell
-      title="Bubble Sort"
+      title={algoMeta.title}
       trackLabel="DSA — Linear"
-      filename="bubble_sort.py"
+      filename={algoMeta.filename}
       stepIndex={safeIdx}
       totalSteps={steps.length}
       playing={playing}
@@ -193,13 +397,29 @@ export const BubbleSortPage: React.FC = () => {
         setSpeed(nextSpeed);
         writeShareParams(activeInput, safeIdx, nextSpeed);
       }}
-      codeLines={codeLines}
+      codeLines={algoMeta.codeLines}
       activeLine={step.line}
       explanation={step.note}
       modeLabel="Input-Driven Simulation"
       wrapCode
       extraControls={
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Select sorting algorithm"
+            value={algo}
+            onChange={(e) => {
+              const nextAlgo = parseAlgoParam(e.target.value);
+              setPlaying(false);
+              setAlgo(nextAlgo);
+              setStepIndex(0);
+              writeShareParams(activeInput, 0, speed, nextAlgo);
+            }}
+            className="rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold py-1 px-2.5"
+          >
+            <option value="bubble">Bubble Sort</option>
+            <option value="selection">Selection Sort</option>
+            <option value="insertion">Insertion Sort</option>
+          </select>
           <select
             aria-label="Select input array preset"
             value={customArray ? '__custom__' : presetKey}
@@ -261,15 +481,23 @@ export const BubbleSortPage: React.FC = () => {
 
         <div className="h-60 flex items-end justify-center gap-3 sm:gap-5 px-4 pt-6 pb-2 bg-surface-container-low rounded-xl border border-outline-variant">
           {step.array.map((val, idx) => {
+            const barKey = barKeys[idx];
             const isComparing = step.comparing && (step.comparing[0] === idx || step.comparing[1] === idx);
-            const isSorted = idx >= step.sortedFrom;
+            const isSorted =
+              idx >= step.sortedFrom ||
+              (step.sortedPrefixEnd !== undefined && idx < step.sortedPrefixEnd);
             const heightPct = Math.round((val / maxVal) * 100);
 
             return (
-              <div key={idx} className="flex flex-col items-center gap-2 flex-1 max-w-[64px] h-full justify-end">
+              <div
+                key={barKey}
+                ref={setFlipBarRef(barKey)}
+                data-cv-motion=""
+                className="flex flex-col items-center gap-2 flex-1 max-w-[64px] h-full justify-end"
+              >
                 <span className="font-mono text-xs font-bold text-on-surface tabular-nums">{val}</span>
                 <div
-                  className={`w-full rounded-t-lg ${playing ? 'transition-all duration-200' : 'transition-none'} ${
+                  className={`w-full rounded-t-lg cv-step ${
                     isSorted
                       ? 'bg-emerald-500 depth-cell'
                       : isComparing && step.swapped
@@ -294,7 +522,7 @@ export const BubbleSortPage: React.FC = () => {
             <span className="w-3 h-3 rounded bg-secondary-container" /> Swapped
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-emerald-500" /> Sorted Suffix
+            <span className="w-3 h-3 rounded bg-emerald-500" /> Sorted
           </span>
         </div>
       </div>

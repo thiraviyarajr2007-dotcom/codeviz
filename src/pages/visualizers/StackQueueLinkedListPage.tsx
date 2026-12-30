@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { LinearView } from '../../codeviz-six/CodeVizViews';
 
 import { chrome } from '../../codeviz-six/adapters';
+import { VISUALIZER_LINKS } from '../../data/catalog';
 
 
 
@@ -90,6 +91,7 @@ const CURATED_TRACES: Record<Mode, StructureStep[]> = {
 
 export const StackQueueLinkedListPage: React.FC = () => {
 
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const modeParam = searchParams.get('mode');
@@ -243,6 +245,21 @@ export const StackQueueLinkedListPage: React.FC = () => {
     breadcrumbs={[{ label: 'DSA — Linear', href: '/courses/dsa' }, { label: 'Stack, Queue & Linked List' }]}
 
     courses={{ label: 'Courses', href: '/courses' }}
+
+    switchVisualizer={
+      <select
+        aria-label="Switch visualizer"
+        value="/visualize/stack-queue-linked-list"
+        onChange={(e) => navigate(e.target.value)}
+        className="hidden sm:block rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface py-1.5 pl-2.5 pr-8 w-[17rem]"
+      >
+        {VISUALIZER_LINKS.map((v) => (
+          <option key={v.path} value={v.path}>
+            {v.title}
+          </option>
+        ))}
+      </select>
+    }
 
     mode={viewMode}
 

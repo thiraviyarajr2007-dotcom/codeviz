@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { LessonVisualSpec, VisualTraceStep } from '../data/curriculumTypes';
+import { useScrubGuard } from '../lib/useScrubGuard';
 
 interface TraceEngineViewerProps {
   visualSpec: LessonVisualSpec;
@@ -28,6 +29,7 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
   const isLastStep = simSteps.length > 0 && safeSimIdx >= simSteps.length - 1;
 
   const prevStep = safeSimIdx > 0 ? simSteps[safeSimIdx - 1] : undefined;
+  const { isScrubbing, rangeScrubProps, pulseRepeatScrub } = useScrubGuard();
 
   useEffect(() => {
     if (visualSpec.mode !== 'simulation' || simSteps.length === 0) return;
@@ -40,9 +42,11 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
       }
       if (e.key === 'ArrowRight') {
         e.preventDefault();
+        if (e.repeat) pulseRepeatScrub();
         onStepChange(Math.min(simSteps.length - 1, safeSimIdx + 1));
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
+        if (e.repeat) pulseRepeatScrub();
         onStepChange(Math.max(0, safeSimIdx - 1));
       } else if (e.key === ' ') {
         if (tag === 'button' || tag === 'a') return;
@@ -62,7 +66,8 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
     <div
       tabIndex={visualSpec.mode === 'simulation' ? 0 : undefined}
       aria-label={visualSpec.title}
-      className="w-full min-w-0 break-words border border-outline-variant rounded-xl p-4 sm:p-5 viz-grid-bg space-y-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      style={{ '--speed': simSpeed } as React.CSSProperties}
+      className={`w-full min-w-0 break-words border border-outline-variant rounded-xl p-4 sm:p-5 viz-grid-bg space-y-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isScrubbing ? 'is-scrubbing' : ''}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
         <div className="min-w-0 flex-1">
@@ -157,6 +162,7 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
               max={simSteps.length - 1}
               value={safeSimIdx}
               onChange={(e) => onStepChange(Number(e.target.value))}
+              {...rangeScrubProps}
               className="flex-1 accent-primary-container"
             />
             <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">
@@ -217,7 +223,13 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
                         : 'Unchanged';
 
                 return (
-                  <div key={name} className={`min-w-0 rounded-lg border-l-4 p-3 transition-colors ${cardClasses}`}>
+                  <div
+                    key={name}
+                    data-cv-motion=""
+                    className={`min-w-0 rounded-lg border-l-4 p-3 transition-colors ${
+                      status === 'changed' || status === 'added' ? 'cv-diff-tint' : ''
+                    } ${cardClasses}`}
+                  >
                     <dt className="flex items-center justify-between gap-2 text-xs font-semibold text-on-surface-variant break-words">
                       <span>{name}</span>
                       <span
@@ -226,7 +238,13 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
                         {badgeLabel}
                       </span>
                     </dt>
-                    <dd className="mt-1 font-mono text-sm font-semibold break-words text-on-surface">
+                    <dd
+                      key={status === 'changed' || status === 'added' ? `${name}-${value}` : name}
+                      data-cv-motion=""
+                      className={`mt-1 font-mono text-sm font-semibold break-words text-on-surface ${
+                        status === 'changed' || status === 'added' ? 'cv-diff-enter' : ''
+                      }`}
+                    >
                       {status === 'changed' && (
                         <>
                           <span className="sr-only">Previously </span>

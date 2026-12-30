@@ -243,8 +243,11 @@ export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
             </span>
           )}
           {isVerified && (
-            <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
-              Verified Passed
+            <span className="cv-verified-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path pathLength={1} className="cv-check-draw" d="M2 6.5l2.5 2.5L10 3.5" />
+              </svg>
+              <span>Verified Passed</span>
             </span>
           )}
           <span

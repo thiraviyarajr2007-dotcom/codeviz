@@ -106,7 +106,6 @@ const AliasingLesson = () => {
         [data-workspace-studio="alias"][data-focus="canvas"] .cv6-lesson-head + .cv6-work-grid > :first-child { display: none; }
       }
       @media (width < 768px) {
-        [data-workspace-studio="alias"][data-pane="canvas"] { padding-bottom: 8rem; }
         [data-workspace-studio="alias"]:is([data-pane="code"], [data-pane="explain"]) .cv6-lesson-head + .cv6-work-grid > :nth-child(2),
         [data-workspace-studio="alias"][data-pane="canvas"] .cv6-lesson-head + .cv6-work-grid > :first-child,
         [data-workspace-studio="alias"][data-pane="explain"] .cv6-lesson-head + .cv6-work-grid > :first-child > :is(.cv6-code, .cv6-panel-label),

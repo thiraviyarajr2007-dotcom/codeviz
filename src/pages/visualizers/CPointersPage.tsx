@@ -505,19 +505,26 @@ export const CPointersPage: React.FC = () => {
               <path d="M0 0 L8 4 L0 8 Z" fill={stackColor} />
             </marker>
           </defs>
-          {Object.entries(paths).map(([name, info]) => (
-            <path
-              key={name}
-              data-pointer={name}
-              data-target={info.target}
-              d={info.d}
-              stroke={info.isHeap ? color : stackColor}
-              fill="none"
-              markerEnd={`url(#${info.isHeap ? marker : `${marker}-stack`})`}
-              strokeWidth={active === name ? 3 : 2}
-              opacity={active === name ? 1 : 0.8}
-            />
-          ))}
+          {Object.entries(paths).map(([name, info]) => {
+            const targetHeap = step.heap.find((h) => h.addr === info.target);
+            const isDangling = Boolean(targetHeap?.freed);
+            return (
+              <path
+                key={`${name}-${info.target}-${isDangling ? 'freed' : 'live'}`}
+                data-pointer={name}
+                data-target={info.target}
+                data-cv-motion=""
+                pathLength={1}
+                d={info.d}
+                stroke={isDangling ? 'rgb(var(--color-error))' : info.isHeap ? color : stackColor}
+                fill="none"
+                markerEnd={`url(#${info.isHeap ? marker : `${marker}-stack`})`}
+                strokeWidth={active === name ? 3 : 2}
+                opacity={active === name ? 1 : 0.85}
+                className={isDangling ? 'cv-ptr-freed' : 'cv-ptr-draw'}
+              />
+            );
+          })}
         </svg>
         <div className="space-y-3">
           <div className="flex items-center justify-between">
@@ -567,7 +574,14 @@ export const CPointersPage: React.FC = () => {
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono mb-2">
                   <span className="font-semibold text-secondary-ink">{blk.addr}</span>
-                  <span className={blk.hazard ? 'text-error font-semibold' : 'text-on-surface-variant'}>{blk.label}</span>
+                  <div className="flex items-center gap-1.5">
+                    {blk.freed && (
+                      <span className="px-1.5 py-0.5 rounded bg-error-container text-on-error-container text-[10px] font-bold uppercase">
+                        Freed
+                      </span>
+                    )}
+                    <span className={blk.hazard ? 'text-error font-semibold' : 'text-on-surface-variant'}>{blk.label}</span>
+                  </div>
                 </div>
                 <div className={`grid gap-2 ${blk.values.length === 1 ? 'grid-cols-1' : 'grid-cols-3'}`}>
                   {blk.values.map((v, i) => (

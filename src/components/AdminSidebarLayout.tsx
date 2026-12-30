@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
+import { EscapeFooter, ThemeIconButton } from './ThemeToggle';
 import { useAppState } from '../state/AppContext';
 
 interface AdminSidebarLayoutProps {
@@ -36,14 +37,17 @@ export const AdminSidebarLayout: React.FC<AdminSidebarLayoutProps> = ({ children
             Admin Demo
           </span>
         </div>
-        <button
-          type="button"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Toggle admin navigation"
-          className="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low"
-        >
-          <span aria-hidden="true" className="material-symbols-outlined">{mobileOpen ? 'close' : 'menu'}</span>
-        </button>
+        <div className="flex items-center gap-1.5">
+          <ThemeIconButton compact variant="outline" />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Toggle admin navigation"
+            className="min-h-[40px] min-w-[40px] p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined">{mobileOpen ? 'close' : 'menu'}</span>
+          </button>
+        </div>
       </header>
 
       {mobileOpen && (
@@ -144,25 +148,29 @@ export const AdminSidebarLayout: React.FC<AdminSidebarLayoutProps> = ({ children
           </div>
         </div>
 
-        <div className="pt-4 border-t border-outline-variant flex items-center gap-3 px-2">
-          <div className="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center text-xs font-semibold shrink-0">
-            AK
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-medium text-on-surface truncate">Alex Kim (Demo)</div>
-            <div className="text-xs text-on-surface-variant truncate">Local Admin Preview</div>
+        <div className="pt-4 border-t border-outline-variant space-y-2.5">
+          <ThemeIconButton compact={false} showLabel variant="outline" className="w-full justify-between" />
+          <div className="flex items-center gap-3 px-2">
+            <div className="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center text-xs font-semibold shrink-0">
+              AK
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-medium text-on-surface truncate">Alex Kim (Demo)</div>
+              <div className="text-xs text-on-surface-variant truncate">Local Admin Preview</div>
+            </div>
           </div>
         </div>
       </aside>
 
-      <main className="flex-1 min-w-0 md:ml-64">
-        <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 lg:px-8 py-2 text-xs text-amber-900 flex items-center gap-2">
-          <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-amber-700">info</span>
+      <main className="flex-1 min-w-0 md:ml-64 flex flex-col">
+        <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800 px-4 sm:px-6 lg:px-8 py-2 text-xs text-amber-900 dark:text-amber-100 flex items-center gap-2">
+          <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-amber-700 dark:text-amber-300">info</span>
           <span>
             <strong>Demo Admin Console:</strong> Changes are stored locally in browser state and do not enforce server-side authentication or production security.
           </span>
         </div>
-        {children}
+        <div className="flex-1">{children}</div>
+        <EscapeFooter />
       </main>
     </div>
   );

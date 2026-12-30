@@ -1,24 +1,36 @@
-/* Transform- and opacity-only motion utilities aligned with REDESIGN_BLUEPRINT.md (zero CLS). */
+/* Canonical CodeViz Motion & Choreography Tokens (GPU-safe transform/opacity/clip-path/stroke only). */
+:root {
+  --dur-1: 90ms;
+  --dur-2: 160ms;
+  --dur-3: 240ms;
+  --dur-4: 360ms;
+  --dur-5: 520ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --speed: 1;
+}
 
 @keyframes cv-fade-slide-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes cv-reveal-down {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translate3d(0, 4px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -31,19 +43,238 @@
   }
 }
 
+@keyframes cv-diff-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cv-accent-tint-fade {
+  0% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cv-ptr-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cv-node-spring-pulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cv-linear-node-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cv-check-stroke-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cv-verified-ring-pulse {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes cv-palette-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cv-palette-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes cv-sql-row-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Shared pedagogical step class tuned to playback speed */
+.cv-step {
+  transition:
+    transform calc(var(--dur-3) / var(--speed)) var(--ease-in-out),
+    opacity calc(var(--dur-2) / var(--speed)) linear;
+}
+
+/* Scrub guard: zero interpolation lag during rapid timeline drags or held Arrow keys */
+.is-scrubbing .cv-step,
+.is-scrubbing [data-cv-motion] {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Rank 1 — GPU active code-line glide indicator */
+.cv-code-track {
+  position: relative;
+}
+
+.cv-code-glide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-radius: 0.25rem;
+  border-left: 3px solid rgb(var(--color-primary-container));
+  background: rgb(var(--color-primary-fixed) / 0.85);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform calc(var(--dur-2) / var(--speed)) var(--ease-out),
+    opacity calc(var(--dur-1) / var(--speed)) linear;
+}
+
+/* Rank 2 — Variable diff slide-in + accent tint overlay */
+.cv-diff-enter {
+  animation: cv-diff-slide-in calc(var(--dur-3) / var(--speed)) var(--ease-out) both;
+}
+
+.cv-diff-tint {
+  position: relative;
+  overflow: hidden;
+}
+
+.cv-diff-tint::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(var(--color-secondary));
+  pointer-events: none;
+  animation: cv-accent-tint-fade 600ms var(--ease-out) forwards;
+}
+
+/* Rank 3 — SVG pointer arrow draw-on + dangling state */
+.cv-ptr-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: cv-ptr-draw calc(var(--dur-4) / var(--speed)) var(--ease-out) both;
+}
+
+.cv-ptr-freed {
+  stroke-dasharray: 5 4;
+  transition: opacity calc(var(--dur-3) / var(--speed)) var(--ease-out);
+}
+
+/* Rank 4 / Micro-interactions */
+.cv-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cv-node-spring-pulse calc(var(--dur-3) / var(--speed)) var(--ease-spring) both;
+}
+
+.cv-edge-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: cv-ptr-draw calc(var(--dur-3) / var(--speed)) var(--ease-out) both;
+}
+
+.cv-linear-enter {
+  animation: cv-linear-node-in calc(var(--dur-3) / var(--speed)) var(--ease-out) both;
+}
+
+.cv-sql-row-enter {
+  animation: cv-sql-row-fade calc(var(--dur-4) / var(--speed)) var(--ease-out) both;
+}
+
+.cv-check-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: cv-check-stroke-draw var(--dur-4) var(--ease-out) both;
+}
+
+.cv-verified-badge {
+  position: relative;
+}
+
+.cv-verified-badge::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid rgb(var(--color-success));
+  pointer-events: none;
+  animation: cv-verified-ring-pulse var(--dur-5) var(--ease-out) 1 forwards;
+}
+
+.cv-palette-panel {
+  animation: cv-palette-in var(--dur-2) var(--ease-out) both;
+}
+
+.cv-palette-panel.is-closing {
+  animation: cv-palette-out var(--dur-1) var(--ease-exit) both;
+}
+
 .cv-motion-enter {
-  animation: cv-fade-slide-up 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cv-fade-slide-up var(--dur-3) var(--ease-out) both;
 }
 
 .cv-motion-reveal {
-  animation: cv-reveal-down 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cv-reveal-down var(--dur-2) var(--ease-out) both;
 }
 
 .cv-motion-card {
   transition:
-    transform 140ms ease-out,
-    box-shadow 140ms ease-out,
-    border-color 140ms ease-out;
+    transform var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out);
 }
 
 .cv-motion-card:hover,
@@ -52,7 +283,7 @@
 }
 
 .cv-motion-press {
-  transition: transform 100ms ease-out;
+  transition: transform var(--dur-1) var(--ease-out);
 }
 
 .cv-motion-press:active {
@@ -61,10 +292,10 @@
 
 .cv-motion-step {
   transition:
-    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 180ms ease-out,
-    border-color 180ms ease-out;
+    transform calc(var(--dur-3) / var(--speed)) var(--ease-in-out),
+    opacity calc(var(--dur-3) / var(--speed)) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out);
 }
 
 .cv-motion-spin {
@@ -74,15 +305,29 @@
 @media (prefers-reduced-motion: reduce) {
   .cv-motion-enter,
   .cv-motion-reveal,
-  .cv-motion-spin {
+  .cv-motion-spin,
+  .cv-diff-enter,
+  .cv-diff-tint::after,
+  .cv-ptr-draw,
+  .cv-node-pulse,
+  .cv-edge-draw,
+  .cv-linear-enter,
+  .cv-sql-row-enter,
+  .cv-check-draw,
+  .cv-verified-badge::after,
+  .cv-palette-panel,
+  .cv-palette-panel.is-closing {
     animation: none !important;
   }
 
+  .cv-step,
+  .cv-code-glide,
   .cv-motion-card,
   .cv-motion-press,
-  .cv-motion-step {
+  .cv-motion-step,
+  .cv-ptr-freed {
     transition-property: opacity, color, background-color, border-color !important;
-    transition-duration: 120ms !important;
+    transition-duration: var(--dur-1) !important;
   }
 
   .cv-motion-card:hover,

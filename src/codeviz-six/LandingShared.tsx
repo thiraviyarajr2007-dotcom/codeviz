@@ -4,6 +4,12 @@ import React, { useLayoutEffect, useMemo, useRef, useState, type ReactNode } fro
 
 import { useOptionalTheme } from '../state/ThemeContext';
 import { openCommandPalette } from '../lib/commandPaletteEvents';
+import { useActiveLineGlide } from '../lib/useScrubGuard';
+import {
+  LandingIntroStageRibbon,
+  LandingProofStrip,
+  useLandingIntro,
+} from '../components/LandingIntroHero';
 
 import './codeviz-six.css';
 
@@ -55,7 +61,7 @@ export const pct=(done:number,total:number)=>total>0?Math.max(0,Math.min(100,Mat
 
 export function Progress({value}:{value:number}){return <div className="cv6-progress" role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}><span style={{width:`${Math.max(0,Math.min(100,value))}%`}}/></div>}
 
-export function Logo({chrome}:{chrome:Chrome}){return <Link className="cv6-logo" to={chrome.home}><img src={chrome.logo} alt="CodeViz"/></Link>}
+export function Logo({chrome}:{chrome:Chrome}){return <Link className="cv6-logo" to={chrome.home} aria-label={chrome.home === '/dashboard' ? 'CodeViz Dashboard' : 'CodeViz home'}><img src={chrome.logo} alt="CodeViz"/></Link>}
 
 export function Cv6ThemeButton({ compact = false }: { compact?: boolean }) {
   const themeCtx = useOptionalTheme();
@@ -188,7 +194,7 @@ export function usePlayback(length:number, interval=1000):PlaybackModel {
 
 function HighlightCode({line}:{line:string}){const re=/(#.*$|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b(?:def|while|if|elif|else|return|for|in|class|try|except|import|from|pass|True|False|None)\b|\b\d+(?:\.\d+)?\b)/g;return <>{line.split(re).map((part,i)=><span key={i} className={i%2===0?undefined:part.startsWith('#')?'cv6-token-comment':part.startsWith('"')||part.startsWith("'")?'cv6-token-string':/^\d/.test(part)?'cv6-token-number':'cv6-token-keyword'}>{part}</span>)}</>}
 
-export function CodeLines({lines,active,highlight=true}:{lines:string[];active:number;highlight?:boolean}){return <div className="cv6-code" role="region" aria-label="Source code">{lines.map((line,i)=><div key={i} className={i+1===active?'cv6-code-active':''}><span aria-hidden="true">{i+1}</span><code>{highlight?<HighlightCode line={line||' '}/>:line||' '}</code></div>)}</div>}
+export function CodeLines({lines,active,highlight=true}:{lines:string[];active:number;highlight?:boolean}){const {containerRef:codeRef,metrics:glide}=useActiveLineGlide<HTMLDivElement>(active,lines.length);return <div ref={codeRef} className="cv6-code cv-code-track" role="region" aria-label="Source code">{glide&&<span aria-hidden="true" data-cv-motion="" className="cv-code-glide" style={{height:`${glide.h}px`,transform:`translate3d(0, ${glide.y}px, 0)`}}/>}{lines.map((line,i)=><div key={i} data-code-line={i+1} className={`relative z-[1] ${i+1===active?'cv6-code-active':''}`}><span aria-hidden="true">{i+1}</span><code>{highlight?<HighlightCode line={line||' '}/>:line||' '}</code></div>)}</div>}
 
 export const BINARY_VALUES=[2,5,8,12,16,23,38,56,72,91];
 
@@ -202,10 +208,139 @@ export function binaryFrames(values:number[],target:number){const frames:{low:nu
 
 const binaryCode=['def binary_search(arr, target):','    low = 0','    high = len(arr) - 1','    while low <= high:','        mid = (low + high) // 2','        if arr[mid] == target:','            return mid','        elif arr[mid] < target:','            low = mid + 1','        else:','            high = mid - 1','    return -1'];
 
-function BinaryDemo({pythonIcon}:{pythonIcon?:string}){const frames=useMemo(()=>binaryFrames(BINARY_VALUES,23),[]), playback=usePlayback(frames.length), frame=frames[playback.index];return <Panel className="cv6-binary"><div className="cv6-binary-top">{pythonIcon?<img src={pythonIcon} alt=""/>:<PythonMark/>}<strong>binary_search.py</strong><Chip>Step {playback.index+1} of {frames.length}</Chip></div><div className="cv6-binary-body"><CodeLines lines={binaryCode} active={frame.line}/><div className="cv6-binary-state"><div className="cv6-variable-row"><Chip>target = 23</Chip><Chip>low = {frame.low}</Chip><Chip tone="violet">mid = {frame.mid < 0 ? '' : frame.mid}</Chip><Chip>high = {frame.high}</Chip></div><div className="cv6-array">{BINARY_VALUES.map((v,i)=><div key={i}><small>{i}</small><strong className={i===frame.mid?'selected':''}>{v}</strong><div className="cv6-array-pointer">{[frame.low===i?'low':'',frame.mid===i?'mid':'',frame.high===i?'high':''].filter(Boolean).map(s=><span key={s} className={s==='mid'?'purple':''}>↑<b>{s}</b></span>)}</div></div>)}</div><div className="cv6-callout"><Icon name="help"/>{frame.message}</div><Playback model={playback} compact/></div></div></Panel>}
+function BinaryDemo({
+  pythonIcon,
+  introPhase = 'settled',
+}: {
+  pythonIcon?: string;
+  introPhase?: 'idle' | 'igniting' | 'settled';
+}) {
+  const frames = useMemo(() => binaryFrames(BINARY_VALUES, 23), []);
+  const playback = usePlayback(frames.length);
+  const frame = frames[playback.index];
+  return (
+    <Panel className={`cv6-binary ${introPhase === 'igniting' ? 'cv6-binary-igniting' : ''}`}>
+      <div className="cv6-binary-top">
+        {pythonIcon ? <img src={pythonIcon} alt="" /> : <PythonMark />}
+        <strong>binary_search.py</strong>
+        <Chip>
+          Step {playback.index + 1} of {frames.length}
+        </Chip>
+      </div>
+      <div className="cv6-binary-body">
+        <CodeLines lines={binaryCode} active={frame.line} />
+        <div className="cv6-binary-state">
+          <div className="cv6-variable-row">
+            <Chip>target = 23</Chip>
+            <span className="cv6-chip-lo">
+              <Chip>low = {frame.low}</Chip>
+            </span>
+            <span className="cv6-chip-mid">
+              <Chip tone="violet">mid = {frame.mid < 0 ? '' : frame.mid}</Chip>
+            </span>
+            <span className="cv6-chip-hi">
+              <Chip>high = {frame.high}</Chip>
+            </span>
+          </div>
+          <div className="cv6-array">
+            {BINARY_VALUES.map((v, i) => (
+              <div key={i} style={{ '--i': i } as React.CSSProperties}>
+                <small>{i}</small>
+                <strong className={i === frame.mid ? 'selected' : ''}>{v}</strong>
+                <div className="cv6-array-pointer">
+                  {[frame.low === i ? 'low' : '', frame.mid === i ? 'mid' : '', frame.high === i ? 'high' : '']
+                    .filter(Boolean)
+                    .map((s) => (
+                      <span
+                        key={s}
+                        className={`${s === 'mid' ? 'purple cv6-ptr-mid' : s === 'low' ? 'cv6-ptr-lo' : 'cv6-ptr-hi'}`}
+                      >
+                        ↑<b>{s}</b>
+                      </span>
+                    ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="cv6-callout">
+            <Icon name="help" />
+            {frame.message}
+          </div>
+          <Playback model={playback} compact />
+        </div>
+      </div>
+    </Panel>
+  );
+}
 
 
 
 // 01 — / : intentionally match approved reference at 1024 CSS px.
 
-export function LandingView({chrome,freeCourseCount,labLabel,start,workspace,belowFold}:{chrome:Chrome;freeCourseCount:number;labLabel:string;start:Action;workspace:Action;belowFold?:ReactNode}){return <div data-cv-screen="01" className="cv6 cv6-landing"><Header chrome={chrome}/><main id="main-content" tabIndex={-1} className="cv6-container"><section className="cv6-hero"><div className="cv6-hero-copy"><p className="cv6-hero-chip">{freeCourseCount} free courses · {labLabel}</p><h1>Read the code.<br/><span>See what changes.</span></h1><p>Move through binary search one line at a time here, or explore pointers and SQL joins in the labs below.</p><div className="cv6-actions"><Button action={start} icon="play"/><Button action={workspace} kind="outline" icon="code"/></div></div><BinaryDemo /></section>{belowFold}</main></div>}
+export function LandingView({
+  chrome,
+  freeCourseCount,
+  labLabel,
+  start,
+  workspace,
+  belowFold,
+}: {
+  chrome: Chrome;
+  freeCourseCount: number;
+  labLabel: string;
+  start: Action;
+  workspace: Action;
+  belowFold?: ReactNode;
+}) {
+  const intro = useLandingIntro();
+  const heroRef = useRef<HTMLElement>(null);
+  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse' || !heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const x = Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * 100);
+    const y = Math.round(((e.clientY - rect.top) / Math.max(1, rect.height)) * 100);
+    heroRef.current.style.setProperty('--spot-x', `${x}%`);
+    heroRef.current.style.setProperty('--spot-y', `${y}%`);
+  };
+  return (
+    <div data-cv-screen="01" className="cv6 cv6-landing">
+      <Header chrome={chrome} />
+      <main id="main-content" tabIndex={-1} className="cv6-container">
+        <section
+          ref={heroRef}
+          onPointerMove={handleHeroPointerMove}
+          className={`cv6-hero cv6-hero-stage ${intro.isActive ? 'is-intro-active' : ''}`}
+        >
+          <div className="cv6-hero-ambient" aria-hidden="true" />
+          <div className="cv6-hero-copy">
+            <p className="cv6-hero-chip cv6-reveal" style={{ '--cv6-delay': '40ms' } as React.CSSProperties}>
+              <span className="cv6-hero-chip-dot" aria-hidden="true" />
+              {freeCourseCount} free courses · {labLabel}
+            </p>
+            <h1 className="cv6-reveal" style={{ '--cv6-delay': '130ms' } as React.CSSProperties}>
+              Read the code.
+              <br />
+              <span>See what changes.</span>
+            </h1>
+            <p className="cv6-reveal" style={{ '--cv6-delay': '220ms' } as React.CSSProperties}>
+              Move through binary search one line at a time here, or explore pointers and SQL joins in the labs below.
+            </p>
+            <div className="cv6-actions cv6-reveal" style={{ '--cv6-delay': '310ms' } as React.CSSProperties}>
+              <Button action={start} icon="play" />
+              <Button action={workspace} kind="outline" icon="code" />
+            </div>
+            <LandingProofStrip freeCourseCount={freeCourseCount} />
+          </div>
+          <div
+            className="cv6-hero-visual cv6-reveal"
+            style={{ '--cv6-delay': '190ms' } as React.CSSProperties}
+          >
+            <LandingIntroStageRibbon phase={intro.phase} cycle={intro.cycle} onReplay={intro.replay} />
+            <BinaryDemo introPhase={intro.phase} />
+          </div>
+        </section>
+        {belowFold}
+      </main>
+    </div>
+  );
+}

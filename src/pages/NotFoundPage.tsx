@@ -1,14 +1,16 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BrandLogo } from '../components/BrandLogo';
+import { EscapeFooter, ThemeIconButton } from '../components/ThemeToggle';
 
 export const NotFoundPage: React.FC = () => {
   const location = useLocation();
   return (
     <div className="min-h-screen flex flex-col bg-background text-on-background">
       <header className="border-b border-outline-variant/60 bg-surface-container-lowest">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <BrandLogo to="/" size="sm" />
+          <ThemeIconButton compact variant="outline" />
         </div>
       </header>
       <main className="flex-1 flex items-center justify-center px-4 py-12">
@@ -35,6 +37,7 @@ export const NotFoundPage: React.FC = () => {
           </div>
         </div>
       </main>
+      <EscapeFooter />
     </div>
   );
 };

@@ -20,6 +20,30 @@
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
       rel="preload" as="style" data-font-style onload="this.onload=null;this.rel='stylesheet'"
     />
+    <script>
+      (function () {
+        try {
+          if (location.pathname !== '/') return;
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (sessionStorage.getItem('cv-intro')) return;
+          sessionStorage.setItem('cv-intro', '1');
+          var root = document.documentElement;
+          root.classList.add('cv-intro');
+          var events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+          var timer = setTimeout(end, 1400);
+          function end() {
+            clearTimeout(timer);
+            root.classList.remove('cv-intro');
+            for (var i = 0; i < events.length; i++) {
+              window.removeEventListener(events[i], end, true);
+            }
+          }
+          for (var i = 0; i < events.length; i++) {
+            window.addEventListener(events[i], end, { capture: true, once: true, passive: true });
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-surface text-on-surface font-body-base antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
     <div id="root"></div>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
+import { ThemeIconButton } from './ThemeToggle';
 import { useAppState } from '../state/AppContext';
 import { useOptionalTheme } from '../state/ThemeContext';
 
@@ -44,7 +45,8 @@ export const StudentSidebarLayout: React.FC<StudentSidebarLayoutProps> = ({ chil
       {/* Mobile Header */}
       <header className="md:hidden flex items-center justify-between px-4 py-3 bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-30">
         <BrandLogo to="/" size="sm" />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <ThemeIconButton compact variant="ghost" />
           <Link to="/notifications" className="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low" aria-label="Notifications">
             <span aria-hidden="true" className="material-symbols-outlined text-[20px]">notifications</span>
             {unreadCount > 0 && <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container" />}
