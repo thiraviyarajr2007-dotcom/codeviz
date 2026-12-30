@@ -1,6 +1,7 @@
 import { COURSE_IDS } from './data/courseIds';
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import { ThemeProvider } from './state/ThemeContext';
 import { PublicNavbar } from './components/PublicNavbar';
 import { StudentSidebarLayout } from './components/StudentSidebarLayout';
@@ -298,6 +299,7 @@ export const App: React.FC = () => {
           <ScrollToTop />
           <CommandPaletteHost />
           <PageBoundary><AppRoutes /></PageBoundary>
+          <Analytics />
         </BrowserRouter>
       </AppProvider>
     </ThemeProvider>
