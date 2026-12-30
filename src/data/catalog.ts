@@ -33,7 +33,7 @@ function normalizeTable(spec: import('./curriculumTypes').LessonVisualSpec | und
 function withAdditions(course: CourseInfo, additions: CourseModule[]): CourseInfo {
   const nextSections = [...(course.sections ?? [])];
   const nextModules = [...course.modules];
-  for (const [index, module] of additions.entries()) {
+  for (const module of additions) {
     const sectionId = module.sectionId ?? `${module.id}-section`;
     const normalizedModule: CourseModule = {
       ...module,

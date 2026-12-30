@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { VisualizerShell } from '../../components/VisualizerShell';
 
@@ -116,8 +116,19 @@ export const BubbleSortPage: React.FC = () => {
   const step = steps[safeIdx];
   const maxVal = Math.max(...step.array, 1);
 
+  const shareTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(shareTimer.current), []);
+
   const writeShareParams = (input: number[], stepIdx: number) => {
-    setSearchParams({ input: input.join(','), step: String(stepIdx) }, { replace: true });
+    window.clearTimeout(shareTimer.current);
+    shareTimer.current = window.setTimeout(() => {
+      setSearchParams(params => {
+        const next = new URLSearchParams(params);
+        next.set('input', input.join(','));
+        next.set('step', String(stepIdx));
+        return next;
+      }, { replace: true });
+    }, 150);
   };
 
   const handleStepChange = (idx: number) => {
@@ -184,7 +195,7 @@ export const BubbleSortPage: React.FC = () => {
               setStepIndex(0);
               writeShareParams(PRESETS[e.target.value], 0);
             }}
-            className="rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium py-1 px-2.5"
+            className="rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-medium py-1 px-2.5"
           >
             {Object.keys(PRESETS).map((k) => (
               <option key={k} value={k}>
@@ -202,7 +213,7 @@ export const BubbleSortPage: React.FC = () => {
               value={customInput}
               onChange={(e) => setCustomInput(e.target.value)}
               placeholder="e.g. 8, 3, 5, 1"
-              className="w-32 sm:w-36 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-mono py-1 px-2"
+              className="w-32 sm:w-36 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-mono py-1 px-2"
             />
             <button
               type="submit"

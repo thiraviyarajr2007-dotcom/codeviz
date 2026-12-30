@@ -75,9 +75,10 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-  darkMode: "class",
+  darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
+      screens: { xl: '1280px', '2xl': '1536px' },
       colors: semanticColors,
       borderRadius: {
         DEFAULT: "0.25rem",
@@ -109,15 +110,15 @@ export default {
         "memory-address": ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
       },
       fontSize: {
-        "body-base": ["15px", { lineHeight: "24px", letterSpacing: "0", fontWeight: "400" }],
-        "caption-sm": ["12px", { lineHeight: "16px", letterSpacing: "0", fontWeight: "400" }],
-        "label-caps": ["12px", { lineHeight: "16px", letterSpacing: "0.03em", fontWeight: "600" }],
-        "display-lg": ["36px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }],
-        "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.015em", fontWeight: "600" }],
-        "title-sm": ["16px", { lineHeight: "24px", letterSpacing: "-0.005em", fontWeight: "600" }],
-        "code-base": ["13.5px", { lineHeight: "21px", letterSpacing: "0", fontWeight: "400" }],
-        "display-lg-mobile": ["28px", { lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700" }],
-        "memory-address": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }]
+        "body-base": ["var(--cv-text-body-size)", { lineHeight: "var(--cv-text-body-lh)", letterSpacing: "var(--cv-text-body-ls)", fontWeight: "400" }],
+        "caption-sm": ["var(--cv-text-caption-size)", { lineHeight: "var(--cv-text-caption-lh)", letterSpacing: "var(--cv-text-caption-ls)", fontWeight: "400" }],
+        "label-caps": ["0.75rem", { lineHeight: "1rem", letterSpacing: "0.03em", fontWeight: "600" }],
+        "display-lg": ["var(--cv-text-display-size)", { lineHeight: "var(--cv-text-display-lh)", letterSpacing: "var(--cv-text-display-ls)", fontWeight: "700" }],
+        "headline-md": ["var(--cv-text-h2-size)", { lineHeight: "var(--cv-text-h2-lh)", letterSpacing: "var(--cv-text-h2-ls)", fontWeight: "600" }],
+        "title-sm": ["var(--cv-text-h3-size)", { lineHeight: "var(--cv-text-h3-lh)", letterSpacing: "var(--cv-text-h3-ls)", fontWeight: "600" }],
+        "code-base": ["var(--cv-text-code-size)", { lineHeight: "var(--cv-text-code-lh)", letterSpacing: "0", fontWeight: "400" }],
+        "display-lg-mobile": ["1.75rem", { lineHeight: "2.125rem", letterSpacing: "var(--cv-text-display-ls)", fontWeight: "700" }],
+        "memory-address": ["0.75rem", { lineHeight: "1rem", letterSpacing: "0.02em", fontWeight: "500" }]
       }
     }
   },

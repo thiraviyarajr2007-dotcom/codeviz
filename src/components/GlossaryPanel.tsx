@@ -161,7 +161,7 @@ export const GlossaryPanel: React.FC<GlossaryPanelProps> = ({
                     className="rounded-xl border border-outline-variant/80 bg-surface-container-low p-3.5 flex flex-col gap-1.5"
                   >
                     <dt className="text-sm font-semibold text-on-surface">{entry.term}</dt>
-                    <dd className="text-sm text-on-surface-variant leading-relaxed">
+                    <dd className="max-w-[65ch] text-sm text-on-surface-variant leading-relaxed">
                       {entry.plainDefinition}
                     </dd>
                     {entry.relatedLessonIds && entry.relatedLessonIds.length > 0 && (

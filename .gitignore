@@ -45,10 +45,10 @@ venv/
 !.env.template
 
 # Generated visual QA and exported audits
-artifacts/codeviz-six/after*/
-artifacts/codeviz-six/diff*/
-artifacts/codeviz-six/checkpoint/
-artifacts/codeviz-six/*.log
-issues/extracted_evidence/
+.vexp/
+audit_reports/
+artifacts/
+issues/
+code.md
 screenshots/
 *.zip

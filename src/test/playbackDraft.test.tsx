@@ -1,5 +1,4 @@
 import { PostgresqlPage } from '../pages/visualizers/PostgresqlPage';
-import React from 'react';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';

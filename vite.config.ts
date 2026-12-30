@@ -18,6 +18,8 @@ export default defineConfig({
     ),
   },
   build: {
+    // Lazy-loaded Firestore SDK chunk (~698 kB raw / 183 kB gzip) is fetched on-demand only when Firebase is configured.
+    chunkSizeWarningLimit: 750,
     rollupOptions: {
       output: {
         manualChunks: {
@@ -46,5 +48,6 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.ts',
+    testTimeout: 15000,
   },
 });

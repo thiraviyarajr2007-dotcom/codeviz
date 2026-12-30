@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StudentSidebarLayout } from '../components/StudentSidebarLayout';
 import { TopicVisual } from '../components/TopicVisual';
-import { COURSES, getContinueLesson, getCourseStats } from '../data/catalog';
+import { CourseCertificateModal } from '../components/CourseCertificateModal';
+import { COURSES, QUIZ_QUESTIONS, getContinueLesson, getCourseStats } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
 
 export const MyLearningPage: React.FC = () => {
-  const { state, toggleBookmarkCourse } = useAppState();
+  const { state, toggleBookmarkCourse, isFirebaseConfigured } = useAppState();
   const [tab, setTab] = useState<'enrolled' | 'bookmarked'>('enrolled');
+  const [certCourseSlug, setCertCourseSlug] = useState<string | null>(null);
 
   const list =
     tab === 'enrolled'
@@ -123,10 +125,19 @@ export const MyLearningPage: React.FC = () => {
                         <div className="h-full bg-primary-container rounded-full" style={{ width: `${stats.progressPct}%` }} />
                       </div>
                     </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-outline-variant/60">
-                      <Link to={`/courses/${course.slug}`} className="text-xs font-semibold text-secondary-ink hover:underline">
-                        View Syllabus
-                      </Link>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/60">
+                      <div className="flex items-center gap-3">
+                        <Link to={`/courses/${course.slug}`} className="text-xs font-semibold text-secondary-ink hover:underline">
+                          View Syllabus
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setCertCourseSlug(course.slug)}
+                          className="text-xs font-semibold text-primary-ink hover:underline"
+                        >
+                          Certificate
+                        </button>
+                      </div>
                       <Link
                         to={nextLesson?.route || `/courses/${course.slug}`}
                         className="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
@@ -141,6 +152,28 @@ export const MyLearningPage: React.FC = () => {
           </div>
         )}
       </div>
+      {certCourseSlug && (() => {
+        const target = COURSES.find((c) => c.slug === certCourseSlug);
+        if (!target) return null;
+        const targetStats = getCourseStats(target, state.completedLessons);
+        const trackQuizzes = QUIZ_QUESTIONS.filter((q) => q.courseSlug === target.slug);
+        const attempted = trackQuizzes.filter((q) => state.quizAnswers[q.id]).length;
+        const correct = trackQuizzes.filter((q) => state.quizAnswers[q.id]?.isCorrect).length;
+        return (
+          <CourseCertificateModal
+            open
+            onClose={() => setCertCourseSlug(null)}
+            learnerName={state.user.name}
+            trackTitle={target.title}
+            completedLessons={targetStats.completedCount}
+            totalLessons={targetStats.completableLessons}
+            progressPct={targetStats.progressPct}
+            quizCorrect={correct}
+            quizAttempted={attempted}
+            isFirebaseConfigured={isFirebaseConfigured}
+          />
+        );
+      })()}
     </StudentSidebarLayout>
   );
 };

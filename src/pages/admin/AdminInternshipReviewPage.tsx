@@ -49,7 +49,7 @@ export const AdminInternshipReviewPage: React.FC = () => {
                         onChange={(e) =>
                           updateApplicationStatus(app.id, e.target.value as InternshipApplication['status'])
                         }
-                        className="rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold py-1.5 px-2.5"
+                        className="rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold py-1.5 px-2.5"
                       >
                         <option value="Submitted (Demo)">Submitted (Demo)</option>
                         <option value="Under Review">Under Review</option>

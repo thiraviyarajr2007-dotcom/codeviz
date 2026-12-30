@@ -1,5 +1,5 @@
 import { Icon } from '../codeviz-six/CodeVizViews';
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { VISUALIZER_LINKS } from '../data/catalog';
@@ -20,6 +20,7 @@ interface VisualizerShellProps {
   activeLine: number;
   explanation: string;
   modeLabel?: string;
+  wrapCode?: boolean;
   extraControls?: React.ReactNode;
   children: React.ReactNode;
 }
@@ -40,11 +41,36 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
   activeLine,
   explanation,
   modeLabel = 'Curated Interactive Simulation',
+  wrapCode = false,
   extraControls,
   children,
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyLink = async () => {
+    const url = typeof window !== 'undefined' ? window.location.href : '';
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const area = document.createElement('textarea');
+        area.value = url;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand?.('copy');
+        document.body.removeChild(area);
+      }
+    } catch {
+      // Clipboard may be blocked in restricted contexts; still announce copy attempt.
+    }
+    setCopiedLink(true);
+    window.setTimeout(() => setCopiedLink(false), 2000);
+  };
 
   // Input edits recreate parent callbacks. Only playback changes should restart the clock.
   const pausePress = useRef<"pointer" | "space" | null>(null);
@@ -70,6 +96,34 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
     onStepChange(index);
   };
 
+  const togglePlayback = () => {
+    if (stepIndex >= totalSteps - 1 && !playing) onStepChange(0);
+    onTogglePlay();
+  };
+
+  useLayoutEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (target instanceof Element && target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) return;
+
+      if (event.key === ' ' && !(target instanceof Element && target.closest('button, a, [role="button"], summary'))) {
+        event.preventDefault();
+        if (!event.repeat) togglePlayback();
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        const next = stepIndex + (event.key === 'ArrowLeft' ? -1 : 1);
+        if (next >= 0 && next < totalSteps) seek(next);
+      } else if (event.key.toLowerCase() === 'r' && !event.repeat) {
+        event.preventDefault();
+        onReset();
+      }
+    };
+
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  });
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-on-background">
       <a className="cv6-skip-link" href="#main-content">Skip to content</a>
@@ -92,7 +146,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 location.pathname
               }
               onChange={(e) => navigate(e.target.value)}
-              className="hidden sm:block rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface py-1.5 px-2.5 max-w-[220px]"
+              className="hidden sm:block rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface py-1.5 pl-2.5 pr-8 w-[17rem]"
             >
               {VISUALIZER_LINKS.map((v) => (
                 <option key={v.path} value={v.path}>
@@ -106,6 +160,21 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
             >
               Courses
             </Link>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low active:scale-[0.97] transition-transform duration-100"
+            >
+              Copy Link
+            </button>
+            <span role="status" aria-live="polite" className="sr-only">
+              {copiedLink ? 'Link copied' : ''}
+            </span>
+            {copiedLink && (
+              <span aria-hidden="true" className="text-xs font-semibold text-primary-ink">
+                Link copied
+              </span>
+            )}
             <Link
               to="/dashboard"
               className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary active:scale-[0.97] transition-transform duration-100"
@@ -152,10 +221,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                   const startedOnPause = pausePress.current === (event.detail ? 'pointer' : 'space');
                   pausePress.current = null;
                   if (startedOnPause && !playing) return;
-                  if (stepIndex >= totalSteps - 1 && !playing) {
-                    onStepChange(0);
-                  }
-                  onTogglePlay();
+                  togglePlayback();
                 }}
                 className="min-w-[92px] justify-center px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary flex items-center gap-1.5 shadow-sm active:scale-[0.97] transition-transform duration-100"
               >
@@ -229,7 +295,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 </span>
               </div>
               <pre tabIndex={0} role="region" aria-label="Execution trace code" className="max-w-full font-code-base text-xs sm:text-code-base leading-relaxed overflow-x-auto bg-surface-container-low/70 p-3 rounded-lg border border-outline-variant/60">
-                <code className="block space-y-0.5 min-w-max">
+                <code className={`block space-y-0.5 ${wrapCode ? "xl:whitespace-pre-wrap xl:break-words" : "min-w-max"}`}>
                   {codeLines.map((line, i) => {
                     const lineNum = i + 1;
                     const isActive = lineNum === activeLine;
@@ -255,7 +321,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
 
             <div className="mt-4 p-3.5 rounded-lg bg-primary-fixed/40 border border-primary-fixed-dim flex items-start gap-2.5">
               <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-primary-ink mt-0.5 shrink-0">info</span>
-              <p role="status" className="text-xs sm:text-sm text-on-primary-fixed leading-relaxed">{explanation}</p>
+              <p role="status" aria-live="polite" className="text-xs sm:text-sm text-on-primary-fixed leading-relaxed">{explanation}</p>
             </div>
           </div>
 
@@ -274,7 +340,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
               <div className="flex items-center gap-2">
                 <div className="w-24 h-1.5 rounded-full bg-surface-container-high overflow-hidden">
                   <div
-                    className="h-full bg-primary-container transition-all duration-200"
+                    className="h-full bg-primary-container transition-[width] duration-200"
                     style={{ width: `${totalSteps > 1 ? Math.round(((stepIndex + 1) / totalSteps) * 100) : 100}%` }}
                   />
                 </div>

@@ -1,6 +1,10 @@
 import { COURSE_IDS } from './data/courseIds';
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Route, Routes, useParams } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { ThemeProvider } from './state/ThemeContext';
+import { PublicNavbar } from './components/PublicNavbar';
+import { StudentSidebarLayout } from './components/StudentSidebarLayout';
+import { AdminSidebarLayout } from './components/AdminSidebarLayout';
 import { AppProvider } from './state/AppContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LandingPage } from './pages/LandingPage';
@@ -40,19 +44,83 @@ function CourseRoute() {
 
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
-const RouteFallback: React.FC = () => (
-  <div className="min-h-screen flex items-center justify-center bg-background text-on-surface">
-    <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-5 py-3.5 text-xs font-medium flex items-center gap-2.5 shadow-sm">
-      <span className="w-3.5 h-3.5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-      <span role="status">Loading workspace...</span>
+function InfoPage({ title, children }: React.PropsWithChildren<{ title: string }>) {
+  return (
+    <div className="min-h-screen bg-background text-on-surface">
+      <PublicNavbar />
+      <main className="mx-auto max-w-2xl px-5 py-12 space-y-5">
+        <h1 className="text-3xl font-bold">{title}</h1>
+        <div className="space-y-4 leading-relaxed text-on-surface-variant">{children}</div>
+        <Link className="inline-block text-primary-ink underline" to="/support">Visit support</Link>
+      </main>
     </div>
-  </div>
-);
+  );
+}
+
+function AboutPage() {
+  return (
+    <InfoPage title="About CodeViz">
+      <p>CodeViz helps you follow a program one step at a time. Watch values change, try a quiz, then use what you learned in a coding problem.</p>
+      <Link className="text-primary-ink underline" to="/courses">Explore courses</Link>
+    </InfoPage>
+  );
+}
+
+function PrivacyPage() {
+  return (
+    <InfoPage title="Privacy">
+      <p>CodeViz uses browser storage for preferences and local learning progress. Clearing site data can remove progress saved only on this device.</p>
+      <p>When Firebase is enabled, CodeViz uses it for account sign-in. In local demo mode, signing in creates a demo session without saving your password.</p>
+    </InfoPage>
+  );
+}
+
+function TermsPage() {
+  return (
+    <InfoPage title="Terms of use">
+      <p>CodeViz provides lessons, simulations and practice exercises for learning. Simulations illustrate selected examples and may differ from running a complete program.</p>
+      <p>The pricing page previews future plans. Paid upgrades and payment processing are currently unavailable.</p>
+    </InfoPage>
+  );
+}
+
+function RouteFallback() {
+  const { pathname } = useLocation();
+  const auth = ['/login', '/signup', '/forgot-password'].includes(pathname);
+  const content = (
+    <div role="status" className={auth ? 'mx-auto max-w-md px-6 py-24' : 'mx-auto max-w-6xl p-6 lg:p-10'}>
+      <span className="sr-only">Loading workspace...</span>
+      <div aria-hidden="true" className="space-y-6 motion-safe:animate-pulse">
+        <div className="h-8 w-2/5 rounded-lg bg-surface-container-high" />
+        <div className="h-4 w-3/4 rounded bg-surface-container-high" />
+        <div className={auth ? 'space-y-4' : 'grid gap-5 md:grid-cols-3'}>
+          {[1, 2, 3].map(i => (
+            <div key={i} className={auth ? 'h-12 rounded-lg bg-surface-container' : 'h-48 rounded-xl bg-surface-container'} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+  if (pathname === '/pricing') return content;
+  if (pathname.startsWith('/admin')) return <AdminSidebarLayout>{content}</AdminSidebarLayout>;
+  if (/^\/(dashboard|my-learning|profile|practice|notifications|internships)(\/|$)/.test(pathname)) {
+    return <StudentSidebarLayout>{content}</StudentSidebarLayout>;
+  }
+  return (
+    <div className="min-h-screen bg-background">
+      {!auth && <PublicNavbar />}
+      {content}
+    </div>
+  );
+}
 
 export const AppRoutes: React.FC = () => (
   <Suspense fallback={<RouteFallback />}>
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
       <Route path="/courses" element={<AllCoursesPage />} />
       <Route path="/courses/:slug" element={<CourseRoute />} />
       <Route path="/login" element={<LoginPage />} />
@@ -143,7 +211,14 @@ export const AppRoutes: React.FC = () => (
           </ProtectedRoute>
         }
       />
-      <Route path="/pricing" element={<FutureRevenuePlanPage />} />
+      <Route path="/pricing" element={
+        <div className="min-h-screen flex flex-col bg-background">
+          <PublicNavbar />
+          <Suspense fallback={<RouteFallback />}>
+            <FutureRevenuePlanPage />
+          </Suspense>
+        </div>
+      } />
       <Route path="/checkout" element={<FutureRevenueCheckoutPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
@@ -167,11 +242,13 @@ class PageBoundary extends React.Component<React.PropsWithChildren, { failed: bo
 
 export const App: React.FC = () => {
   return (
-    <AppProvider>
-      <BrowserRouter>
-        <PageBoundary><AppRoutes /></PageBoundary>
-      </BrowserRouter>
-    </AppProvider>
+    <ThemeProvider>
+      <AppProvider>
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <PageBoundary><AppRoutes /></PageBoundary>
+        </BrowserRouter>
+      </AppProvider>
+    </ThemeProvider>
   );
 };
 

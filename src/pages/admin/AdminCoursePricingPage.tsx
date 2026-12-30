@@ -42,7 +42,7 @@ export const AdminCoursePricingPage: React.FC = () => {
                         onChange={(e) =>
                           updateCoursePricingTier(item.id, e.target.value as CoursePricingItem['accessTier'])
                         }
-                        className="rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium py-1.5 px-2.5"
+                        className="rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-medium py-1.5 px-2.5"
                       >
                         <option value="Free Core">Free Core</option>
                         <option value="University Cohort (Demo)">University Cohort (Demo)</option>

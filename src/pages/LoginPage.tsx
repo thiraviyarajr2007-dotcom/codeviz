@@ -66,11 +66,13 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="viz-grid-bg text-on-surface font-body-base antialiased min-h-screen flex flex-col justify-center items-center px-4 py-10">
+    <div className="viz-grid-bg bg-background text-on-surface font-body-base antialiased min-h-screen flex flex-col justify-center items-center px-4 py-10">
       <main className="w-full max-w-[420px] flex flex-col items-center">
-        <div className="mb-6">
-          <BrandLogo to="/" size="lg" />
-        </div>
+        <BrandLogo
+          to="/"
+          size="lg"
+          className="mb-6 bg-transparent dark:[&_img]:mix-blend-screen dark:[&_img]:invert dark:[&_img]:hue-rotate-180"
+        />
 
         <div className="w-full bg-surface-container-lowest border border-outline-variant/80 rounded-xl p-6 sm:p-8 animate-fade-slide-in hero-stage">
           <div className="text-center mb-6">
@@ -98,7 +100,7 @@ export const LoginPage: React.FC = () => {
                 Email
               </label>
               <div className="relative">
-                <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">
+                <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">
                   mail
                 </span>
                 <input
@@ -110,7 +112,7 @@ export const LoginPage: React.FC = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
-                  className="w-full pl-10 pr-3 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full pl-10 pr-3 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
@@ -128,7 +130,7 @@ export const LoginPage: React.FC = () => {
                 </Link>
               </div>
               <div className="relative">
-                <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">
+                <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">
                   lock
                 </span>
                 <input
@@ -140,13 +142,13 @@ export const LoginPage: React.FC = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full pl-10 pr-10 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full pl-10 pr-10 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label="Toggle password visibility"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-1 rounded"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface p-1 rounded"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
                     {showPassword ? 'visibility_off' : 'visibility'}
@@ -169,7 +171,7 @@ export const LoginPage: React.FC = () => {
               <div className="w-full border-t border-surface-variant" />
             </div>
             <div className="relative flex justify-center">
-              <span className="bg-surface-container-lowest px-2 text-xs uppercase text-outline font-semibold">
+              <span className="bg-surface-container-lowest px-2 text-xs uppercase text-on-surface-variant font-semibold">
                 or
               </span>
             </div>

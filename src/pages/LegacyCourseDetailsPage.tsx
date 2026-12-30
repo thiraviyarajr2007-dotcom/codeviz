@@ -187,7 +187,7 @@ export const LegacyCourseDetailsPage: React.FC = () => {
         </nav>
 
         {/* Course Visual Header */}
-        <div className="relative overflow-hidden bg-surface-container-lowest border border-outline-variant rounded-xl p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center depth-card">
+        <div className="relative overflow-hidden bg-surface-container-lowest border border-outline-variant rounded-xl p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start depth-card">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-35">
             <TrackHeroBanner slug={course.slug} />
           </div>
@@ -257,13 +257,13 @@ export const LegacyCourseDetailsPage: React.FC = () => {
               <div className="mt-3 space-y-3 text-on-surface-variant">
                 <div>
                   <div className="font-semibold text-on-surface mb-1">Prerequisites:</div>
-                  <ul className="list-disc list-inside space-y-0.5">
+                  <ul className="list-disc list-outside pl-5 space-y-0.5">
                     {prerequisites.map((pre) => <li key={pre}>{pre}</li>)}
                   </ul>
                 </div>
                 <div>
                   <div className="font-semibold text-on-surface mb-1">Outcomes:</div>
-                  <ul className="list-disc list-inside space-y-0.5">
+                  <ul className="list-disc list-outside pl-5 space-y-0.5">
                     {learningOutcomes.map((out) => <li key={out}>{out}</li>)}
                   </ul>
                 </div>

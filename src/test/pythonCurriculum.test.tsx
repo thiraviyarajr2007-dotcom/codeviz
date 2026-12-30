@@ -1,4 +1,3 @@
-import React from 'react';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -121,8 +120,9 @@ describe('Python Course UI & Interactive Flows', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check Quick Answer' }));
     expect(screen.getByText(/Correct!/i)).toBeInTheDocument();
 
-    // Coding problem honest notice & reference solution reveal
-    expect(screen.getByText(/Code Execution Unavailable/i)).toBeInTheDocument();
+    // Coding problem browser Python sandbox notice & reference solution reveal
+    expect(screen.getByText(/Browser Python Sandbox \(Pyodide\)/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Run Python' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Reveal Reference Solution' }));
     expect(screen.getByText(/temp = a/)).toBeInTheDocument();
   });

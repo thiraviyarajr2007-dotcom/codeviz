@@ -1,4 +1,3 @@
-import React from 'react';
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ callback: null as null | ((user: any) => Promise<void>), save: vi.fn(), load: vi.fn() }));

@@ -7,7 +7,7 @@ import { submitSupportRequestToFirestore } from '../lib/firestoreSync';
 const FAQS = [
   {
     q: 'Are the available courses free?',
-    a: `All ${COURSES.length} currently available course collections are free. Six long-term tracks are planned; this does not mean six complete courses. Paid plans are inactive.`,
+    a: `All ${COURSES.length} currently available course collections are free. More courses may be added over time. Paid plans are inactive.`,
   },
   {
     q: 'How does the interactive visualization stepper work?',
@@ -15,7 +15,7 @@ const FAQS = [
   },
   {
     q: 'Does CodeViz execute arbitrary code on a server?',
-    a: 'No. This frontend application uses curated, truthful step-by-step traces rather than executing untrusted code on a backend.',
+    a: 'No. Python (Pyodide) and SQL (SQLite WASM) run locally inside isolated browser Web Worker sandboxes with zero server-side code execution, while C and PostgreSQL internals use curated step-by-step traces.',
   },
   {
     q: 'How are internship applications handled?',
@@ -156,7 +156,7 @@ export const FaqSupportPage: React.FC = () => {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="e.g., Question about C Pointers lesson"
-                  className="w-full px-3 py-2 rounded-lg border border-outline-variant text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant text-sm"
                 />
               </div>
               <div>
@@ -170,7 +170,7 @@ export const FaqSupportPage: React.FC = () => {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Describe what you need help with..."
-                  className="w-full px-3 py-2 rounded-lg border border-outline-variant text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant text-sm"
                 />
               </div>
               <button

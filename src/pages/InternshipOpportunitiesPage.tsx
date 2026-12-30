@@ -87,6 +87,18 @@ export const InternshipOpportunitiesPage: React.FC = () => {
             const alreadyApplied = state.applications.some(
               (a) => a.company === item.company && a.role === item.role
             );
+            const completedLessonsCount = prerequisites.filter((lesson) => state.completedLessons.includes(lesson.id)).length;
+            const correctQuizzesCount = checks.filter((question) => state.quizAnswers[question.id]?.isCorrect).length;
+            const completedProblemsCount = practice.filter((problem) => state.completedProblems.includes(problem.id)).length;
+            const totalEvidence = prerequisites.length + checks.length + practice.length;
+            const earnedEvidence = completedLessonsCount + correctQuizzesCount + completedProblemsCount;
+            const readinessPct = totalEvidence > 0 ? Math.round((earnedEvidence / totalEvidence) * 100) : 0;
+            const readinessBadge =
+              readinessPct >= 75
+                ? { label: 'Ready to Apply', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' }
+                : readinessPct >= 25
+                  ? { label: 'Building Skills', cls: 'bg-primary-fixed text-primary-ink border-primary/30' }
+                  : { label: 'Just Starting', cls: 'bg-surface-container text-on-surface-variant border-outline-variant' };
 
             return (
               <article
@@ -130,12 +142,37 @@ export const InternshipOpportunitiesPage: React.FC = () => {
                       </span>
                     ))}
                   </div>
+
+                  <div className="rounded-lg border border-outline-variant bg-surface-container-low p-3 space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-on-surface">Skill Readiness: {readinessPct}%</span>
+                      <span className={`px-2 py-0.5 rounded-full border text-[11px] font-semibold ${readinessBadge.cls}`}>
+                        {readinessBadge.label}
+                      </span>
+                    </div>
+                    <div
+                      role="progressbar"
+                      aria-label={`Skill readiness for ${item.role}`}
+                      aria-valuenow={readinessPct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className="h-2 rounded-full bg-surface-container overflow-hidden"
+                    >
+                      <div className="h-full bg-primary-container rounded-full transition-all" style={{ width: `${readinessPct}%` }} />
+                    </div>
+                    {courses.length > 0 && readinessPct < 100 && (
+                      <Link to={`/courses/${courses[0].slug}`} className="inline-block text-xs font-semibold text-primary-ink hover:underline">
+                        Continue Track →
+                      </Link>
+                    )}
+                  </div>
+
                   <div className="text-xs text-on-surface-variant space-y-1" aria-label="Learning evidence">
                     <h3 className="font-semibold text-on-surface">Learning evidence — sample prerequisites</h3>
                     {courses.length ? <>
-                      <p>{prerequisites.filter(lesson => state.completedLessons.includes(lesson.id)).length}/{prerequisites.length} lessons marked complete (self-reported).</p>
-                      <p>{checks.filter(question => state.quizAnswers[question.id]?.isCorrect).length}/{checks.length} quiz questions answered correctly.</p>
-                      <p>{practice.filter(problem => state.completedProblems.includes(problem.id)).length}/{practice.length} practice problems marked complete (self-reported).</p>
+                      <p>{completedLessonsCount}/{prerequisites.length} lessons marked complete (self-reported).</p>
+                      <p>{correctQuizzesCount}/{checks.length} quiz questions answered correctly.</p>
+                      <p>{completedProblemsCount}/{practice.length} practice problems marked complete (self-reported).</p>
                       <p>Project requirement: build and explain an original project using these skills. Project review is unavailable.</p>
                       {courses.map(course => <Link key={course.slug} className="block text-primary-ink underline" to={`/courses/${course.slug}`}>Review {course.title} prerequisites</Link>)}
                     </> : <p>React and TypeScript prerequisites are not covered by the current curriculum.</p>}

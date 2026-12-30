@@ -1,18 +1,21 @@
-import { COURSES, VISUALIZER_LINKS } from '../data/catalog';
+import { COURSES, getCourseStats, VISUALIZER_LINKS } from '../data/catalog';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { PublicNavbar } from '../components/PublicNavbar';
+
+const stats = COURSES.map(course => getCourseStats(course));
+const liveTracks = stats.filter(course => course.completableLessons > 0).length;
+const plannedTracks = COURSES.length - liveTracks;
+const lessons = stats.reduce((sum, course) => sum + course.completableLessons, 0);
+const problems = stats.reduce((sum, course) => sum + course.problemCount, 0);
 
 export const FutureRevenuePlanPage: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-background">
-      <PublicNavbar />
-
+    <div className="flex-1 flex flex-col bg-background text-on-background">
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 animate-fade-slide-in">
         <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-3">
           <span aria-hidden="true" className="material-symbols-outlined text-amber-700 mt-0.5">lock</span>
           <div>
-            <strong>Future Revenue Preview (Inactive):</strong> Subscriptions, paid tiers, and payment processing are not available right now. All {COURSES.length} courses are currently free.
+            <strong>Future Revenue Preview (Inactive):</strong> Subscriptions, paid tiers, and payment processing are not available right now. All {liveTracks} courses available now are free.
           </div>
         </div>
 
@@ -39,11 +42,14 @@ export const FutureRevenuePlanPage: React.FC = () => {
                 </span>
               </div>
               <div className="text-3xl font-bold text-on-surface">Free</div>
-              <p className="text-xs text-on-surface-variant">Access all {COURSES.length} courses and {VISUALIZER_LINKS.length} interactive labs.</p>
+              <p className="text-xs text-on-surface-variant">
+                {liveTracks} live tracks and {VISUALIZER_LINKS.length} interactive labs
+                {plannedTracks > 0 && <> ({plannedTracks} additional tracks planned)</>}.
+              </p>
               <ul className="space-y-2 text-sm text-on-surface pt-2">
                 <li className="flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-emerald-800">check</span>
-                  Python, DSA, C Pointers &amp; SQL
+                  {lessons} available lessons and {problems} coding problems
                 </li>
                 <li className="flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-emerald-800">check</span>

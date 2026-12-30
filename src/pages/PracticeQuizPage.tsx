@@ -2,8 +2,28 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { StudentSidebarLayout } from '../components/StudentSidebarLayout';
 import { ProgressRing } from '../components/ProgressRing';
-import { COURSES, QUIZ_QUESTIONS } from '../data/catalog';
+import { COURSES, QUIZ_QUESTIONS, type QuizQuestion } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
+
+type ReviewFilter = 'all' | 'mistakes' | 'unanswered';
+
+function getVisualizerForQuestion(q: QuizQuestion): string {
+  const text = `${q.topic} ${q.prompt}`.toLowerCase();
+  if (q.courseSlug === 'sql-postgresql') {
+    if (text.includes('mvcc') || text.includes('isolation') || text.includes('b-tree') || text.includes('index') || text.includes('explain')) {
+      return '/visualize/postgresql';
+    }
+    return '/visualize/sql-joins';
+  }
+  if (q.courseSlug === 'c-pointers') return '/visualize/c-pointers';
+  if (q.courseSlug === 'dsa-nonlinear') return '/visualize/binary-trees-graph-traversal';
+  if (q.courseSlug === 'dsa') {
+    if (text.includes('sort') || text.includes('bubble')) return '/visualize/bubble-sort';
+    return '/visualize/stack-queue-linked-list';
+  }
+  if (q.courseSlug === 'python') return '/visualize/python-tracing';
+  return COURSES.find((c) => c.slug === q.courseSlug)?.visualizerRoute || '/visualize/python-tracing';
+}
 
 export const PracticeQuizPage: React.FC = () => {
   const { state, recordQuizAnswer, resetQuizAnswers } = useAppState();
@@ -16,6 +36,9 @@ export const PracticeQuizPage: React.FC = () => {
   const moduleCourse = moduleFilter ? QUIZ_QUESTIONS.find(item => item.moduleId === moduleFilter)?.courseSlug : undefined;
   const courseFilter = requestedCourse && requestedCourse !== 'all' ? requestedCourse : moduleCourse || 'all';
 
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
+  const [retriedIds, setRetriedIds] = useState<Record<string, boolean>>({});
+
   const filteredQuestions = useMemo(() => {
     return QUIZ_QUESTIONS.filter((q) => {
       if (courseFilter !== 'all' && q.courseSlug !== courseFilter) return false;
@@ -24,7 +47,24 @@ export const PracticeQuizPage: React.FC = () => {
     });
   }, [courseFilter, moduleFilter]);
 
-  const activeList = filteredQuestions;
+  const mistakeCount = useMemo(
+    () => filteredQuestions.filter((q) => state.quizAnswers[q.id] && !state.quizAnswers[q.id].isCorrect).length,
+    [filteredQuestions, state.quizAnswers]
+  );
+  const unansweredCount = useMemo(
+    () => filteredQuestions.filter((q) => !state.quizAnswers[q.id]).length,
+    [filteredQuestions, state.quizAnswers]
+  );
+
+  const activeList = useMemo(() => {
+    if (reviewFilter === 'mistakes') {
+      return filteredQuestions.filter((q) => state.quizAnswers[q.id] && !state.quizAnswers[q.id].isCorrect);
+    }
+    if (reviewFilter === 'unanswered') {
+      return filteredQuestions.filter((q) => !state.quizAnswers[q.id]);
+    }
+    return filteredQuestions;
+  }, [filteredQuestions, reviewFilter, state.quizAnswers]);
 
   const [currentIdx, setCurrentIdx] = useState(0);
   const [pendingChoice, setPendingChoice] = useState<number | null>(null);
@@ -32,9 +72,29 @@ export const PracticeQuizPage: React.FC = () => {
   useEffect(() => {
     setCurrentIdx(0);
     setPendingChoice(null);
-  }, [courseFilter, moduleFilter]);
+  }, [courseFilter, moduleFilter, reviewFilter]);
 
-  if (!activeList.length) {
+  useEffect(() => {
+    const handleOptionShortcut = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && target.closest('input, textarea, select')) return;
+      if (!/^[1-4]$/.test(event.key)) return;
+
+      const question = activeList[Math.min(currentIdx, activeList.length - 1)];
+      if (!question || (state.quizAnswers[question.id] && !retriedIds[question.id])) return;
+
+      const optionIndex = Number(event.key) - 1;
+      if (optionIndex >= question.options.length) return;
+
+      event.preventDefault();
+      setPendingChoice(optionIndex);
+    };
+
+    window.addEventListener('keydown', handleOptionShortcut);
+    return () => window.removeEventListener('keydown', handleOptionShortcut);
+  }, [activeList, currentIdx, state.quizAnswers, retriedIds]);
+
+  if (!filteredQuestions.length) {
     const course = COURSES.find(item => item.slug === courseFilter);
     return (
       <StudentSidebarLayout>
@@ -51,17 +111,30 @@ export const PracticeQuizPage: React.FC = () => {
     );
   }
 
-  const safeIdx = Math.min(currentIdx, activeList.length - 1);
+  const answeredCount = filteredQuestions.filter((item) => Boolean(state.quizAnswers[item.id])).length;
+  const correctCount = filteredQuestions.filter((item) => state.quizAnswers[item.id]?.isCorrect).length;
+
+  const safeIdx = activeList.length > 0 ? Math.min(currentIdx, activeList.length - 1) : 0;
   const q = activeList[safeIdx];
-  const recorded = state.quizAnswers[q.id];
+  const rawRecorded = q ? state.quizAnswers[q.id] : undefined;
+  const recorded = q && !retriedIds[q.id] ? rawRecorded : undefined;
   const selected = recorded ? recorded.selectedIndex : pendingChoice;
 
-  const answeredCount = activeList.filter((item) => Boolean(state.quizAnswers[item.id])).length;
-  const correctCount = activeList.filter((item) => state.quizAnswers[item.id]?.isCorrect).length;
-
   const handleCheck = () => {
-    if (pendingChoice === null) return;
+    if (!q || pendingChoice === null) return;
+    setRetriedIds((prev) => {
+      if (!prev[q.id]) return prev;
+      const next = { ...prev };
+      delete next[q.id];
+      return next;
+    });
     recordQuizAnswer(q.id, pendingChoice, pendingChoice === q.correctIndex);
+  };
+
+  const handleRetryQuestion = () => {
+    if (!q) return;
+    setRetriedIds((prev) => ({ ...prev, [q.id]: true }));
+    setPendingChoice(null);
   };
 
   const handleSelectQuestion = (idx: number) => {
@@ -103,13 +176,14 @@ export const PracticeQuizPage: React.FC = () => {
                 <div className="font-bold text-on-surface tabular-nums">
                   {answeredCount > 0 ? `${correctCount} / ${answeredCount} correct` : 'Not started'}
                 </div>
-                <div className="text-[11px] text-on-surface-variant">{answeredCount} of {activeList.length} answered</div>
+                <div className="text-[11px] text-on-surface-variant">{answeredCount} of {filteredQuestions.length} answered</div>
               </div>
             </div>
             <button
               type="button"
               onClick={() => {
                 resetQuizAnswers();
+                setRetriedIds({});
                 setPendingChoice(null);
                 setCurrentIdx(0);
               }}
@@ -154,148 +228,210 @@ export const PracticeQuizPage: React.FC = () => {
           })}
         </div>
 
-        {/* Question Pills */}
-        <div className="flex flex-wrap gap-2">
-          {activeList.map((item, idx) => {
-            const ans = state.quizAnswers[item.id];
-            const active = idx === safeIdx;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectQuestion(idx)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-                  active
-                    ? 'bg-primary-container text-on-primary border-primary-container'
-                    : ans
-                    ? ans.isCorrect
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                      : 'bg-error-container text-on-error-container border-error/40'
-                    : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:bg-surface-container-low'
-                }`}
-              >
-                Q{idx + 1}: {item.topic}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Question Card */}
-        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-5 depth-card">
-          <div className="flex items-center justify-between gap-3">
-            <span className="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold">
-              {q.topic}
-            </span>
-            <span className="text-xs font-mono text-on-surface-variant tabular-nums">
-              Question {safeIdx + 1} of {activeList.length}
-            </span>
-          </div>
-
-          <h2 className="font-title-sm text-title-sm text-on-surface">{q.prompt}</h2>
-
-          <div className="viz-grid-bg p-3 rounded-xl border border-outline-variant/70">
-            <pre tabIndex={0} role="region" aria-label="Quiz code snippet" className="p-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant/80 font-code-base text-code-base text-on-surface overflow-x-auto">
-              <code>{q.codeSnippet}</code>
-            </pre>
-          </div>
-
-          <div className="space-y-2.5" role="radiogroup" aria-label="Answer options">
-            {q.options.map((opt, idx) => {
-              const isSelected = selected === idx;
-              const isCorrectOption = idx === q.correctIndex;
-              const letter = String.fromCharCode(65 + idx);
-              let style = 'border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low';
-              if (recorded) {
-                if (isCorrectOption) {
-                  style = 'border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold';
-                } else if (isSelected && !recorded.isCorrect) {
-                  style = 'border-error bg-error-container text-on-error-container';
-                }
-              } else if (isSelected) {
-                style = 'border-primary bg-primary-fixed/50 text-on-primary-fixed font-medium';
-              }
-
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  disabled={Boolean(recorded)}
-                  onClick={() => setPendingChoice(idx)}
-                  className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-all duration-150 flex items-center justify-between gap-3 active:scale-[0.99] ${style}`}
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs font-semibold flex items-center justify-center shrink-0">
-                      {letter}
-                    </span>
-                    <span>{opt}</span>
-                  </span>
-                  {recorded && isCorrectOption && (
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-emerald-700 shrink-0">check_circle</span>
-                  )}
-                  {recorded && isSelected && !isCorrectOption && (
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-error shrink-0">cancel</span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {recorded && (
-            <div
-              className={`p-4 rounded-lg border text-sm ${
-                recorded.isCorrect
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : 'bg-amber-50 border-amber-200 text-amber-900'
+        {/* Review Mode Filter Pills */}
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Review mode filter">
+          {(
+            [
+              ['all', `All (${filteredQuestions.length})`],
+              ['mistakes', `Mistakes (${mistakeCount})`],
+              ['unanswered', `Unanswered (${unansweredCount})`],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={reviewFilter === id}
+              onClick={() => setReviewFilter(id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                reviewFilter === id
+                  ? 'bg-secondary-fixed text-on-secondary-fixed-variant border-secondary/40'
+                  : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:bg-surface-container-low'
               }`}
             >
-              <p className="font-semibold mb-1">
-                {recorded.isCorrect ? 'Correct!' : 'Not quite — here is why:'}
-              </p>
-              <p>{q.explanation}</p>
-            </div>
-          )}
+              {label}
+            </button>
+          ))}
+        </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-outline-variant/60">
+        {activeList.length === 0 ? (
+          <div className="max-w-[720px] mx-auto bg-surface-container-lowest border border-outline-variant rounded-xl p-8 text-center space-y-3 depth-card">
+            <p className="text-sm text-on-surface font-semibold">
+              {reviewFilter === 'mistakes'
+                ? 'No incorrect answers in this set.'
+                : 'All questions in this set have been answered.'}
+            </p>
             <button
               type="button"
-              disabled={safeIdx === 0}
-              onClick={() => handleSelectQuestion(safeIdx - 1)}
-              className="px-4 py-2 rounded-lg border border-outline-variant text-sm font-medium text-on-surface disabled:opacity-40 hover:bg-surface-container-low"
+              onClick={() => setReviewFilter('all')}
+              className="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
             >
-              Previous
+              Show all questions
             </button>
-            <div className="flex items-center gap-2">
-              {!recorded && (
-                <button
-                  type="button"
-                  disabled={pendingChoice === null}
-                  onClick={handleCheck}
-                  className="px-5 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold disabled:opacity-40 hover:bg-primary transition-colors"
-                >
-                  Check Answer
-                </button>
-              )}
-              {safeIdx < activeList.length - 1 ? (
-                <button
-                  type="button"
-                  onClick={() => handleSelectQuestion(safeIdx + 1)}
-                  className="px-4 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm font-semibold text-on-surface hover:bg-surface-container"
-                >
-                  Next Question →
-                </button>
-              ) : (
-                <Link
-                  to="/profile"
-                  className="px-4 py-2 rounded-lg bg-secondary-ink text-on-secondary text-sm font-semibold"
-                >
-                  View Progress
-                </Link>
-              )}
-            </div>
           </div>
-        </div>
+        ) : q && (
+          <>
+            {/* Question Pills */}
+            <div className="flex flex-wrap gap-2">
+              {activeList.map((item, idx) => {
+                const ans = state.quizAnswers[item.id];
+                const active = idx === safeIdx;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectQuestion(idx)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                      active
+                        ? 'bg-primary-container text-on-primary border-primary-container'
+                        : ans
+                        ? ans.isCorrect
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                          : 'bg-error-container text-on-error-container border-error/40'
+                        : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:bg-surface-container-low'
+                    }`}
+                  >
+                    Q{idx + 1}: {item.topic}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Question Card */}
+            <div className="max-w-[720px] mx-auto bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-5 depth-card">
+              <div className="flex items-center justify-between gap-3">
+                <span className="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold">
+                  {q.topic}
+                </span>
+                <span className="text-xs font-mono text-on-surface-variant tabular-nums">
+                  Question {safeIdx + 1} of {activeList.length}
+                </span>
+              </div>
+
+              <h2 className="font-title-sm text-title-sm text-on-surface">{q.prompt}</h2>
+
+              <div className="viz-grid-bg p-3 rounded-xl border border-outline-variant/70">
+                <pre tabIndex={0} role="region" aria-label="Quiz code snippet" className="p-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant/80 font-code-base text-code-base text-on-surface overflow-x-auto">
+                  <code>{q.codeSnippet}</code>
+                </pre>
+              </div>
+
+              <div className="space-y-2.5" role="radiogroup" aria-label="Answer options">
+                {q.options.map((opt, idx) => {
+                  const isSelected = selected === idx;
+                  const isCorrectOption = idx === q.correctIndex;
+                  const letter = String.fromCharCode(65 + idx);
+                  let style = 'border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low';
+                  if (recorded) {
+                    if (isCorrectOption) {
+                      style = 'border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold';
+                    } else if (isSelected && !recorded.isCorrect) {
+                      style = 'border-error bg-error-container text-on-error-container';
+                    }
+                  } else if (isSelected) {
+                    style = 'border-primary bg-primary-fixed/50 text-on-primary-fixed font-medium';
+                  }
+
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      disabled={Boolean(recorded)}
+                      onClick={() => setPendingChoice(idx)}
+                      className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-all duration-150 flex items-center justify-between gap-3 active:scale-[0.97] ${style}`}
+                    >
+                      <span className="flex items-center gap-3">
+                        <span className="w-6 h-6 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs font-semibold flex items-center justify-center shrink-0">
+                          {letter}
+                        </span>
+                        <span>{opt}</span>
+                      </span>
+                      {recorded && isCorrectOption && (
+                        <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-emerald-700 shrink-0">check_circle</span>
+                      )}
+                      {recorded && isSelected && !isCorrectOption && (
+                        <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-error shrink-0">cancel</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {recorded && (
+                <div
+                  className={`p-4 rounded-lg border text-sm space-y-2 ${
+                    recorded.isCorrect
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : 'bg-amber-50 border-amber-200 text-amber-900'
+                  }`}
+                >
+                  <div>
+                    <p className="font-semibold mb-1">
+                      {recorded.isCorrect ? 'Correct!' : 'Not quite — here is why:'}
+                    </p>
+                    <p>{q.explanation}</p>
+                  </div>
+                  <div className="pt-1 flex flex-wrap items-center gap-3">
+                    <Link
+                      to={getVisualizerForQuestion(q)}
+                      className="text-xs font-semibold text-primary-ink underline hover:opacity-80"
+                    >
+                      Explore in Visualizer →
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-outline-variant/60">
+                <button
+                  type="button"
+                  disabled={safeIdx === 0}
+                  onClick={() => handleSelectQuestion(safeIdx - 1)}
+                  className="px-4 py-2 rounded-lg border border-outline-variant text-sm font-medium text-on-surface disabled:opacity-40 hover:bg-surface-container-low"
+                >
+                  Previous
+                </button>
+                <div className="flex items-center gap-2">
+                  {recorded ? (
+                    <button
+                      type="button"
+                      onClick={handleRetryQuestion}
+                      className="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-semibold text-on-surface hover:bg-surface-container-low"
+                    >
+                      Try Again
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={pendingChoice === null}
+                      onClick={handleCheck}
+                      className="px-5 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold disabled:opacity-40 hover:bg-primary transition-colors"
+                    >
+                      Check Answer
+                    </button>
+                  )}
+                  {safeIdx < activeList.length - 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectQuestion(safeIdx + 1)}
+                      className="px-4 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm font-semibold text-on-surface hover:bg-surface-container"
+                    >
+                      Next Question →
+                    </button>
+                  ) : (
+                    <Link
+                      to="/profile"
+                      className="px-4 py-2 rounded-lg bg-secondary-ink text-on-secondary text-sm font-semibold"
+                    >
+                      View Progress
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </StudentSidebarLayout>
   );

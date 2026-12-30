@@ -1,6 +1,8 @@
 import { useScratchpad } from '../lib/useScratchpad';
+import { PythonCodeRunnerPanel } from '../components/PythonCodeRunnerPanel';
+import { SqlCodeRunnerPanel } from '../components/SqlCodeRunnerPanel';
 import { Icon } from '../codeviz-six/CodeVizViews';
-﻿import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BrandLogo } from '../components/BrandLogo';
 import { TraceEngineViewer } from '../components/TraceEngineViewer';
@@ -8,6 +10,51 @@ import { COURSES, getOrderedCourseLessons } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
 
 import { parseSortedValues, generateBinarySearchSteps, BINARY_SEARCH_CODE } from '../lib/binarySearch';
+
+export type WorkspacePane = 'explain' | 'code' | 'canvas';
+export type WorkspaceFocus = 'code' | 'canvas' | 'split';
+
+export function WorkspaceViewPicker<T extends string>({ label, options, value, onChange, className }: {
+  label: string;
+  options: ReadonlyArray<readonly [T, string]>;
+  value: T;
+  onChange: (value: T) => void;
+  className: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className={className}>
+      <div className="flex gap-1 rounded-xl border border-outline-variant bg-surface-container p-1">
+        {options.map(([key, title]) => (
+          <button key={key} type="button" aria-pressed={key === value} onClick={() => onChange(key)}
+            className={`min-h-[44px] flex-1 rounded-lg px-3 text-xs font-semibold ${key === value
+              ? 'bg-surface-container-lowest text-primary-ink shadow-sm'
+              : 'text-on-surface-variant hover:bg-surface-container-lowest'}`}>
+            {title}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export const workspacePanes = [['explain', 'Explain'], ['code', 'Code'], ['canvas', 'Visualize']] as const;
+export const workspaceFocusModes = [['code', 'Focus Code'], ['canvas', 'Focus Canvas'], ['split', 'Split View']] as const;
+
+export function WorkspacePlaybackStyles({ scope }: { scope: 'legacy' | 'alias' }) {
+  const workspace = `[data-workspace-studio="${scope}"]`;
+  const controls = scope === 'legacy' ? '.trace-controls, .binary-workspace-playback' : '.cv6-canvas .cv6-playback';
+  const dock = `${workspace} :is(${controls})`;
+  const rules = (selector: string) => `
+    ${selector} {
+      position: fixed; inset: auto 0 0; z-index: 35; justify-content: center;
+      flex-wrap: wrap; padding: 0.5rem 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+      background: var(--workspace-dock-background);
+      border-top: 1px solid var(--workspace-dock-border);
+    }
+    ${selector} :is(button, select) { min-width: 44px; min-height: 44px; }
+  `;
+  return <style>{`@media (width < 768px) { ${rules(dock)} } ${rules(`${workspace}[data-force-mobile] :is(${controls})`)}`}</style>;
+}
 
 interface LessonWorkspacePageProps {
   forceMobile?: boolean;
@@ -19,8 +66,6 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
   const courseParam = searchParams.get('course');
   const lessonParam = searchParams.get('lesson');
 
-  // Bare /workspace keeps the legacy default (DSA course); an explicit but
-  // unknown course slug is reported instead of silently substituted.
   const requestedSlug = courseParam ?? 'dsa';
   const resolvedCourse = COURSES.find((c) => c.slug === requestedSlug);
   const courseInvalid = !resolvedCourse;
@@ -74,7 +119,11 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
   const [simIdx, setSimIdx] = useState(0);
   const [simSpeed, setSimSpeed] = useState(1);
   const [simPlaying, setSimPlaying] = useState(false);
-  const [mobileTab, setMobileTab] = useState<'canvas' | 'code' | 'notes'>('canvas');
+  const [mobileTab, setMobileTab] = useState<WorkspacePane>('canvas');
+  const [focus, setFocus] = useState<WorkspaceFocus>('split');
+  const canvasRef = useRef<HTMLElement>(null);
+  const walkthroughRef = useRef<HTMLOListElement>(null);
+  const [revealTrace, setRevealTrace] = useState(false);
   const [detailTab, setDetailTab] = useState<'walkthrough' | 'mistake' | 'check'>('walkthrough');
 
   const [qcChoice, setQcChoice] = useState<number | null>(null);
@@ -95,7 +144,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
     setStepIdx(Number.isInteger(sharedStep) && sharedStep >= 0 ? Math.min(sharedStep, 200) : 0);
     setSimIdx(0);
     setSimPlaying(false);
-    const savedCheck = state.quizAnswers[`checkpoint:${lesson.id}`];
+    const savedCheck = state.quizAnswers[`checkpoint-${lesson.id}`];
     setQcChoice(savedCheck?.selectedIndex ?? null);
     setQcChecked(Boolean(savedCheck));
     setActiveProbIdx(0);
@@ -133,6 +182,24 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
 
   const safeSimIdx = Math.min(simIdx, Math.max(0, simSteps.length - 1));
   const simStep = simSteps[safeSimIdx];
+  const hasTrace = isBinarySearchLesson || simSteps.length > 0;
+
+  useEffect(() => {
+    if (!revealTrace) return;
+    canvasRef.current?.focus();
+    setRevealTrace(false);
+  }, [revealTrace]);
+
+  const openWalkthrough = () => {
+    setDetailTab('walkthrough');
+    if (hasTrace) {
+      setMobileTab('canvas');
+      if (focus === 'code') setFocus('split');
+      setRevealTrace(true);
+    } else {
+      requestAnimationFrame(() => walkthroughRef.current?.focus());
+    }
+  };
 
   const isCompleted = state.completedLessons.includes(lesson.id);
 
@@ -200,7 +267,9 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-background">
+    <div data-workspace-studio="legacy" data-force-mobile={forceMobile || undefined}
+      className="min-h-screen flex flex-col bg-background text-on-background [--workspace-dock-background:var(--cv-color-surface)] [--workspace-dock-border:var(--cv-color-outline-variant)]">
+      <WorkspacePlaybackStyles scope="legacy" />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-[10px] focus:bg-primary-ink focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
@@ -319,9 +388,14 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
           </div>
         </div>
 
+        <WorkspaceViewPicker<WorkspacePane> label="Workspace pane" options={workspacePanes} value={mobileTab}
+          onChange={setMobileTab} className={forceMobile ? 'block' : 'md:hidden'} />
+        {!forceMobile && <WorkspaceViewPicker<WorkspaceFocus> label="Workspace focus" options={workspaceFocusModes}
+          value={focus} onChange={setFocus} className="hidden md:block md:self-start" />}
+
         {/* Binary Search Stepper Bar */}
         {isBinarySearchLesson && (
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 depth-card">
+          <div className={`${mobileTab === 'canvas' ? 'flex' : forceMobile ? 'hidden' : 'hidden md:flex'} bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 flex-wrap items-center justify-between gap-3 depth-card`}>
             <form className="w-full flex flex-wrap items-center gap-2" onSubmit={(event) => {
               event.preventDefault();
               const values = parseSortedValues(arrayInput);
@@ -331,7 +405,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
               setSearchArray(values); setStepIdx(0); setArrayError('');
             }}>
               <label htmlFor="search-array" className="text-xs font-semibold">Sorted array</label>
-              <input id="search-array" className="min-w-0 flex-1 rounded-lg border-outline-variant text-sm" value={arrayInput} onChange={event => setArrayInput(event.target.value)} aria-describedby="search-array-help" />
+              <input id="search-array" className="min-w-0 flex-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-sm" value={arrayInput} onChange={event => setArrayInput(event.target.value)} aria-describedby="search-array-help" />
               <button className="px-3 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold">Apply array</button>
               <p id="search-array-help" className="w-full text-xs text-on-surface-variant">0–20 sorted integers, 0–99. Duplicates and empty arrays are supported.</p>
               {arrayError && <p role="alert" className="text-xs text-error">{arrayError}</p>}
@@ -381,7 +455,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
               {!/^\d{1,2}$/.test(targetInput) && <span className="text-xs text-error" role="alert">Enter 0 to 99. Still searching for {target}.</span>}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="binary-workspace-playback flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setStepIdx((s) => Math.max(0, Math.min(s, steps.length - 1) - 1))}
@@ -415,33 +489,12 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
           </div>
         )}
 
-        {/* Mobile Segmented Tabs */}
-        <div className={forceMobile ? 'flex' : 'flex md:hidden'}>
-          <div className="w-full grid grid-cols-3 gap-1 p-1 rounded-xl bg-surface-container border border-outline-variant">
-            {(['canvas', 'code', 'notes'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={mobileTab === t}
-                onClick={() => setMobileTab(t)}
-                className={`py-2 rounded-lg text-xs font-semibold capitalize transition-colors ${
-                  mobileTab === t
-                    ? 'bg-surface-container-lowest text-primary-ink shadow-sm'
-                    : 'text-on-surface-variant'
-                }`}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Split Workspace: Code (5 cols) + Visual Centerpiece (7 cols) */}
-        <div className={`grid gap-5 ${forceMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'}`}>
+        <div className={forceMobile ? 'grid gap-5' : 'grid gap-5 md:grid-cols-12'}>
           {/* Code & Progressive Disclosure Notes Pane */}
           <section
-            className={`${forceMobile ? (mobileTab === 'code' ? 'block' : 'hidden') : mobileTab === 'code' ? 'block md:col-span-5' : 'hidden md:block md:col-span-5'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card`}
+            className={`${mobileTab !== 'canvas' ? 'block' : 'hidden'} ${forceMobile ? '' : focus === 'canvas' ? 'md:hidden' : focus === 'code' ? 'md:block md:col-span-12' : 'md:block md:col-span-5'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card`}
           >
+            <div className={mobileTab === 'code' ? 'block' : forceMobile ? 'hidden' : 'hidden md:block'}>
             <div className="flex items-center justify-between">
               <span className="text-label-caps font-label-caps text-on-surface-variant uppercase">
                 {isBinarySearchLesson ? 'binary_search.py' : `Code Example (${lesson.codeLanguage || 'python'})`}
@@ -471,15 +524,18 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 })}
               </code>
             </pre>
+            </div>
 
             {/* Progressive Disclosure Tabs for Walkthrough, Common Mistake, and Quick Check */}
-            {(lesson.walkthroughSteps || lesson.commonMistake || lesson.quickCheck) && (
-              <div className="pt-1 space-y-3">
+            <div className={mobileTab === 'explain' ? 'block' : forceMobile ? 'hidden' : 'hidden md:block'}>
+              <div className="max-w-[65ch] space-y-3 pt-1">
+                {lesson.explanation && <p className="break-words text-sm leading-relaxed text-on-surface-variant">{lesson.explanation}</p>}
                 <div className="flex flex-wrap gap-1 p-1 rounded-lg bg-surface-container border border-outline-variant">
-                  {lesson.walkthroughSteps && (
+                  {(lesson.walkthroughSteps?.length || hasTrace) ? (
                     <button
                       type="button"
-                      onClick={() => setDetailTab('walkthrough')}
+                      onClick={openWalkthrough}
+                      aria-pressed={detailTab === 'walkthrough'}
                       className={`flex-1 py-1.5 px-2 rounded-md text-xs font-semibold transition-colors ${
                         detailTab === 'walkthrough'
                           ? 'bg-surface-container-lowest text-primary-ink shadow-sm'
@@ -488,6 +544,8 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                     >
                       Walkthrough
                     </button>
+                  ) : (
+                    <p className="px-2 py-1.5 text-xs text-on-surface-variant">Walkthrough unavailable for this lesson.</p>
                   )}
                   {lesson.commonMistake && (
                     <button
@@ -517,9 +575,12 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                   )}
                 </div>
 
-                {detailTab === 'walkthrough' && lesson.walkthroughSteps && (
-                  <ol className="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-on-surface-variant p-3 rounded-lg bg-surface-container-low/60 border border-outline-variant/60">
-                    {lesson.walkthroughSteps.map((ws, i) => (
+                {detailTab === 'walkthrough' && !hasTrace && Boolean(lesson.walkthroughSteps?.length) && (
+                  <p className="text-xs text-on-surface-variant">This lesson has a written walkthrough.</p>
+                )}
+                {detailTab === 'walkthrough' && Boolean(lesson.walkthroughSteps?.length) && (
+                  <ol ref={walkthroughRef} tabIndex={-1} className="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-on-surface-variant p-3 rounded-lg bg-surface-container-low/60 border border-outline-variant/60">
+                    {lesson.walkthroughSteps?.map((ws, i) => (
                       <li key={i}>{ws}</li>
                     ))}
                   </ol>
@@ -567,7 +628,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                       <button
                         type="button"
                         disabled={qcChoice === null}
-                        onClick={() => { setQcChecked(true); if (qcChoice !== null && lesson.quickCheck) recordQuizAnswer(`checkpoint:${lesson.id}`, qcChoice, qcChoice === lesson.quickCheck.correctIndex); }}
+                        onClick={() => { setQcChecked(true); if (qcChoice !== null && lesson.quickCheck) recordQuizAnswer(`checkpoint-${lesson.id}`, qcChoice, qcChoice === lesson.quickCheck.correctIndex); }}
                         className="px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold disabled:opacity-40"
                       >
                         Check Quick Answer
@@ -586,12 +647,15 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                   </div>
                 )}
               </div>
-            )}
+            </div>
           </section>
 
           {/* Visual Representation Centerpiece */}
           <section
-            className={`${forceMobile ? (mobileTab === 'canvas' ? 'block' : 'hidden') : mobileTab === 'canvas' ? 'block md:col-span-7' : 'hidden md:block md:col-span-7'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card`}
+            ref={canvasRef}
+            tabIndex={-1}
+            aria-label="Lesson visualization"
+            className={`${mobileTab === 'canvas' ? 'block' : 'hidden'} ${forceMobile ? '' : focus === 'code' ? 'md:hidden' : focus === 'canvas' ? 'md:block md:col-span-12' : 'md:block md:col-span-7'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card`}
           >
             {isBinarySearchLesson ? (
               <>
@@ -657,7 +721,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                     <div className="text-[11px] font-semibold uppercase text-primary-ink mb-0.5">
                       Core Concept
                     </div>
-                    <p className="text-sm font-medium text-on-primary-fixed">
+                    <p className="max-w-[65ch] text-sm font-medium text-on-primary-fixed">
                       {lesson.conceptOneSentence}
                     </p>
                   </div>
@@ -682,19 +746,12 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                   />
                 )}
 
-                {lesson.explanation && (
-                  <details className="p-3 rounded-lg bg-surface-container-low border border-outline-variant/70 text-sm">
-                    <summary className="font-semibold text-on-surface cursor-pointer">Lesson explanation</summary>
-                    <p className="mt-2 text-on-surface-variant leading-relaxed break-words">{lesson.explanation}</p>
-                  </details>
-                )}
-
                 {lesson.whyItMatters && (
                   <details className="p-3 rounded-lg bg-surface-container-low border border-outline-variant/70 text-xs">
                     <summary className="font-semibold text-on-surface cursor-pointer select-none">
                       Why It Matters
                     </summary>
-                    <p className="mt-2 text-on-surface-variant leading-relaxed">{lesson.whyItMatters}</p>
+                    <p className="mt-2 max-w-[65ch] text-on-surface-variant leading-relaxed">{lesson.whyItMatters}</p>
                   </details>
                 )}
 
@@ -715,7 +772,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
 
           {/* Module Coding Problems & Wayfinding Pane */}
           <section
-            className={`${forceMobile ? (mobileTab === 'notes' ? 'block' : 'hidden') : mobileTab === 'notes' ? 'block md:col-span-12' : 'hidden md:block md:col-span-12'} space-y-4`}
+            className="space-y-4 md:col-span-12"
           >
             {activeProblem && (
               <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card">
@@ -750,9 +807,19 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                   )}
                 </div>
 
-                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                  <strong>Code Execution Unavailable:</strong> Code running is not available here yet. Read the steps, try the starter code, and compare with the solution.
-                </div>
+                {(course.slug === 'python' || lesson.codeLanguage === 'python') ? (
+                  <div className="p-3 rounded-lg bg-primary-fixed/40 border border-primary/25 text-xs text-on-surface">
+                    <strong>Browser Python Sandbox (Pyodide):</strong> Runs locally in your browser via WebAssembly (5s timeout). First run loads the Python runtime.
+                  </div>
+                ) : (course.slug === 'sql-postgresql' || lesson.codeLanguage === 'sql') ? (
+                  <div className="p-3 rounded-lg bg-primary-fixed/40 border border-primary/25 text-xs text-on-surface">
+                    <strong>Browser SQL Sandbox (SQLite WASM):</strong> Standard SQL (<code className="font-mono">SELECT</code>, <code className="font-mono">JOIN</code>, CTEs, window functions, <code className="font-mono">ON CONFLICT</code>, <code className="font-mono">WITH RECURSIVE</code>) runs live in-browser. PostgreSQL-only procedural blocks (<code className="font-mono">DO $$</code>, <code className="font-mono">EXPLAIN ANALYZE</code>, MVCC locks) remain guided walkthroughs.
+                  </div>
+                ) : (
+                  <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                    <strong>Code Execution Unavailable:</strong> Code running is not available here yet. Read the steps, try the starter code, and compare with the solution.
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                   <div className="lg:col-span-6 space-y-3 text-sm">
@@ -782,7 +849,11 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                   <div className="lg:col-span-6 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label htmlFor="problem-editor" className="block text-xs font-semibold uppercase text-on-surface-variant">
-                        {lesson.codeLanguage === 'python' ? 'Python ' : ''}Scratchpad (Not Auto-Evaluated)
+                        {course.slug === 'python' || lesson.codeLanguage === 'python'
+                          ? 'Python Code Editor (Browser Sandbox)'
+                          : course.slug === 'sql-postgresql' || lesson.codeLanguage === 'sql'
+                            ? 'SQL Query Editor (Browser Sandbox)'
+                            : 'Scratchpad (Not Auto-Evaluated)'}
                       </label>
                       <button
                         type="button"
@@ -804,6 +875,13 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                       onChange={(e) => pad.change(e.target.value)}
                       className="w-full font-mono text-xs p-3 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface"
                     />
+
+                    {(course.slug === 'python' || lesson.codeLanguage === 'python') && (
+                      <PythonCodeRunnerPanel code={pad.value} samples={activeProblem.samples} />
+                    )}
+                    {(course.slug === 'sql-postgresql' || lesson.codeLanguage === 'sql') && (
+                      <SqlCodeRunnerPanel sql={pad.value} />
+                    )}
 
                     <div className="flex flex-wrap gap-2">
                       <button
@@ -894,6 +972,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             </div>
           </section>
         </div>
+        {hasTrace && mobileTab === 'canvas' && <div aria-hidden="true" className={forceMobile ? 'h-28' : 'h-28 md:hidden'} />}
       </main>
     </div>
   );

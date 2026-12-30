@@ -26,7 +26,7 @@ function PythonPlayer({ exampleId, selectExample }: { exampleId: string; selectE
       extraControls={
         <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
           Example
-          <select value={exampleId} onChange={e => selectExample(e.target.value)} className="min-h-11 rounded-lg border-outline-variant text-sm">
+          <select value={exampleId} onChange={e => selectExample(e.target.value)} className="min-h-11 rounded-lg bg-surface-container-lowest text-on-surface border border-outline-variant text-sm">
             {Object.entries(PYTHON_EXAMPLES).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}
           </select>
         </label>

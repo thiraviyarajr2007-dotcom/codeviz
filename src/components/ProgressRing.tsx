@@ -19,14 +19,14 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   const offset = circ - (clamped / 100) * circ;
 
   return (
-    <div className="inline-flex items-center gap-3">
+    <div className="inline-flex items-center gap-3 rounded-lg [:focus-visible_&]:outline [:focus-visible_&]:outline-2 [:focus-visible_&]:outline-offset-2 [:focus-visible_&]:outline-focus">
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90 shrink-0" aria-hidden="true">
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--cv-color-surface-container)"
+          stroke="var(--cv-color-line)"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -34,9 +34,9 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--cv-color-primary)"
+          stroke="var(--cv-viz-active)"
           strokeWidth={strokeWidth}
-          strokeLinecap="round"
+          strokeLinecap={clamped === 0 ? 'butt' : 'round'}
           strokeDasharray={circ}
           strokeDashoffset={offset}
         />

@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 
 import React, { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { useOptionalTheme } from '../state/ThemeContext';
+
 import './codeviz-six.css';
 
 
@@ -54,7 +56,39 @@ export function Progress({value}:{value:number}){return <div className="cv6-prog
 
 export function Logo({chrome}:{chrome:Chrome}){return <Link className="cv6-logo" to={chrome.home}><img src={chrome.logo} alt="CodeViz"/></Link>}
 
-export function Header({chrome,active}:{chrome:Chrome;active?:string}){return <header className="cv6-header"><a className="cv6-skip-link" href="#main-content">Skip to content</a><Logo chrome={chrome}/><nav aria-label="Main navigation" className="cv6-nav">{chrome.nav.map(n=> <React.Fragment key={n.label}>{n.label==='Courses'&&chrome.courseMenu?chrome.courseMenu:<Button action={n} kind={n.label===active?'outline':'quiet'} current={n.label===active}/>}</React.Fragment>)}</nav><div className="cv6-header-actions">{chrome.notifications&&<Button action={chrome.notifications} kind="quiet" icon="bell"/>}<Button action={chrome.dashboard} kind="primary"/><Button action={chrome.admin} kind="outline"/></div></header>}
+export function Cv6ThemeButton({ compact = false }: { compact?: boolean }) {
+  const themeCtx = useOptionalTheme();
+  const [fallbackDark, setFallbackDark] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark'
+  );
+  const isDark = themeCtx ? themeCtx.resolvedTheme === 'dark' : fallbackDark;
+  const toggle = () => {
+    const next = isDark ? 'light' : 'dark';
+    if (themeCtx) {
+      themeCtx.setTheme(next);
+    } else {
+      setFallbackDark(next === 'dark');
+      if (typeof document !== 'undefined') document.documentElement.dataset.theme = next;
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-pressed={isDark}
+      title={isDark ? 'Light mode' : 'Dark mode'}
+      className={compact ? 'cv6-icon-button' : 'cv6-button cv6-outline'}
+    >
+      <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+        {isDark ? 'light_mode' : 'dark_mode'}
+      </span>
+      {!compact && <span>{isDark ? 'Light' : 'Dark'}</span>}
+    </button>
+  );
+}
+
+export function Header({chrome,active}:{chrome:Chrome;active?:string}){return <header className="cv6-header"><a className="cv6-skip-link" href="#main-content">Skip to content</a><Logo chrome={chrome}/><nav aria-label="Main navigation" className="cv6-nav">{chrome.nav.map(n=> <React.Fragment key={n.label}>{n.label==='Courses'&&chrome.courseMenu?chrome.courseMenu:<Button action={n} kind={n.label===active?'outline':'quiet'} current={n.label===active}/>}</React.Fragment>)}</nav><div className="cv6-header-actions"><Cv6ThemeButton compact/>{chrome.notifications&&<Button action={chrome.notifications} kind="quiet" icon="bell"/>}<Button action={chrome.dashboard} kind="primary"/><Button action={chrome.admin} kind="outline"/></div></header>}
 
 export function Footer({chrome}:{chrome:Chrome}){return <footer className="cv6-footer"><Logo chrome={chrome}/><nav aria-label="Footer">{chrome.footer.map(a=><Button key={a.label} action={a} kind="quiet"/>)}</nav></footer>}
 

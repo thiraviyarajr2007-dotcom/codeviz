@@ -12,13 +12,12 @@ export const NotFoundPage: React.FC = () => {
         </div>
       </header>
       <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="max-w-md w-full bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 text-center space-y-4 depth-card">
+        <div className="max-w-[65ch] w-full bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 text-center space-y-4 depth-card">
           <span aria-hidden="true" className="material-symbols-outlined text-[44px] text-primary-ink">explore_off</span>
           <p className="font-mono text-xs text-on-surface-variant break-all">{location.pathname}</p>
           <h1 className="font-headline-md text-headline-md text-on-surface">Page not found</h1>
           <p className="text-sm text-on-surface-variant leading-relaxed">
-            The page you're looking for doesn't exist or may have moved. Head back to the
-            homepage or browse the course catalog.
+            This page does not exist or may have moved. Return to the homepage or browse the course catalog.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
             <Link

@@ -101,7 +101,7 @@ const DEFAULT_STATE: AppState = {
     role: 'student',
     signedIn: !isFirebaseConfigured,
   },
-  enrolledCourses: ['python', 'dsa', 'c-pointers', 'sql-postgresql'],
+  enrolledCourses: ['python', 'dsa', 'dsa-nonlinear', 'c-pointers', 'sql-postgresql'],
   completedLessons: [
     'py-1', 'py-2', 'py-3',
     'dsa-1', 'dsa-2',
@@ -188,7 +188,7 @@ const DEFAULT_STATE: AppState = {
     {
       id: 'ff-1',
       name: 'Interactive Stepper Scrubber',
-      description: 'Enable 1:1 pointer-capture timeline scrubber across all 7 visualizers.',
+      description: 'Enable 1:1 pointer-capture timeline scrubber across all 8 visualizers.',
       enabled: true,
       scope: 'Global Workspace',
     },
@@ -247,6 +247,14 @@ const DEFAULT_STATE: AppState = {
       enrolledCount: 512,
       status: 'Published',
     },
+    {
+      id: 'cp-5',
+      title: 'Data Structures & Algorithms — Non-Linear',
+      track: 'Algorithms',
+      accessTier: 'Free Core',
+      enrolledCount: 420,
+      status: 'Published',
+    },
   ],
 };
 
@@ -275,6 +283,7 @@ interface AppContextValue {
   updateApplicationStatus: (id: string, status: InternshipApplication['status']) => void;
   toggleFeatureFlag: (id: string) => void;
   updateCoursePricingTier: (id: string, tier: CoursePricingItem['accessTier']) => void;
+  importProgressData: (rawJson: string) => { ok: boolean; error?: string };
   resetDemoState: () => void;
 }
 
@@ -724,6 +733,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   };
 
+  useEffect(() => {
+    try {
+      const contrast = localStorage.getItem('codeviz.contrast');
+      if (contrast === 'high') document.documentElement.dataset.contrast = 'high';
+      const reading = localStorage.getItem('codeviz.reading');
+      if (reading === 'dyslexia') document.documentElement.dataset.reading = 'dyslexia';
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, []);
+
+  const importProgressData = (rawJson: string): { ok: boolean; error?: string } => {
+    if (isFirebaseConfigured) {
+      return { ok: false, error: 'Progress import is disabled while Firebase cloud sync is active.' };
+    }
+    try {
+      const { state: parsed } = readGuest(rawJson, EMPTY_ACCOUNT_STATE);
+      const validLessonSet = new Set<string>(COMPLETABLE_LESSON_IDS);
+      const validProblemSet = new Set<string>(PROBLEM_IDS);
+      const validCourseSet = new Set<string>(COURSE_IDS);
+
+      const nextLessons = parsed.completedLessons.filter((id) => validLessonSet.has(id));
+      const nextProblems = parsed.completedProblems.filter((id) => validProblemSet.has(id));
+      const nextEnrolled = parsed.enrolledCourses.filter((id) => validCourseSet.has(id));
+      const nextBookmarked = parsed.bookmarkedCourses.filter((id) => validCourseSet.has(id));
+
+      setState((prev) => ({
+        ...prev,
+        enrolledCourses: nextEnrolled.length > 0 ? nextEnrolled : prev.enrolledCourses,
+        completedLessons: nextLessons,
+        completedProblems: nextProblems,
+        bookmarkedCourses: nextBookmarked,
+        quizAnswers: parsed.quizAnswers,
+      }));
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Invalid progress JSON file. Please select a valid CodeViz export.' };
+    }
+  };
+
   const resetDemoState = () => {
     if (isFirebaseConfigured) return;
     setState(DEFAULT_STATE);
@@ -765,6 +814,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateApplicationStatus,
         toggleFeatureFlag,
         updateCoursePricingTier,
+        importProgressData,
         resetDemoState,
       }}
     >

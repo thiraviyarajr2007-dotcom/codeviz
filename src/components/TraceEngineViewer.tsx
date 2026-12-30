@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { LessonVisualSpec, VisualTraceStep } from '../data/curriculumTypes';
 
 interface TraceEngineViewerProps {
@@ -29,26 +29,38 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
 
   const prevStep = safeSimIdx > 0 ? simSteps[safeSimIdx - 1] : undefined;
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+  useEffect(() => {
     if (visualSpec.mode !== 'simulation' || simSteps.length === 0) return;
-    const target = e.target as HTMLElement | null;
-    const tag = target?.tagName?.toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
-      return;
-    }
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      onStepChange(Math.min(simSteps.length - 1, safeSimIdx + 1));
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      onStepChange(Math.max(0, safeSimIdx - 1));
-    }
-  };
+    const onWindowKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        onStepChange(Math.min(simSteps.length - 1, safeSimIdx + 1));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        onStepChange(Math.max(0, safeSimIdx - 1));
+      } else if (e.key === ' ') {
+        if (tag === 'button' || tag === 'a') return;
+        e.preventDefault();
+        if (isLastStep && !simPlaying) onStepChange(0);
+        onTogglePlay();
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        onReset();
+      }
+    };
+    window.addEventListener('keydown', onWindowKeyDown);
+    return () => window.removeEventListener('keydown', onWindowKeyDown);
+  }, [visualSpec.mode, simSteps.length, safeSimIdx, isLastStep, simPlaying, onStepChange, onTogglePlay, onReset]);
 
   return (
     <div
       tabIndex={visualSpec.mode === 'simulation' ? 0 : undefined}
-      onKeyDown={handleKeyDown}
       aria-label={visualSpec.title}
       className="border border-outline-variant rounded-xl p-4 sm:p-5 viz-grid-bg space-y-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >

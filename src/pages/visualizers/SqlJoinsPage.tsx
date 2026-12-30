@@ -3,24 +3,49 @@ import { VisualizerShell } from '../../components/VisualizerShell';
 
 type JoinType = 'INNER' | 'LEFT' | 'RIGHT' | 'FULL OUTER' | 'CROSS';
 
-const STUDENTS = [
-  { id: 1, name: 'Aarav' },
-  { id: 2, name: 'Diya' },
-  { id: 3, name: 'Kabir' },
+interface StudentRow {
+  id: number;
+  name: string;
+  enabled: boolean;
+}
+
+interface EnrollmentRow {
+  course: string;
+  student_id: number;
+  enabled: boolean;
+}
+
+const DEFAULT_STUDENTS: StudentRow[] = [
+  { id: 1, name: 'Aarav', enabled: true },
+  { id: 2, name: 'Diya', enabled: true },
+  { id: 3, name: 'Kabir', enabled: true },
 ];
 
-const ENROLLMENTS = [
-  { course: 'Python', student_id: 1 },
-  { course: 'DSA', student_id: 1 },
-  { course: 'SQL', student_id: 2 },
-  { course: 'C Memory', student_id: 4 },
+const DEFAULT_ENROLLMENTS: EnrollmentRow[] = [
+  { course: 'Python', student_id: 1, enabled: true },
+  { course: 'DSA', student_id: 1, enabled: true },
+  { course: 'SQL', student_id: 2, enabled: true },
+  { course: 'C Memory', student_id: 4, enabled: true },
 ];
+
+const MAX_SANDBOX_ROWS = 6;
 
 export const SqlJoinsPage: React.FC = () => {
   const [joinType, setJoinType] = useState<JoinType>('INNER');
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+
+  const [showEditor, setShowEditor] = useState(false);
+  const [studentRows, setStudentRows] = useState<StudentRow[]>(DEFAULT_STUDENTS);
+  const [enrollmentRows, setEnrollmentRows] = useState<EnrollmentRow[]>(DEFAULT_ENROLLMENTS);
+  const [newStudentId, setNewStudentId] = useState('4');
+  const [newStudentName, setNewStudentName] = useState('Meera');
+  const [newEnrollStudentId, setNewEnrollStudentId] = useState('3');
+  const [newEnrollCourse, setNewEnrollCourse] = useState('Graph');
+
+  const activeStudents = useMemo(() => studentRows.filter((s) => s.enabled), [studentRows]);
+  const activeEnrollments = useMemo(() => enrollmentRows.filter((e) => e.enabled), [enrollmentRows]);
 
   const steps = useMemo(() => {
     const out: {
@@ -35,15 +60,17 @@ export const SqlJoinsPage: React.FC = () => {
         activeEnrollmentIdx: null,
         rows: [],
         line: 1,
-        note: `Prepare ${joinType} JOIN between students (3 rows) and enrollments (4 rows).`,
+        note: `Prepare ${joinType} JOIN between students (${activeStudents.length} rows) and enrollments (${activeEnrollments.length} rows).`,
       },
     ];
 
     const collected: { student: string; course: string }[] = [];
 
     if (joinType === 'INNER' || joinType === 'LEFT' || joinType === 'FULL OUTER' || joinType === 'CROSS') {
-      STUDENTS.forEach((st) => {
-        const matches = ENROLLMENTS.map((e, idx) => ({ e, idx })).filter((x) => joinType === 'CROSS' || x.e.student_id === st.id);
+      activeStudents.forEach((st) => {
+        const matches = activeEnrollments
+          .map((e, idx) => ({ e, idx }))
+          .filter((x) => joinType === 'CROSS' || x.e.student_id === st.id);
         if (matches.length > 0) {
           matches.forEach(({ e, idx }) => {
             collected.push({ student: st.name, course: e.course });
@@ -52,7 +79,10 @@ export const SqlJoinsPage: React.FC = () => {
               activeEnrollmentIdx: idx,
               rows: [...collected],
               line: 3,
-              note: joinType === 'CROSS' ? `CROSS JOIN pairs ${st.name} with ${e.course}, regardless of keys.` : `Match! students.id=${st.id} (${st.name}) equals enrollments.student_id=${e.student_id} (${e.course}).`,
+              note:
+                joinType === 'CROSS'
+                  ? `CROSS JOIN pairs ${st.name} with ${e.course}, regardless of keys.`
+                  : `Match! students.id=${st.id} (${st.name}) equals enrollments.student_id=${e.student_id} (${e.course}).`,
             });
           });
         } else if (joinType === 'LEFT' || joinType === 'FULL OUTER') {
@@ -75,8 +105,8 @@ export const SqlJoinsPage: React.FC = () => {
         }
       });
     } else {
-      ENROLLMENTS.forEach((e, idx) => {
-        const st = STUDENTS.find((s) => s.id === e.student_id);
+      activeEnrollments.forEach((e, idx) => {
+        const st = activeStudents.find((s) => s.id === e.student_id);
         if (st) {
           collected.push({ student: st.name, course: e.course });
           out.push({
@@ -99,14 +129,22 @@ export const SqlJoinsPage: React.FC = () => {
       });
     }
 
-    if (joinType === 'FULL OUTER') ENROLLMENTS.forEach((enrollment, index) => {
-      if (!STUDENTS.some(student => student.id === enrollment.student_id)) {
-        collected.push({ student: 'NULL', course: enrollment.course });
-        out.push({ activeStudentId: null, activeEnrollmentIdx: index, rows: [...collected], line: 3, note: 'FULL OUTER JOIN also preserves unmatched right rows with NULL student columns.' });
-      }
-    });
+    if (joinType === 'FULL OUTER') {
+      activeEnrollments.forEach((enrollment, index) => {
+        if (!activeStudents.some((student) => student.id === enrollment.student_id)) {
+          collected.push({ student: 'NULL', course: enrollment.course });
+          out.push({
+            activeStudentId: null,
+            activeEnrollmentIdx: index,
+            rows: [...collected],
+            line: 3,
+            note: 'FULL OUTER JOIN also preserves unmatched right rows with NULL student columns.',
+          });
+        }
+      });
+    }
     return out;
-  }, [joinType]);
+  }, [joinType, activeStudents, activeEnrollments]);
 
   const safeIdx = Math.min(stepIndex, steps.length - 1);
   const step = steps[safeIdx];
@@ -117,6 +155,35 @@ export const SqlJoinsPage: React.FC = () => {
     `${joinType} JOIN enrollments e`,
     ...(joinType === 'CROSS' ? [] : ['  ON s.id = e.student_id;']),
   ];
+
+  const addStudentRow = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (studentRows.length >= MAX_SANDBOX_ROWS) return;
+    const id = Number(newStudentId);
+    const name = newStudentName.trim();
+    if (!Number.isInteger(id) || id < 1 || id > 99 || !name) return;
+    setPlaying(false);
+    setStepIndex(0);
+    setStudentRows((prev) => [...prev, { id, name, enabled: true }]);
+  };
+
+  const addEnrollmentRow = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (enrollmentRows.length >= MAX_SANDBOX_ROWS) return;
+    const sid = Number(newEnrollStudentId);
+    const course = newEnrollCourse.trim();
+    if (!Number.isInteger(sid) || sid < 1 || sid > 99 || !course) return;
+    setPlaying(false);
+    setStepIndex(0);
+    setEnrollmentRows((prev) => [...prev, { student_id: sid, course, enabled: true }]);
+  };
+
+  const resetDataset = () => {
+    setPlaying(false);
+    setStepIndex(0);
+    setStudentRows(DEFAULT_STUDENTS);
+    setEnrollmentRows(DEFAULT_ENROLLMENTS);
+  };
 
   return (
     <VisualizerShell
@@ -137,28 +204,148 @@ export const SqlJoinsPage: React.FC = () => {
       codeLines={codeLines}
       activeLine={step.line}
       explanation={step.note}
+      modeLabel="Input-Driven Simulation"
       extraControls={
-        <div className="flex flex-wrap items-center gap-1 bg-surface-container p-1 rounded-lg">
-          {(['INNER', 'LEFT', 'RIGHT', 'FULL OUTER', 'CROSS'] as const).map((jt) => (
-            <button
-              key={jt}
-              type="button"
-              onClick={() => {
-                setPlaying(false);
-                setJoinType(jt);
-                setStepIndex(0);
-              }}
-              className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
-                joinType === jt ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
-              }`}
-            >
-              {jt} JOIN
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1 bg-surface-container p-1 rounded-lg">
+            {(['INNER', 'LEFT', 'RIGHT', 'FULL OUTER', 'CROSS'] as const).map((jt) => (
+              <button
+                key={jt}
+                type="button"
+                onClick={() => {
+                  setPlaying(false);
+                  setJoinType(jt);
+                  setStepIndex(0);
+                }}
+                className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                  joinType === jt ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
+                }`}
+              >
+                {jt} JOIN
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-expanded={showEditor}
+            onClick={() => setShowEditor((v) => !v)}
+            className="px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container-low"
+          >
+            Edit Sandbox Rows
+          </button>
         </div>
       }
     >
       <div className="space-y-5">
+        {showEditor && (
+          <div className="rounded-xl border border-outline-variant bg-surface-container-low p-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-on-surface">
+                Interactive Sandbox Dataset (max {MAX_SANDBOX_ROWS} rows per table)
+              </span>
+              <button
+                type="button"
+                onClick={resetDataset}
+                className="px-2.5 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container"
+              >
+                Reset Dataset
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div className="space-y-2">
+                <div className="font-semibold text-on-surface-variant">Toggle / Add students</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {studentRows.map((s, idx) => (
+                    <label key={`${s.id}-${idx}`} className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-outline-variant bg-surface-container-lowest">
+                      <input
+                        type="checkbox"
+                        checked={s.enabled}
+                        onChange={() => {
+                          setPlaying(false);
+                          setStepIndex(0);
+                          setStudentRows((prev) => prev.map((row, i) => (i === idx ? { ...row, enabled: !row.enabled } : row)));
+                        }}
+                      />
+                      <span className="font-mono">{s.id}:{s.name}</span>
+                    </label>
+                  ))}
+                </div>
+                <form onSubmit={addStudentRow} className="flex flex-wrap items-center gap-1.5">
+                  <input
+                    type="number"
+                    min={1}
+                    max={99}
+                    aria-label="New student id"
+                    value={newStudentId}
+                    onChange={(e) => setNewStudentId(e.target.value)}
+                    className="w-14 rounded border border-outline-variant bg-surface-container-lowest text-on-surface px-2 py-1 font-mono"
+                  />
+                  <input
+                    type="text"
+                    aria-label="New student name"
+                    value={newStudentName}
+                    onChange={(e) => setNewStudentName(e.target.value)}
+                    className="w-24 rounded border border-outline-variant bg-surface-container-lowest text-on-surface px-2 py-1"
+                  />
+                  <button
+                    type="submit"
+                    disabled={studentRows.length >= MAX_SANDBOX_ROWS}
+                    className="px-2.5 py-1 rounded bg-primary-container text-on-primary font-semibold disabled:opacity-40"
+                  >
+                    Add Student
+                  </button>
+                </form>
+              </div>
+
+              <div className="space-y-2">
+                <div className="font-semibold text-on-surface-variant">Toggle / Add enrollments</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {enrollmentRows.map((e, idx) => (
+                    <label key={`${e.student_id}-${e.course}-${idx}`} className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-outline-variant bg-surface-container-lowest">
+                      <input
+                        type="checkbox"
+                        checked={e.enabled}
+                        onChange={() => {
+                          setPlaying(false);
+                          setStepIndex(0);
+                          setEnrollmentRows((prev) => prev.map((row, i) => (i === idx ? { ...row, enabled: !row.enabled } : row)));
+                        }}
+                      />
+                      <span className="font-mono">{e.student_id}:{e.course}</span>
+                    </label>
+                  ))}
+                </div>
+                <form onSubmit={addEnrollmentRow} className="flex flex-wrap items-center gap-1.5">
+                  <input
+                    type="number"
+                    min={1}
+                    max={99}
+                    aria-label="New enrollment student id"
+                    value={newEnrollStudentId}
+                    onChange={(e) => setNewEnrollStudentId(e.target.value)}
+                    className="w-14 rounded border border-outline-variant bg-surface-container-lowest text-on-surface px-2 py-1 font-mono"
+                  />
+                  <input
+                    type="text"
+                    aria-label="New enrollment course"
+                    value={newEnrollCourse}
+                    onChange={(e) => setNewEnrollCourse(e.target.value)}
+                    className="w-24 rounded border border-outline-variant bg-surface-container-lowest text-on-surface px-2 py-1"
+                  />
+                  <button
+                    type="submit"
+                    disabled={enrollmentRows.length >= MAX_SANDBOX_ROWS}
+                    className="px-2.5 py-1 rounded bg-secondary-fixed text-on-secondary-fixed-variant font-semibold disabled:opacity-40"
+                  >
+                    Add Enrollment
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="border border-outline-variant rounded-xl overflow-hidden">
             <div className="px-3 py-2 bg-surface-container-low text-xs font-semibold text-on-surface">
@@ -172,8 +359,8 @@ export const SqlJoinsPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant/50">
-                {STUDENTS.map((s) => (
-                  <tr key={s.id} className={step.activeStudentId === s.id ? 'bg-primary-fixed text-primary-ink font-bold' : ''}>
+                {activeStudents.map((s, idx) => (
+                  <tr key={`${s.id}-${idx}`} className={step.activeStudentId === s.id ? 'bg-primary-fixed text-primary-ink font-bold' : ''}>
                     <td className="px-3 py-2">{s.id}</td>
                     <td className="px-3 py-2">{s.name}</td>
                   </tr>
@@ -194,7 +381,7 @@ export const SqlJoinsPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant/50">
-                {ENROLLMENTS.map((e, i) => (
+                {activeEnrollments.map((e, i) => (
                   <tr key={i} className={step.activeEnrollmentIdx === i ? 'bg-secondary-fixed text-secondary-ink font-bold' : ''}>
                     <td className="px-3 py-2">{e.student_id}</td>
                     <td className="px-3 py-2">{e.course}</td>
@@ -219,15 +406,15 @@ export const SqlJoinsPage: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-outline-variant/50">
               {step.rows.map((r, i) => (
-                  <tr key={i}>
-                    <td className={`px-3 py-2 ${r.student === 'NULL' ? 'text-outline italic' : 'text-on-surface'}`}>
-                      {r.student}
-                    </td>
-                    <td className={`px-3 py-2 ${r.course === 'NULL' ? 'text-outline italic' : 'text-on-surface'}`}>
-                      {r.course}
-                    </td>
-                  </tr>
-                ))}
+                <tr key={i}>
+                  <td className={`px-3 py-2 ${r.student === 'NULL' ? 'text-outline italic' : 'text-on-surface'}`}>
+                    {r.student}
+                  </td>
+                  <td className={`px-3 py-2 ${r.course === 'NULL' ? 'text-outline italic' : 'text-on-surface'}`}>
+                    {r.course}
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

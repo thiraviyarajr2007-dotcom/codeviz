@@ -22,7 +22,11 @@ export function readGuest(raw: string | null, defaults: AppState) {
     state.quizAnswers = {}
     for (const [id, answer] of Object.entries(answers)) {
       if (answer && Number.isInteger(answer.selectedIndex) && typeof answer.isCorrect === 'boolean') {
-        state.quizAnswers[id] = answer
+        const normalizedId = id.startsWith('checkpoint:') ? `checkpoint-${id.slice('checkpoint:'.length)}` : id
+        if (normalizedId !== id) repaired = true
+        if (!(normalizedId in state.quizAnswers) || normalizedId === id) {
+          state.quizAnswers[normalizedId] = answer
+        }
       } else repaired = true
     }
   }

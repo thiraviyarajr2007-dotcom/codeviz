@@ -1,4 +1,3 @@
-import React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -104,9 +103,9 @@ describe('Verified QA Fixes & Regression Suite', () => {
 
   it('provides Desktop View wayfinding from mobile workspace', async () => {
     await renderRoute('/workspace/mobile');
-    expect(screen.getByRole('link', { name: 'Desktop View' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Desktop View' })).toHaveAttribute(
       'href',
-      '/workspace?course=dsa&lesson=dsa-6'
+      '/workspace?course=python&lesson=py-7'
     );
   });
 
@@ -160,7 +159,7 @@ describe('Verified QA Fixes & Regression Suite', () => {
 
   it('persists scratchpad draftCode across problem switches and resets with Reset to Starter Code', async () => {
     await renderRoute('/workspace?course=sql-postgresql&lesson=sql-8');
-    const editor = screen.getByLabelText(/Scratchpad \(Not Auto-Evaluated\)/i) as HTMLTextAreaElement;
+    const editor = screen.getByLabelText(/SQL Query Editor \(Browser Sandbox\)/i) as HTMLTextAreaElement;
     const starterProblem1 = editor.value;
 
     fireEvent.change(editor, { target: { value: '-- custom draft for sql-prob-3' } });

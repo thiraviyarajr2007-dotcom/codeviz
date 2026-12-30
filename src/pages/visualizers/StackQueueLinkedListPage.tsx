@@ -216,7 +216,25 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
   const viewMode = mode === 'stack' ? 'Stack' : mode === 'queue' ? 'Queue' : 'Linked List';
 
-  return <LinearView
+  return <div className="contents [&_button:active]:scale-[0.97]">
+    <style>{`
+      .cv6-linear .cv6-linked > svg { stroke-width: 2px; }
+      .cv6-linear .cv6-linked:has(> div)::after {
+        content: "NULL";
+        display: inline-flex;
+        align-items: center;
+        align-self: center;
+        flex: none;
+        height: 24px;
+        padding-left: 30px;
+        font: 600 12px monospace;
+        opacity: .8;
+        background: linear-gradient(currentColor,currentColor) left center / 21px 2px no-repeat,
+          linear-gradient(45deg,transparent 42%,currentColor 42% 58%,transparent 58%) 14px 5px / 8px 8px no-repeat,
+          linear-gradient(-45deg,transparent 42%,currentColor 42% 58%,transparent 58%) 14px 11px / 8px 8px no-repeat;
+      }
+    `}</style>
+    <LinearView
 
     chrome={chrome}
 
@@ -258,6 +276,6 @@ export const StackQueueLinkedListPage: React.FC = () => {
 
     notice={<>{inputError && <strong role="alert">{inputError} </strong>}Whole numbers from -999 to 999; up to 7 nodes. Repeated values and zero are supported. Playback follows your operation history; Reset restores the example.</>}
 
-  />;
-
+  />
+  </div>;
 };

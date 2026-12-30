@@ -47,7 +47,7 @@ export const StudyGuideView: React.FC<StudyGuideViewProps> = ({
             Study Guide
           </span>
           <h2 className="text-xl font-bold text-on-surface">{resolved.title}</h2>
-          <p className="text-sm text-on-surface-variant max-w-2xl leading-relaxed">
+          <p className="max-w-[65ch] text-sm text-on-surface-variant leading-relaxed">
             {resolved.summary}
           </p>
         </div>
