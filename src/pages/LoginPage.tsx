@@ -67,7 +67,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="viz-grid-bg bg-background text-on-surface font-body-base antialiased min-h-screen flex flex-col justify-center items-center px-4 py-10">
+    <div className="viz-grid-bg bg-background text-on-surface font-body-base antialiased min-h-dvh flex flex-col justify-center items-center px-4 py-10">
       <main className="w-full max-w-[420px] flex flex-col items-center">
         <div className="w-full flex items-center justify-between gap-2 mb-6">
           <BrandLogo
@@ -164,7 +164,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 px-4 bg-primary-container hover:bg-primary text-on-primary text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.98] disabled:opacity-60"
+              className="w-full py-2.5 px-4 bg-primary-container hover:bg-primary text-on-primary text-sm font-semibold rounded-lg shadow-sm transition-[transform,background-color,border-color,color,opacity] active:scale-[0.98] disabled:opacity-60"
             >
               {submitting ? 'Signing in...' : isFirebaseConfigured ? 'Log in' : 'Log in (Demo Session)'}
             </button>
@@ -186,7 +186,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               disabled={submitting}
               onClick={() => void handleOAuth('github')}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/80 text-sm font-medium rounded-lg transition-all disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/80 text-sm font-medium rounded-lg transition-[background-color,border-color,color,opacity] disabled:opacity-60"
             >
               <span>{isFirebaseConfigured ? 'Continue with GitHub' : 'Continue with GitHub (Demo)'}</span>
             </button>
@@ -194,7 +194,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               disabled={submitting}
               onClick={() => void handleOAuth('google')}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/80 text-sm font-medium rounded-lg transition-all disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/80 text-sm font-medium rounded-lg transition-[background-color,border-color,color,opacity] disabled:opacity-60"
             >
               <span>{isFirebaseConfigured ? 'Continue with Google' : 'Continue with Google (Demo)'}</span>
             </button>

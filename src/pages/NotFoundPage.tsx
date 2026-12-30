@@ -6,7 +6,7 @@ import { EscapeFooter, ThemeIconButton } from '../components/ThemeToggle';
 export const NotFoundPage: React.FC = () => {
   const location = useLocation();
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-background">
+    <div className="min-h-dvh flex flex-col bg-background text-on-background">
       <header className="border-b border-outline-variant/60 bg-surface-container-lowest">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <BrandLogo to="/" size="sm" />

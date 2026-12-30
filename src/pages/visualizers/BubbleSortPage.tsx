@@ -455,7 +455,7 @@ export const BubbleSortPage: React.FC = () => {
             />
             <button
               type="submit"
-              className="px-2.5 py-1 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold hover:bg-secondary-fixed-dim/70 active:scale-[0.97] transition-transform duration-100"
+              className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container active:scale-[0.97] transition-[background-color,transform] duration-100"
             >
               Apply
             </button>
@@ -466,8 +466,8 @@ export const BubbleSortPage: React.FC = () => {
     >
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-label-caps font-label-caps text-on-surface-variant uppercase">
-            Bar Visualization
+          <span className="text-xs font-medium text-on-surface-variant">
+            Bar visualization
           </span>
           <div className="flex items-center gap-3 text-xs font-mono">
             <span className="px-2.5 py-1 rounded-full bg-primary-fixed text-primary-ink font-semibold tabular-nums">

@@ -192,7 +192,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ controlledOpen, 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-16 sm:pt-24"
+      className="cv-scrim-enter fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-16 sm:pt-24"
       onClick={(e) => {
         if (e.target === e.currentTarget) closePalette();
       }}

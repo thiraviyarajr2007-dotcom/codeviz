@@ -89,7 +89,7 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="cv-scrim-enter fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -98,7 +98,7 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="certificate-modal-title"
-        className="w-full max-w-2xl rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl space-y-5"
+        className="cv-sheet-enter w-full max-w-2xl rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl space-y-5"
       >
         <div className="flex items-center justify-between gap-3">
           <span className="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold">

@@ -48,7 +48,7 @@ export const SignUpPage: React.FC = () => {
   };
 
   return (
-    <div className="viz-grid-bg text-on-surface font-body-base antialiased min-h-screen flex flex-col justify-center items-center px-4 py-10">
+    <div className="viz-grid-bg text-on-surface font-body-base antialiased min-h-dvh flex flex-col justify-center items-center px-4 py-10">
       <main className="w-full max-w-[440px] flex flex-col items-center">
         <div className="w-full flex items-center justify-between gap-2 mb-6">
           <BrandLogo to="/" size="lg" />
@@ -136,7 +136,7 @@ export const SignUpPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 px-4 bg-primary-container hover:bg-primary text-on-primary text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.98] disabled:opacity-60"
+              className="w-full py-2.5 px-4 bg-primary-container hover:bg-primary text-on-primary text-sm font-semibold rounded-lg shadow-sm transition-[transform,background-color,border-color,color,opacity] active:scale-[0.98] disabled:opacity-60"
             >
               {submitting ? 'Creating account...' : isFirebaseConfigured ? 'Create Account' : 'Start Demo Workspace'}
             </button>

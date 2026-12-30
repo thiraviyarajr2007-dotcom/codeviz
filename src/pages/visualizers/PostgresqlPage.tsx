@@ -457,16 +457,16 @@ export const PostgresqlPage: React.FC = () => {
               role="img"
               aria-label="PostgreSQL B-Tree index lookup diagram"
             >
-              <line x1="235" y1="54" x2="95" y2="112" stroke="#c3c6d7" strokeWidth="2" />
+              <line x1="235" y1="54" x2="95" y2="112" stroke="#D9E2EF" strokeWidth="2" />
               <line
                 x1="280"
                 y1="54"
                 x2="280"
                 y2="112"
-                stroke={btreeStep.activeNode === 'mid' || btreeStep.activeNode === 'leaf' ? '#712ae2' : '#c3c6d7'}
+                stroke={btreeStep.activeNode === 'mid' || btreeStep.activeNode === 'leaf' ? '#6D28D9' : '#D9E2EF'}
                 strokeWidth={btreeStep.activeNode === 'mid' || btreeStep.activeNode === 'leaf' ? '2.5' : '2'}
               />
-              <line x1="325" y1="54" x2="465" y2="112" stroke="#c3c6d7" strokeWidth="2" />
+              <line x1="325" y1="54" x2="465" y2="112" stroke="#D9E2EF" strokeWidth="2" />
 
               {btreeStep.activeNode === 'leaf' && (
                 <line x1="280" y1="152" x2="280" y2="178" stroke="#059669" strokeWidth="2.5" strokeDasharray="4 3" />
@@ -479,14 +479,14 @@ export const PostgresqlPage: React.FC = () => {
                 height="40"
                 rx="10"
                 fill={btreeStep.activeNode === 'root' ? '#dbe1ff' : '#ffffff'}
-                stroke={btreeStep.activeNode === 'root' ? '#004ac6' : '#c3c6d7'}
+                stroke={btreeStep.activeNode === 'root' ? '#1D4ED8' : '#D9E2EF'}
                 strokeWidth={btreeStep.activeNode === 'root' ? '2.5' : '1.5'}
               />
               <text x="280" y="39" textAnchor="middle" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="600" fill="#191c1d">
                 Root Page: [ 25 | 60 ]
               </text>
 
-              <rect x="20" y="112" width="150" height="40" rx="10" fill="#ffffff" stroke="#c3c6d7" strokeWidth="1.5" />
+              <rect x="20" y="112" width="150" height="40" rx="10" fill="#ffffff" stroke="#D9E2EF" strokeWidth="1.5" />
               <text x="95" y="137" textAnchor="middle" fontSize="12" fontFamily="JetBrains Mono, monospace" fill="#434655">
                 [ 4 | 12 | 19 ]
               </text>
@@ -498,14 +498,14 @@ export const PostgresqlPage: React.FC = () => {
                 height="40"
                 rx="10"
                 fill={btreeStep.activeNode === 'mid' || btreeStep.activeNode === 'leaf' ? '#eaddff' : '#ffffff'}
-                stroke={btreeStep.activeNode === 'mid' || btreeStep.activeNode === 'leaf' ? '#712ae2' : '#c3c6d7'}
+                stroke={btreeStep.activeNode === 'mid' || btreeStep.activeNode === 'leaf' ? '#6D28D9' : '#D9E2EF'}
                 strokeWidth={btreeStep.activeNode === 'mid' || btreeStep.activeNode === 'leaf' ? '2.5' : '1.5'}
               />
               <text x="280" y="137" textAnchor="middle" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="600" fill="#191c1d">
                 [ 25 | 38 | 42 | 51 ]
               </text>
 
-              <rect x="390" y="112" width="150" height="40" rx="10" fill="#ffffff" stroke="#c3c6d7" strokeWidth="1.5" />
+              <rect x="390" y="112" width="150" height="40" rx="10" fill="#ffffff" stroke="#D9E2EF" strokeWidth="1.5" />
               <text x="465" y="137" textAnchor="middle" fontSize="12" fontFamily="JetBrains Mono, monospace" fill="#434655">
                 [ 60 | 74 | 88 ]
               </text>

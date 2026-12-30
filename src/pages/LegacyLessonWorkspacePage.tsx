@@ -33,7 +33,7 @@ export function WorkspaceViewPicker<T extends string>({ label, options, value, o
       <div className="flex gap-1 rounded-xl border border-outline-variant bg-surface-container p-1">
         {options.map(([key, title]) => (
           <button key={key} type="button" aria-pressed={key === value} onClick={() => onChange(key)}
-            className={`min-h-[44px] flex-1 rounded-lg px-3 text-xs font-semibold ${key === value
+            className={`min-h-[44px] flex-1 whitespace-nowrap rounded-lg px-3 text-xs font-semibold ${key === value
               ? 'bg-surface-container-lowest text-primary-ink shadow-sm'
               : 'text-on-surface-variant hover:bg-surface-container-lowest'}`}>
             {title}
@@ -250,7 +250,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
               body: `"${requestedLesson?.title ?? lessonParam}" is part of the ${course.title} roadmap but its content is not available yet.`,
             };
     return (
-      <div className="min-h-screen flex flex-col bg-background text-on-background">
+      <div className="min-h-dvh flex flex-col bg-background text-on-background">
         <header className="border-b border-outline-variant/60 bg-surface-container-lowest">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
             <BrandLogo to="/dashboard" size="sm" />
@@ -299,7 +299,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
 
   return (
     <div data-workspace-studio="legacy" data-force-mobile={forceMobile || undefined}
-      className="min-h-screen flex flex-col bg-background text-on-background [--workspace-dock-background:var(--cv-color-surface)] [--workspace-dock-border:var(--cv-color-outline-variant)]">
+      className="min-h-dvh flex flex-col bg-background text-on-background [--workspace-dock-background:var(--cv-color-surface)] [--workspace-dock-border:var(--cv-color-outline-variant)]">
       <WorkspacePlaybackStyles scope="legacy" />
       <a
         href="#main-content"
@@ -390,7 +390,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
         {/* Lesson Context & Previous/Next Navigation Bar */}
         <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 depth-card">
           <div className="space-y-0.5 min-w-0">
-            <button type="button" className="text-xs text-primary-ink underline min-h-[36px] px-2" onClick={() => {
+            <button type="button" title="Save this lesson's concept, code, and walkthrough as a text file" className="text-xs text-primary-ink underline min-h-[44px] px-1 active:scale-[0.97] transition-transform duration-100" onClick={() => {
               const content = [lesson.title, lesson.objective, lesson.explanation, '', lesson.codeExample ?? '', '', ...(lesson.walkthroughSteps ?? []), '', 'Code Viz educational simulation; not executed learner code.'].join('\n');
               const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
               const link = document.createElement('a'); link.href = url; link.download = `${lesson.id}-notes.txt`; link.click();
@@ -446,44 +446,50 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
           </div>
         </div>
 
-        {/* Recommended Beginner Path */}
-        <nav
-          aria-label="Recommended learning path"
-          className="px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant flex flex-wrap items-center gap-x-2 gap-y-1"
-        >
-          <strong className="text-on-surface">Recommended Path:</strong>
-          <span>1. Read concept</span>
-          <span aria-hidden="true">→</span>
-          <span>2. Step trace</span>
-          <span aria-hidden="true">→</span>
-          <span className={savedCheck?.isCorrect ? 'font-semibold text-emerald-700 dark:text-emerald-300' : ''}>
-            3. Quick Check{savedCheck?.isCorrect ? ' ✓' : ''}
-          </span>
-          {activeProblem && (
-            <>
-              <span aria-hidden="true">→</span>
-              <span
-                className={
-                  state.verifiedProblems.includes(activeProblem.id) || state.completedProblems.includes(activeProblem.id)
-                    ? 'font-semibold text-emerald-700 dark:text-emerald-300'
-                    : ''
-                }
-              >
-                4. Solve &amp; verify
-                {state.verifiedProblems.includes(activeProblem.id) || state.completedProblems.includes(activeProblem.id) ? ' ✓' : ''}
-              </span>
-            </>
-          )}
-          <span aria-hidden="true">→</span>
-          <span className={isCompleted ? 'font-semibold text-emerald-700 dark:text-emerald-300' : ''}>
-            {activeProblem ? '5.' : '4.'} Mark complete{isCompleted ? ' ✓' : ''}
-          </span>
-        </nav>
+        {/* Recommended Beginner Path + Workspace Focus Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav
+            aria-label="Recommended learning path"
+            className="px-3.5 py-2 rounded-xl border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant"
+          >
+            <details>
+              <summary className="cursor-pointer font-medium text-on-surface">Recommended path <span className="font-normal text-on-surface-variant">· Read → Step trace → Quick Check → Verify</span></summary>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-2">
+            <span>1. Read concept</span>
+            <span aria-hidden="true">→</span>
+            <span>2. Step trace</span>
+            <span aria-hidden="true">→</span>
+            <span className={savedCheck?.isCorrect ? 'font-semibold text-emerald-700 dark:text-emerald-300' : ''}>
+              3. Quick Check{savedCheck?.isCorrect ? ' ✓' : ''}
+            </span>
+            {activeProblem && (
+              <>
+                <span aria-hidden="true">→</span>
+                <span
+                  className={
+                    state.verifiedProblems.includes(activeProblem.id) || state.completedProblems.includes(activeProblem.id)
+                      ? 'font-semibold text-emerald-700 dark:text-emerald-300'
+                      : ''
+                  }
+                >
+                  4. Solve &amp; verify
+                  {state.verifiedProblems.includes(activeProblem.id) || state.completedProblems.includes(activeProblem.id) ? ' ✓' : ''}
+                </span>
+              </>
+            )}
+            <span aria-hidden="true">→</span>
+            <span className={isCompleted ? 'font-semibold text-emerald-700 dark:text-emerald-300' : ''}>
+              {activeProblem ? '5.' : '4.'} Mark complete{isCompleted ? ' ✓' : ''}
+            </span>
+              </div>
+            </details>
+          </nav>
 
-        <WorkspaceViewPicker<WorkspacePane> label="Workspace pane" options={workspacePanes} value={mobileTab}
-          onChange={setMobileTab} className={forceMobile ? 'block' : 'md:hidden'} />
-        {!forceMobile && <WorkspaceViewPicker<WorkspaceFocus> label="Workspace focus" options={workspaceFocusModes}
-          value={focus} onChange={setFocus} className="hidden md:block md:self-start" />}
+          <WorkspaceViewPicker<WorkspacePane> label="Workspace pane" options={workspacePanes} value={mobileTab}
+            onChange={setMobileTab} className={forceMobile ? 'block w-full' : 'md:hidden w-full'} />
+          {!forceMobile && <WorkspaceViewPicker<WorkspaceFocus> label="Workspace focus" options={workspaceFocusModes}
+            value={focus} onChange={setFocus} className="hidden md:block shrink-0" />}
+        </div>
 
         {/* Binary Search Stepper Bar */}
         {isBinarySearchLesson && (
@@ -588,8 +594,8 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
           >
             <div className={mobileTab === 'code' ? 'block' : forceMobile ? 'hidden' : 'hidden md:block'}>
             <div className="flex items-center justify-between">
-              <span className="text-label-caps font-label-caps text-on-surface-variant uppercase">
-                {isBinarySearchLesson ? 'binary_search.py' : `Code Example (${lesson.codeLanguage || 'python'})`}
+              <span className="text-xs font-medium text-on-surface-variant">
+                {isBinarySearchLesson ? 'binary_search.py' : `Code example (${lesson.codeLanguage || 'python'})`}
               </span>
               {activeCodeLine > 0 && (
                 <span className="font-mono text-xs text-primary-ink font-semibold">Line {activeCodeLine}</span>
@@ -831,14 +837,14 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                     return (
                       <div
                         key={idx}
-                        className={`flex flex-col items-center justify-center py-2.5 px-1.5 rounded-lg border transition-all ${
+                        className={`flex flex-col items-center justify-center py-2.5 px-1.5 rounded-lg border transition-[background-color,border-color,color,opacity,transform,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           isFound
                             ? 'bg-emerald-50 border-emerald-600 text-emerald-900 font-bold depth-cell-active'
                             : isMid
                             ? 'bg-secondary-fixed border-secondary text-on-secondary-fixed-variant font-semibold depth-cell-active'
                             : inRange
-                            ? 'bg-surface-container-lowest border-outline-variant text-on-surface depth-cell'
-                            : 'bg-surface-container-low border-outline-variant/40 text-on-surface-variant opacity-45'
+                            ? 'bg-surface-container-lowest border-outline-variant text-on-surface'
+                            : 'bg-surface-container-low border-outline-variant/60 text-on-surface-variant opacity-50'
                         }`}
                       >
                         <span className="font-mono text-sm font-semibold tabular-nums">{val}</span>
@@ -856,10 +862,8 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             ) : (
               <div className="space-y-4 w-full min-w-0">
                 {lesson.conceptOneSentence && (
-                  <div className="w-full min-w-0 p-3.5 rounded-xl bg-primary-fixed/40 border border-primary-fixed-dim">
-                    <div className="text-[11px] font-semibold uppercase text-primary-ink mb-0.5">
-                      Core Concept
-                    </div>
+                  <div className="w-full min-w-0 p-4 rounded-xl bg-primary-fixed/35 border border-primary-fixed-dim">
+                    <div className="text-xs font-medium text-primary-ink mb-1">Core Concept</div>
                     <p className="max-w-[65ch] w-full break-words text-sm font-medium text-on-primary-fixed">
                       {lesson.conceptOneSentence}
                     </p>

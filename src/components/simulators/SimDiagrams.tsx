@@ -152,10 +152,10 @@ export const AvlDiagram: React.FC<{ step: AvlSimStep }> = ({ step }) => {
           return (
             <React.Fragment key={n.key}>
               {n.left && childPos(n.left) && (
-                <line x1={p.x} y1={p.y} x2={childPos(n.left)!.x} y2={childPos(n.left)!.y - 20} stroke="#c3c6d7" strokeWidth="2" />
+                <line x1={p.x} y1={p.y} x2={childPos(n.left)!.x} y2={childPos(n.left)!.y - 20} stroke="#D9E2EF" strokeWidth="2" />
               )}
               {n.right && childPos(n.right) && (
-                <line x1={p.x} y1={p.y} x2={childPos(n.right)!.x} y2={childPos(n.right)!.y - 20} stroke="#c3c6d7" strokeWidth="2" />
+                <line x1={p.x} y1={p.y} x2={childPos(n.right)!.x} y2={childPos(n.right)!.y - 20} stroke="#D9E2EF" strokeWidth="2" />
               )}
             </React.Fragment>
           );
@@ -173,7 +173,7 @@ export const AvlDiagram: React.FC<{ step: AvlSimStep }> = ({ step }) => {
                 cy={p.y}
                 r="22"
                 fill={isFocus ? '#2563eb' : heavy ? '#fee2e2' : '#dbe1ff'}
-                stroke={isFocus ? '#004ac6' : heavy ? '#dc2626' : '#2563eb'}
+                stroke={isFocus ? '#1D4ED8' : heavy ? '#dc2626' : '#2563eb'}
                 strokeWidth={isFocus ? '3' : '1.5'}
               />
               <text x={p.x} y={p.y - 2} textAnchor="middle" fontSize="13" fontFamily={MONO} fontWeight="700" fill={isFocus ? '#fff' : '#191c1d'}>
@@ -244,7 +244,7 @@ export const SegmentTreeDiagram: React.FC<{ step: SegmentTreeStep }> = ({ step }
             <React.Fragment key={`e-${n.idx}`}>
               {children.map((c) => {
                 const cp = pos.get(c)!;
-                return <line key={c} x1={p.x} y1={p.y} x2={cp.x} y2={cp.y - 20} stroke="#c3c6d7" strokeWidth="2" />;
+                return <line key={c} x1={p.x} y1={p.y} x2={cp.x} y2={cp.y - 20} stroke="#D9E2EF" strokeWidth="2" />;
               })}
             </React.Fragment>
           );
@@ -264,7 +264,7 @@ export const SegmentTreeDiagram: React.FC<{ step: SegmentTreeStep }> = ({ step }
                 height="40"
                 rx="8"
                 fill={isCurrent ? '#2563eb' : inQuery ? '#dbe1ff' : '#ffffff'}
-                stroke={isCurrent ? '#004ac6' : inQuery ? '#2563eb' : '#737686'}
+                stroke={isCurrent ? '#1D4ED8' : inQuery ? '#2563eb' : '#737686'}
                 strokeWidth={isCurrent ? '2.5' : '1.5'}
               />
               <text x={p.x} y={p.y - 4} textAnchor="middle" fontSize="11" fontFamily={MONO} fontWeight="700" fill={isCurrent ? '#fff' : '#191c1d'}>

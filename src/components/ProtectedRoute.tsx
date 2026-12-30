@@ -22,7 +22,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background text-on-surface">
+      <div className="min-h-dvh flex items-center justify-center bg-background text-on-surface">
         <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-6 py-5 text-sm font-medium flex items-center gap-3 shadow-sm">
           <span className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
           <span>Verifying Firebase session...</span>
@@ -37,7 +37,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   if (requireAdmin && !isAdminClaim) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background px-4">
+      <div className="min-h-dvh flex items-center justify-center bg-background px-4">
         <div className="max-w-md w-full bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4 text-center shadow-sm">
           <span aria-hidden="true" className="material-symbols-outlined text-[40px] text-error">lock</span>
           <h1 className="font-headline-md text-headline-md text-on-surface">

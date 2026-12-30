@@ -156,11 +156,11 @@ export const StudentProfileProgressPage: React.FC = () => {
 
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 depth-card">
-            <div className="text-xs font-semibold text-on-surface-variant uppercase mb-3">Overall Mastery</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.06em] text-on-surface-variant mb-3">Overall Mastery</div>
             <ProgressRing percent={overallPct} label={`${completed} of ${totalLessons} lessons`} />
           </div>
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 depth-card">
-            <div className="text-xs font-semibold text-on-surface-variant uppercase">Quiz Accuracy</div>
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 depth-card flex flex-col">
+            <div className="text-xs font-semibold uppercase tracking-[0.06em] text-on-surface-variant">Quiz Accuracy</div>
             <div className="text-3xl font-bold text-secondary-ink mt-2 tabular-nums">
               {quizAttempted > 0 ? `${Math.round((quizCorrect / quizAttempted) * 100)}%` : '—'}
             </div>
@@ -168,8 +168,8 @@ export const StudentProfileProgressPage: React.FC = () => {
               {quizCorrect} / {quizAttempted} answered correctly
             </p>
           </div>
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 depth-card">
-            <div className="text-xs font-semibold text-on-surface-variant uppercase">Verified Problems</div>
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 depth-card flex flex-col">
+            <div className="text-xs font-semibold uppercase tracking-[0.06em] text-on-surface-variant">Verified Problems</div>
             <div className="text-3xl font-bold text-primary-ink mt-2 tabular-nums">
               {state.verifiedProblems.length}
             </div>
@@ -216,7 +216,7 @@ export const StudentProfileProgressPage: React.FC = () => {
                     </div>
                   </div>
                   <div className="h-2 rounded-full bg-surface-container overflow-hidden">
-                    <div className="h-full bg-primary-container rounded-full transition-all" style={{ width: `${stats.progressPct}%` }} />
+                    <div className="h-full bg-primary-container rounded-full transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: `${stats.progressPct}%` }} />
                   </div>
                 </div>
               );

@@ -28,7 +28,7 @@ export const AdminSidebarLayout: React.FC<AdminSidebarLayoutProps> = ({ children
   const isActive = (to: string) => location.pathname === to;
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-background text-on-background">
+    <div className="min-h-dvh flex flex-col md:flex-row bg-background text-on-background">
       {/* Mobile Header */}
       <header className="md:hidden flex items-center justify-between px-4 py-3 bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-30">
         <div className="flex items-center gap-2.5">

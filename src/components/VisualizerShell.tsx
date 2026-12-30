@@ -140,7 +140,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
 
   return (
     <div
-      className={`min-h-screen flex flex-col bg-background text-on-background ${isScrubbing ? 'is-scrubbing' : ''}`}
+      className={`min-h-dvh flex flex-col bg-background text-on-background ${isScrubbing ? 'is-scrubbing' : ''}`}
       style={{ '--speed': speed } as React.CSSProperties}
     >
       <a className="cv6-skip-link" href="#main-content">Skip to content</a>
@@ -223,7 +223,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 onClick={() => seek(Math.max(0, stepIndex - 1))}
                 disabled={stepIndex === 0}
                 aria-label="Previous Step"
-                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container disabled:opacity-40 active:scale-[0.97] transition-transform duration-100"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] p-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container disabled:opacity-40 active:scale-[0.97] transition-transform duration-100"
               >
                 <Icon name="prev"/>
               </button>
@@ -242,7 +242,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                   if (startedOnPause && !playing) return;
                   togglePlayback();
                 }}
-                className="min-w-[92px] justify-center px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary flex items-center gap-1.5 shadow-sm active:scale-[0.97] transition-transform duration-100"
+                className="min-w-[92px] min-h-[44px] justify-center px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary flex items-center gap-1.5 shadow-sm active:scale-[0.97] transition-transform duration-100"
               >
                 <Icon name={playing ? "pause" : "play"} size={16}/>
                 <span>{playing ? 'Pause' : 'Play'}</span>
@@ -252,7 +252,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 onClick={() => seek(Math.min(totalSteps - 1, stepIndex + 1))}
                 disabled={stepIndex >= totalSteps - 1}
                 aria-label="Next Step"
-                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container disabled:opacity-40 active:scale-[0.97] transition-transform duration-100"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] p-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container disabled:opacity-40 active:scale-[0.97] transition-transform duration-100"
               >
                 <Icon name="next"/>
               </button>
@@ -260,7 +260,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 type="button"
                 onClick={onReset}
                 aria-label="Reset"
-                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container active:scale-[0.97] transition-transform duration-100"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] p-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container active:scale-[0.97] transition-transform duration-100"
               >
                 <Icon name="reset"/>
               </button>
@@ -307,8 +307,8 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
           <div className="lg:col-span-5 min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col justify-between depth-card">
             <div className="min-w-0">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-label-caps font-label-caps text-on-surface-variant uppercase">
-                  Execution Trace
+                <span className="text-xs font-medium text-on-surface-variant">
+                  Execution trace
                 </span>
                 <span className="font-mono text-xs text-on-surface-variant tabular-nums">
                   Line {activeLine}
@@ -366,9 +366,8 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
           <div className="lg:col-span-7 min-w-0 viz-grid-bg border border-outline-variant rounded-xl p-5 sm:p-6 depth-card flex flex-col justify-between gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-outline-variant/60">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-label-caps font-label-caps text-secondary-ink uppercase">
-                  <span className="w-2 h-2 rounded-full bg-secondary" />
-                  Live State Canvas
+                <span className="text-xs font-medium text-secondary-ink">
+                  Live state canvas
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-semibold">
                   {modeLabel}

@@ -454,7 +454,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
                     y1={a.y}
                     x2={b.x}
                     y2={b.y}
-                    stroke={edgeActive ? '#2563eb' : '#c3c6d7'}
+                    stroke={edgeActive ? '#2563eb' : '#D9E2EF'}
                     strokeWidth={edgeActive ? '3' : '2.5'}
                     className={edgeActive ? 'cv-edge-draw' : undefined}
                   />
@@ -474,7 +474,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
                       cy={n.y}
                       r="22"
                       fill={isActive ? '#2563eb' : isVisited ? '#dbe1ff' : '#ffffff'}
-                      stroke={isActive ? '#004ac6' : isVisited ? '#2563eb' : '#737686'}
+                      stroke={isActive ? '#1D4ED8' : isVisited ? '#2563eb' : '#737686'}
                       strokeWidth={isActive ? '3' : '1.5'}
                     />
                     <text
@@ -508,7 +508,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
                         y1={n.y}
                         x2={child.x}
                         y2={child.y}
-                        stroke={edgeActive ? '#2563eb' : '#c3c6d7'}
+                        stroke={edgeActive ? '#2563eb' : '#D9E2EF'}
                         strokeWidth={edgeActive ? '2.5' : '2'}
                         className={edgeActive ? 'cv-edge-draw' : undefined}
                       />
@@ -526,7 +526,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
                         y1={n.y}
                         x2={child.x}
                         y2={child.y}
-                        stroke={edgeActive ? '#2563eb' : '#c3c6d7'}
+                        stroke={edgeActive ? '#2563eb' : '#D9E2EF'}
                         strokeWidth={edgeActive ? '2.5' : '2'}
                         className={edgeActive ? 'cv-edge-draw' : undefined}
                       />
@@ -549,7 +549,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
                       cy={n.y}
                       r="18"
                       fill={isActive ? '#2563eb' : isVisited ? '#dbe1ff' : '#ffffff'}
-                      stroke={isActive ? '#004ac6' : isVisited ? '#2563eb' : '#737686'}
+                      stroke={isActive ? '#1D4ED8' : isVisited ? '#2563eb' : '#737686'}
                       strokeWidth={isActive ? '3' : '1.5'}
                     />
                     <text

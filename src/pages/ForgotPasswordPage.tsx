@@ -36,7 +36,7 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="viz-grid-bg text-on-surface font-body-base antialiased min-h-screen flex flex-col justify-center items-center px-4 py-10">
+    <div className="viz-grid-bg text-on-surface font-body-base antialiased min-h-dvh flex flex-col justify-center items-center px-4 py-10">
       <main className="w-full max-w-[420px] flex flex-col items-center">
         <div className="w-full flex items-center justify-between gap-2 mb-6">
           <BrandLogo to="/" size="lg" />

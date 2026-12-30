@@ -51,7 +51,7 @@ describe('Ground-Truth Audit & Benchmark Regression Fixes', () => {
     'exposes accessible theme toggle with aria-pressed on %s',
     async (route) => {
       await renderRoute(route);
-      const toggleButtons = screen.getAllByRole('button', {
+      const toggleButtons = await screen.findAllByRole('button', {
         name: /Switch to (dark|light) mode/i,
       });
       expect(toggleButtons.length).toBeGreaterThan(0);

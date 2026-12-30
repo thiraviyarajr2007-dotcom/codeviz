@@ -41,13 +41,13 @@ export const StudentSidebarLayout: React.FC<StudentSidebarLayoutProps> = ({ chil
     .toUpperCase();
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-background text-on-background">
+    <div className="min-h-dvh flex flex-col md:flex-row bg-background text-on-background">
       {/* Mobile Header */}
-      <header className="md:hidden flex items-center justify-between px-4 py-3 bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-30">
+      <header className="md:hidden flex items-center justify-between px-4 py-2 bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-30">
         <BrandLogo to="/" size="sm" />
         <div className="flex items-center gap-1.5">
           <ThemeIconButton compact variant="ghost" />
-          <Link to="/notifications" className="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low" aria-label="Notifications">
+          <Link to="/notifications" className="cv-tactile relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-low" aria-label="Notifications">
             <span aria-hidden="true" className="material-symbols-outlined text-[20px]">notifications</span>
             {unreadCount > 0 && <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container" />}
           </Link>
@@ -55,7 +55,7 @@ export const StudentSidebarLayout: React.FC<StudentSidebarLayoutProps> = ({ chil
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle navigation"
-            className="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low"
+            className="cv-tactile min-w-[44px] min-h-[44px] p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low"
           >
             <span aria-hidden="true" className="material-symbols-outlined">{mobileOpen ? 'close' : 'menu'}</span>
           </button>
@@ -64,13 +64,13 @@ export const StudentSidebarLayout: React.FC<StudentSidebarLayoutProps> = ({ chil
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden bg-surface-container-lowest border-b border-outline-variant px-4 py-3 space-y-1 z-20">
+        <div className="cv-drawer-enter md:hidden bg-surface-container-lowest border-b border-outline-variant px-4 py-3 space-y-1.5 z-20">
           {navItems.map((item) => (
             <Link
               key={item.to}
               to={item.to}
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium ${
+              className={`cv-tactile flex items-center justify-between min-h-[44px] px-3 py-2.5 rounded-lg text-[15px] font-medium ${
                 isActive(item.to)
                   ? 'bg-surface-container-low text-primary-ink font-semibold'
                   : 'text-on-surface-variant hover:bg-surface-container-low'

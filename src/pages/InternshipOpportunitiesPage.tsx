@@ -159,7 +159,7 @@ export const InternshipOpportunitiesPage: React.FC = () => {
                       aria-valuemax={100}
                       className="h-2 rounded-full bg-surface-container overflow-hidden"
                     >
-                      <div className="h-full bg-primary-container rounded-full transition-all" style={{ width: `${readinessPct}%` }} />
+                      <div className="h-full bg-primary-container rounded-full transition-[width]" style={{ width: `${readinessPct}%` }} />
                     </div>
                     {courses.length > 0 && readinessPct < 100 && (
                       <Link to={`/courses/${courses[0].slug}`} className="inline-block text-xs font-semibold text-primary-ink hover:underline">

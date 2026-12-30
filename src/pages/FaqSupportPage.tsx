@@ -69,7 +69,7 @@ export const FaqSupportPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-background">
+    <div className="min-h-dvh flex flex-col bg-background text-on-background">
       <PublicNavbar />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 animate-fade-slide-in">

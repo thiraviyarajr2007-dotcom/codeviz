@@ -339,7 +339,7 @@ export const PracticeQuizPage: React.FC = () => {
                       aria-checked={isSelected}
                       disabled={Boolean(recorded)}
                       onClick={() => setPendingChoice(idx)}
-                      className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-all duration-150 flex items-center justify-between gap-3 active:scale-[0.97] ${style}`}
+                      className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-[transform,background-color,border-color,color,opacity] duration-150 flex items-center justify-between gap-3 active:scale-[0.97] ${style}`}
                     >
                       <span className="flex items-center gap-3">
                         <span className="w-6 h-6 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs font-semibold flex items-center justify-center shrink-0">

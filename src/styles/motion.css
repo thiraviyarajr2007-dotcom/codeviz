@@ -336,3 +336,49 @@
     transform: none !important;
   }
 }
+
+@keyframes cv-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cv-drawer-down {
+  from { opacity: 0; transform: translate3d(0, -8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes cv-sheet-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.cv-tactile {
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cv-tactile:active { transform: scale(0.97); }
+.cv-scrim-enter { animation: cv-scrim-in var(--dur-2) var(--ease-out) both; }
+.cv-drawer-enter { animation: cv-drawer-down var(--dur-2) var(--ease-out) both; transform-origin: top center; }
+.cv-sheet-enter { animation: cv-sheet-in var(--dur-3) var(--ease-out) both; transform-origin: center top; }
+.cv-segment-indicator { transform-origin: center; transition: transform var(--dur-2) var(--ease-out); }
+
+.is-scrubbing .cv-tactile,
+.is-scrubbing .cv-scrim-enter,
+.is-scrubbing .cv-drawer-enter,
+.is-scrubbing .cv-sheet-enter { transition: none !important; animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-scrim-enter,
+  .cv-drawer-enter,
+  .cv-sheet-enter { animation: none !important; }
+  .cv-tactile,
+  .cv-segment-indicator {
+    transition-property: opacity, color, background-color, border-color !important;
+    transition-duration: var(--dur-1) !important;
+  }
+  .cv-tactile:active { transform: none !important; }
+}

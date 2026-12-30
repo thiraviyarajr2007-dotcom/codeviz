@@ -175,7 +175,6 @@ export const LandingIntroStageRibbon: React.FC<{
 
       <div className="cv6-intro-status-row">
         <span className="cv6-intro-status-pill" aria-live="polite">
-          <span className="cv6-intro-dot" aria-hidden="true" />
           <span>{isIgniting ? 'Tracing mid -> index 4' : 'Live execution stage'}</span>
         </span>
         <button

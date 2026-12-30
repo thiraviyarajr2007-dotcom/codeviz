@@ -4,7 +4,7 @@ import { PublicNavbar } from '../components/PublicNavbar';
 
 export const FutureRevenueCheckoutPage: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-background">
+    <div className="min-h-dvh flex flex-col bg-background text-on-background">
       <PublicNavbar />
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 animate-fade-slide-in">

@@ -51,12 +51,12 @@ export const StudyStreakCard: React.FC<StudyStreakCardProps> = ({ activityDates,
       aria-label="Daily study streak"
       className={`rounded-xl border border-outline-variant bg-surface-container-lowest ${
         compact ? 'p-4' : 'p-6'
-      } space-y-3 depth-card`}
+      } space-y-4 depth-card`}
     >
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div className="text-xs font-semibold text-on-surface-variant uppercase">Daily Study Streak</div>
-          <div className="text-2xl font-bold text-primary-ink tabular-nums mt-0.5">
+          <div className="text-xs font-medium uppercase tracking-[0.06em] text-on-surface-variant">Daily Study Streak</div>
+          <div className="text-2xl font-semibold text-primary-ink tabular-nums mt-1">
             {streak} {streak === 1 ? 'day' : 'days'}
           </div>
         </div>
@@ -65,12 +65,12 @@ export const StudyStreakCard: React.FC<StudyStreakCardProps> = ({ activityDates,
         </span>
       </div>
 
-      <div className="grid grid-cols-7 gap-1.5" aria-label="Last 7 days activity">
+      <div className="grid grid-cols-7 gap-2" aria-label="Last 7 days activity">
         {days.map((day) => (
           <div
             key={day.iso}
             title={day.iso}
-            className={`rounded-lg py-2 text-center text-xs font-semibold border ${
+            className={`min-h-[40px] rounded-lg py-2 text-center text-xs font-semibold border ${
               day.active
                 ? 'bg-primary-container text-on-primary border-primary-container'
                 : 'bg-surface-container-low text-on-surface-variant border-outline-variant'

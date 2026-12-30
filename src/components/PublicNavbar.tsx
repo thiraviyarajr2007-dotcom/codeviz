@@ -41,7 +41,7 @@ export const PublicNavbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 glass-chrome border-b border-outline-variant/60">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
         <div className="flex items-center gap-4 xl:gap-8 min-w-0">
           <BrandLogo to="/" size="md" />
           <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-1 min-w-0">
@@ -76,7 +76,7 @@ export const PublicNavbar: React.FC = () => {
           <Link
             to="/notifications"
             aria-label="Notifications"
-            className="relative p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors shrink-0"
+            className="cv-tactile relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors shrink-0"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-[20px]">notifications</span>
             {unreadCount > 0 && (
@@ -126,7 +126,7 @@ export const PublicNavbar: React.FC = () => {
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-menu"
-            className="xl:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low shrink-0"
+            className="xl:hidden cv-tactile min-w-[44px] min-h-[44px] p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low shrink-0"
           >
             <span aria-hidden="true" className="material-symbols-outlined">{mobileOpen ? 'close' : 'menu'}</span>
           </button>
@@ -134,13 +134,13 @@ export const PublicNavbar: React.FC = () => {
       </div>
 
       {mobileOpen && (
-        <div id="mobile-nav-menu" className="xl:hidden border-t border-outline-variant bg-surface-container-lowest px-4 py-3 space-y-1">
+        <div id="mobile-nav-menu" className="cv-drawer-enter xl:hidden border-t border-outline-variant bg-surface-container-lowest px-4 py-3 space-y-1.5">
           {navLinks.map((item) => (
             <Link
               key={item.to}
               to={item.to}
               onClick={() => setMobileOpen(false)}
-              className={`block px-3 py-2.5 rounded-lg text-sm font-medium ${
+              className={`cv-tactile block min-h-[44px] flex items-center px-3 py-2.5 rounded-lg text-[15px] font-medium ${
                 isActive(item.to)
                   ? 'bg-primary-fixed/60 text-primary-ink font-semibold'
                   : 'text-on-surface-variant hover:bg-surface-container-low'

@@ -79,7 +79,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ de
 
 function InfoPage({ title, children }: React.PropsWithChildren<{ title: string }>) {
   return (
-    <div className="min-h-screen bg-background text-on-surface">
+    <div className="min-h-dvh bg-background text-on-surface">
       <PublicNavbar />
       <main className="mx-auto max-w-2xl px-5 py-12 space-y-5">
         <h1 className="text-3xl font-bold">{title}</h1>
@@ -151,7 +151,7 @@ function RouteFallback() {
     return <StudentSidebarLayout>{content}</StudentSidebarLayout>;
   }
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       {!auth && !cv6Shell && <PublicNavbar />}
       {cv6Shell && (
         <div aria-hidden="true" className="h-20 border-b border-outline-variant bg-surface-container-lowest px-6 flex items-center justify-between">
@@ -262,7 +262,7 @@ export const AppRoutes: React.FC = () => (
         }
       />
       <Route path="/pricing" element={
-        <div className="min-h-screen flex flex-col bg-background">
+        <div className="min-h-dvh flex flex-col bg-background">
           <PublicNavbar />
           <Suspense fallback={<RouteFallback />}>
             <FutureRevenuePlanPage />
