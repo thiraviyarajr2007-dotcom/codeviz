@@ -13,6 +13,5 @@ export const chrome: Chrome = {
     { label: 'Admin (staff only)', href: '/admin' },
   ],
   dashboard: { label: 'Dashboard', href: '/dashboard' },
-  admin: { label: 'Admin (staff only)', href: '/admin' },
   notifications: { label: 'Notifications', href: '/notifications' },
 };

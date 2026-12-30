@@ -117,16 +117,27 @@ function TermsPage() {
   );
 }
 
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname, hash]);
+  return null;
+}
+
 function RouteFallback() {
   const { pathname } = useLocation();
   const auth = ['/login', '/signup', '/forgot-password'].includes(pathname);
+  const cv6Shell = pathname === '/' || pathname.startsWith('/courses');
+  const twoCol = pathname.startsWith('/courses');
   const content = (
     <div role="status" className={auth ? 'mx-auto max-w-md px-6 py-24' : 'mx-auto max-w-6xl p-6 lg:p-10'}>
       <span className="sr-only">Loading workspace...</span>
       <div aria-hidden="true" className="space-y-6 motion-safe:animate-pulse">
         <div className="h-8 w-2/5 rounded-lg bg-surface-container-high" />
         <div className="h-4 w-3/4 rounded bg-surface-container-high" />
-        <div className={auth ? 'space-y-4' : 'grid gap-5 md:grid-cols-3'}>
+        <div className={auth ? 'space-y-4' : twoCol ? 'grid gap-5 md:grid-cols-2' : 'grid gap-5 md:grid-cols-3'}>
           {[1, 2, 3].map(i => (
             <div key={i} className={auth ? 'h-12 rounded-lg bg-surface-container' : 'h-48 rounded-xl bg-surface-container'} />
           ))}
@@ -141,7 +152,13 @@ function RouteFallback() {
   }
   return (
     <div className="min-h-screen bg-background">
-      {!auth && <PublicNavbar />}
+      {!auth && !cv6Shell && <PublicNavbar />}
+      {cv6Shell && (
+        <div aria-hidden="true" className="h-20 border-b border-outline-variant bg-surface-container-lowest px-6 flex items-center justify-between">
+          <div className="h-7 w-32 rounded bg-surface-container-high motion-safe:animate-pulse" />
+          <div className="h-8 w-44 rounded bg-surface-container-high motion-safe:animate-pulse" />
+        </div>
+      )}
       {content}
     </div>
   );
@@ -278,6 +295,7 @@ export const App: React.FC = () => {
     <ThemeProvider>
       <AppProvider>
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <ScrollToTop />
           <CommandPaletteHost />
           <PageBoundary><AppRoutes /></PageBoundary>
         </BrowserRouter>

@@ -17,6 +17,21 @@ export interface LiveTraceStep {
   note: string;
 }
 
+/**
+ * Filter Python tracer internal keys, dunder attributes, and builtins
+ * so learner variable panels only display user-defined variables.
+ */
+export function filterTraceLocals(locals: Record<string, string>): Record<string, string> {
+  const clean: Record<string, string> = {};
+  for (const [key, val] of Object.entries(locals)) {
+    if (key === '__builtins__' || key.startsWith('__') || key.startsWith('_cv_')) {
+      continue;
+    }
+    clean[key] = val;
+  }
+  return clean;
+}
+
 export interface PythonTraceResult {
   ok: boolean;
   steps: LiveTraceStep[];
@@ -81,7 +96,13 @@ def _cv_trace(frame, event, arg):
         state = {}
         list_groups = {}
         for k, v in frame.f_locals.items():
-            if k.startswith("__cv_"):
+            if (
+                k == "__builtins__"
+                or k.startswith("__")
+                or k.startswith("_cv_")
+                or callable(v)
+                or isinstance(v, type(sys))
+            ):
                 continue
             state[k] = _cv_fmt(v)
             if isinstance(v, list):

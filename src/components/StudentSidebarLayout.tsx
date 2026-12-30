@@ -2,13 +2,17 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { useAppState } from '../state/AppContext';
+import { useOptionalTheme } from '../state/ThemeContext';
 
 interface StudentSidebarLayoutProps {
   children: React.ReactNode;
 }
 
 export const StudentSidebarLayout: React.FC<StudentSidebarLayoutProps> = ({ children }) => {
-  const { state, isFirebaseConfigured } = useAppState();
+  const { state, isFirebaseConfigured, isAdminClaim } = useAppState();
+  const themeCtx = useOptionalTheme();
+  const isDark = themeCtx ? themeCtx.resolvedTheme === 'dark' : false;
+  const showAdminLink = state.user.role === 'admin' || isAdminClaim;
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -85,9 +89,11 @@ export const StudentSidebarLayout: React.FC<StudentSidebarLayoutProps> = ({ chil
             <Link to="/courses" onClick={() => setMobileOpen(false)} className="flex-1 text-center px-3 py-2 rounded-lg border border-outline-variant text-xs font-medium">
               All Courses
             </Link>
-            <Link to="/admin" onClick={() => setMobileOpen(false)} className="flex-1 text-center px-3 py-2 rounded-lg border border-outline-variant text-xs font-medium">
-              Admin (staff only)
-            </Link>
+            {showAdminLink && (
+              <Link to="/admin" onClick={() => setMobileOpen(false)} className="flex-1 text-center px-3 py-2 rounded-lg border border-outline-variant text-xs font-medium">
+                Admin (staff only)
+              </Link>
+            )}
           </div>
         </div>
       )}
@@ -95,11 +101,17 @@ export const StudentSidebarLayout: React.FC<StudentSidebarLayoutProps> = ({ chil
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:fixed md:inset-y-0 md:left-0 z-30 w-64 bg-surface-container-lowest border-r border-outline-variant flex-col justify-between px-4 py-6">
         <div className="space-y-6 overflow-y-auto">
-          <div className="px-2">
+          <div className="px-2 space-y-2">
             <BrandLogo to="/" size="md" />
-            <div className="font-caption-sm text-caption-sm text-on-surface-variant mt-1">
+            <div className="font-caption-sm text-caption-sm text-on-surface-variant">
               {isFirebaseConfigured ? 'Student Workspace (Account)' : 'Student Workspace (Local Demo)'}
             </div>
+            <Link
+              to="/courses"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary-ink hover:underline"
+            >
+              ← All Courses
+            </Link>
           </div>
 
           <nav aria-label="Student Navigation" className="space-y-1">
@@ -152,17 +164,35 @@ export const StudentSidebarLayout: React.FC<StudentSidebarLayoutProps> = ({ chil
                 Inactive
               </span>
             </Link>
-            <Link
-              to="/admin"
-              className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
-            >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-              <span>Admin (staff only)</span>
-            </Link>
+            {showAdminLink && (
+              <Link
+                to="/admin"
+                className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
+              >
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+                <span>Admin (staff only)</span>
+              </Link>
+            )}
           </div>
         </div>
 
-        <div className="pt-4 border-t border-outline-variant">
+        <div className="pt-4 border-t border-outline-variant space-y-2">
+          {themeCtx && (
+            <button
+              type="button"
+              onClick={() => themeCtx.setTheme(isDark ? 'light' : 'dark')}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-pressed={isDark}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low transition-colors"
+            >
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+                  {isDark ? 'light_mode' : 'dark_mode'}
+                </span>
+                <span>{isDark ? 'Light mode' : 'Dark mode'}</span>
+              </span>
+            </button>
+          )}
           <Link
             to="/profile"
             className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-surface-container-low transition-colors"

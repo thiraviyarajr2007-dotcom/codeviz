@@ -289,6 +289,7 @@ interface AppContextValue {
   toggleFeatureFlag: (id: string) => void;
   updateCoursePricingTier: (id: string, tier: CoursePricingItem['accessTier']) => void;
   importProgressData: (rawJson: string) => { ok: boolean; error?: string };
+  startFreshDemo: () => void;
   resetDemoState: () => void;
 }
 
@@ -806,6 +807,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const startFreshDemo = () => {
+    if (isFirebaseConfigured) return;
+    setState((prev) => ({
+      ...prev,
+      completedLessons: [],
+      completedProblems: [],
+      verifiedProblems: [],
+      activityDates: [],
+      quizAnswers: {},
+      applications: [],
+    }));
+  };
+
   const resetDemoState = () => {
     if (isFirebaseConfigured) return;
     setState(DEFAULT_STATE);
@@ -849,6 +863,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toggleFeatureFlag,
         updateCoursePricingTier,
         importProgressData,
+        startFreshDemo,
         resetDemoState,
       }}
     >

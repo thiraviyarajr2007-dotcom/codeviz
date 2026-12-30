@@ -15,8 +15,8 @@ export const PYTHON_PROBLEMS_PART1: CodingProblem[] = [
     outputDescription: 'Print "CodeViz Python" on line 1 and "Step-by-Step" on line 2.',
     constraints: ['Use two separate print() calls', 'Include a one-line comment explaining the output'],
     samples: [
-      { input: '(none)', output: 'CodeViz Python\nStep-by-Step', explanation: 'First print outputs line 1; second print outputs line 2.' },
-      { input: '(none)', output: 'CodeViz Python\nStep-by-Step', explanation: 'Output is deterministic regardless of environment.' },
+      { input: '(none)', output: 'CodeViz Python\nStep-by-Step', explanation: 'First print() outputs line 1; second print() ends line 1 with a newline and outputs line 2.' },
+      { input: '(none, comments skipped)', output: 'CodeViz Python\nStep-by-Step', explanation: 'Any # comment line is ignored at runtime, leaving the same two printed lines.' },
     ],
     starterCode: '# Print the two-line workshop banner\nprint("")\nprint("")\n',
     hints: ['Each print() call automatically ends with a newline.', 'Comments start with # and are ignored by Python.'],

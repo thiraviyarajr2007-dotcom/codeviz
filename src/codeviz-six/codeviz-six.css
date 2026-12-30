@@ -218,3 +218,7 @@
 
 .cv6 input[type="checkbox"]{background-color:var(--cv6-surface);border-color:var(--cv6-line);accent-color:var(--cv6-blue)}
 .cv6 .cv6-lesson-row input[type=checkbox]{width:28px;height:28px;min-width:28px;min-height:28px}
+.cv6 .cv6-kpi{flex-wrap:wrap}
+.cv6 .cv6-kpi>div{flex:1 1 130px;min-width:0}
+.cv6 .cv6-kpi small{line-height:1.35;white-space:normal}
+.cv6 .cv6-kpi .cv6-button{flex-shrink:0;white-space:nowrap}

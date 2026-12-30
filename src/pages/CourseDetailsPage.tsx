@@ -1,5 +1,5 @@
-﻿import React from 'react';
-import { useParams } from 'react-router-dom';
+import React from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { PythonOverview, type DiagramKind, type SectionSummary } from '../codeviz-six/CodeVizViews';
 import { chrome, makeCourses } from '../codeviz-six/adapters';
 import { COURSES, formatMinutes, getContinueLesson } from '../data/catalog';
@@ -10,7 +10,7 @@ const diagrams: DiagramKind[] = ['python','decision','python','search','function
 
 export const CourseDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { state, toggleBookmarkCourse, toggleLessonComplete } = useAppState();
+  const { state, toggleBookmarkCourse, toggleLessonComplete, isFirebaseConfigured } = useAppState();
   if (slug !== 'python') return <LegacyCourseDetailsPage />;
   const source = COURSES.find(course => course.slug === 'python')!;
   const next = getContinueLesson(source, state.completedLessons);
@@ -43,7 +43,17 @@ export const CourseDetailsPage: React.FC = () => {
       }),
     };
   });
-  return <PythonOverview chrome={chrome} course={course} sections={sections}
+  const demoBanner = !isFirebaseConfigured ? (
+    <div className="mb-4 px-4 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant flex flex-wrap items-center justify-between gap-2">
+      <span>
+        <strong className="text-on-surface">Guest Demo Mode:</strong> Progress saves locally in this browser for {state.user.name}.
+      </span>
+      <Link to="/profile" className="font-semibold text-primary-ink hover:underline">
+        Profile &amp; Backup →
+      </Link>
+    </div>
+  ) : undefined;
+  return <PythonOverview chrome={chrome} course={course} sections={sections} demoBanner={demoBanner}
     prerequisites={<ul>{source.prerequisites.map(item => <li key={item}>{item}</li>)}</ul>}
     outcomes={<ul>{source.learningOutcomes.map(item => <li key={item}>{item}</li>)}</ul>}
     quiz={{ label: 'Course Practice Quiz →', href: '/practice?course=python' }} />;

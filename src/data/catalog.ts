@@ -160,6 +160,7 @@ function splitDsaTrack(
     slug,
     title,
     subtitle,
+    visualizerRoute: slug === 'dsa' ? '/visualize/bubble-sort' : '/visualize/binary-trees-graph-traversal',
     description: slug === 'dsa'
       ? 'Build algorithmic foundations and master arrays, searching, sorting, stacks, queues, linked lists, and efficient sequence patterns through visual traces and applied practice.'
       : 'Explore trees and graphs from traversal fundamentals through balanced search trees, connectivity, range-query structures, and advanced integration projects.' ,

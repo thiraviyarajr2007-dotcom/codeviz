@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PublicNavbar } from '../components/PublicNavbar';
 import { TopicVisual } from '../components/TopicVisual';
@@ -16,7 +16,7 @@ import { useAppState } from '../state/AppContext';
 export const LegacyCourseDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const course = COURSES.find((c) => c.slug === slug) ?? COURSES[0];
-  const { state, enrollCourse, toggleLessonComplete } = useAppState();
+  const { state, enrollCourse, toggleLessonComplete, isFirebaseConfigured } = useAppState();
   const firstCard = course.sections?.length
     ? course.sections[0].id + '/' + course.sections[0].moduleIds[0]
     : course.modules[0]?.id ?? '';
@@ -61,7 +61,7 @@ export const LegacyCourseDetailsPage: React.FC = () => {
     );
   };
 
-  const renderModuleCard = (mod: CourseModule) => {
+  const renderModuleCard = (mod: CourseModule, focusTitle?: string) => {
     const key = mod.sectionId ? mod.sectionId + '/' + mod.id : mod.id;
     const isOpen = openModuleIds.includes(key);
     const modMinutes = mod.lessons.reduce((s, l) => s + l.durationMinutes, 0);
@@ -71,7 +71,7 @@ export const LegacyCourseDetailsPage: React.FC = () => {
 
     return (
       <div
-        key={mod.id}
+        key={key}
         className="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden depth-card"
       >
         <button
@@ -81,7 +81,9 @@ export const LegacyCourseDetailsPage: React.FC = () => {
           className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors gap-4"
         >
           <div>
-            <h3 className="font-title-sm text-title-sm text-on-surface">{mod.title}</h3>
+            <h3 className="font-title-sm text-title-sm text-on-surface">
+              {focusTitle ? `${focusTitle} (${mod.title})` : mod.title}
+            </h3>
             <p className="text-xs text-on-surface-variant mt-0.5">{mod.objective}</p>
             <p className="text-xs text-on-surface-variant mt-1 tabular-nums">
               {mod.lessons.length} {mod.lessons.length === 1 ? 'lesson' : 'lessons'}
@@ -177,6 +179,16 @@ export const LegacyCourseDetailsPage: React.FC = () => {
       <PublicNavbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-fade-slide-in">
+        {!isFirebaseConfigured && (
+          <div className="px-4 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong className="text-on-surface">Guest Demo Mode:</strong> Exploring as {state.user.name} — progress saves locally in this browser.
+            </span>
+            <Link to="/profile" className="font-semibold text-primary-ink hover:underline">
+              Profile &amp; Backup →
+            </Link>
+          </div>
+        )}
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-on-surface-variant">
           <Link to="/" className="hover:text-on-surface">Home</Link>
@@ -188,7 +200,7 @@ export const LegacyCourseDetailsPage: React.FC = () => {
 
         {/* Course Visual Header */}
         <div className="relative overflow-hidden bg-surface-container-lowest border border-outline-variant rounded-xl p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start depth-card">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-35">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.08] hidden sm:block">
             <TrackHeroBanner slug={course.slug} />
           </div>
           <div className="relative z-10 lg:col-span-7 space-y-3">
@@ -209,7 +221,7 @@ export const LegacyCourseDetailsPage: React.FC = () => {
               </p>
             )}
             <div className="flex flex-wrap gap-3 text-xs text-on-surface-variant pt-1">
-              <span>{overview ? `~${overview.estimatedHours}h` : stats.formattedDuration}</span>
+              <span>{stats.formattedDuration}</span>
               <span>•</span>
               <span>
                 {stats.sectionCount > 0 ? `${stats.sectionCount} sections • ` : ''}
@@ -308,13 +320,20 @@ export const LegacyCourseDetailsPage: React.FC = () => {
                         {secModules.length} modules • {secProblemCount} problems
                       </span>
                     </div>
-                    <div className="space-y-3">{secModules.map(renderModuleCard)}</div>
+                    <div className="space-y-3">
+                      {secModules.map((m) => {
+                        const orig = course.modules.find((om) => om.id === m.id);
+                        const isSubset = Boolean(orig && m.lessons.length < orig.lessons.length);
+                        const secFocus = isSubset ? sec.title.replace(/^Section\s+\d+\s*[—–-]\s*/, '') : undefined;
+                        return renderModuleCard(m, secFocus);
+                      })}
+                    </div>
                   </div>
                 );
               })}
             </div>
           ) : (
-            <div className="space-y-3">{course.modules.map(renderModuleCard)}</div>
+            <div className="space-y-3">{course.modules.map((m) => renderModuleCard(m))}</div>
           )}
         </section>
       </main>

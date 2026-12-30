@@ -6,7 +6,7 @@ import { PYTHON_PROBLEMS } from './python/pythonProblems';
 export const PYTHON_COURSE: CourseInfo = {
   slug: 'python',
   title: 'Python Programming',
-  subtitle: '8-Section Visual Path: Fundamentals to OOP, Recursion & Capstone',
+  subtitle: '11-Section Visual Path: Fundamentals to OOP, Generators & Capstone',
   category: 'Python',
   level: 'Beginner',
   prerequisites: ['No prior programming required', 'Basic comfort reading arithmetic expressions'],
@@ -14,13 +14,13 @@ export const PYTHON_COURSE: CourseInfo = {
     'Trace Python execution, variable bindings, operators, conditionals, and loops visually',
     'Manipulate lists, tuples, sets, dictionaries, and comprehensions accurately',
     'Write modular functions, handle exceptions, and understand classes, objects, and inheritance',
-    'Apply recursion, binary search, bubble sort, debugging assertions, and project structuring',
+    'Apply recursion, sorting, generators, decorators, and project structuring',
   ],
   visualizerRoute: '/visualize/python-tracing',
   accentColor: 'primary',
   icon: 'terminal',
   description:
-    'A complete 8-section, 25-module visual Python curriculum with 40 original coding problems. Step through execution traces, memory bindings, loops, and object state.',
+    'A complete 11-section, 28-module visual Python curriculum with hands-on coding problems. Step through execution traces, memory bindings, loops, and object state.',
   sections: [
     ...PYTHON_SECTIONS_1_TO_4,
     ...PYTHON_SECTIONS_5_TO_8,

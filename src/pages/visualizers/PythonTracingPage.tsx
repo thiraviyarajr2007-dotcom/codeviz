@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { VisualizerShell } from '../../components/VisualizerShell';
+import { CodeEditor } from '../../components/CodeEditor';
 import { PYTHON_EXAMPLES } from '../../data/courses/python/traceExamples';
 import { tracePythonCode, type LiveTraceStep } from '../../lib/pythonTracer';
 
@@ -154,13 +155,13 @@ export const PythonTracingPage: React.FC = () => {
                         : 'Ready'}
               </span>
             </div>
-            <textarea
+            <CodeEditor
               id="custom-python-trace-editor"
-              rows={5}
+              rows={6}
               value={customCode}
-              onChange={(e) => setCustomCode(e.target.value)}
-              spellCheck={false}
-              className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-xs p-3"
+              onChange={setCustomCode}
+              ariaLabel="Your Python Code (max 80 trace steps)"
+              language="python"
             />
             <div className="flex flex-wrap items-center gap-2">
               <button

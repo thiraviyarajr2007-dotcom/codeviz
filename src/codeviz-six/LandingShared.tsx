@@ -33,7 +33,7 @@ export type Lab = { title: string; subtitle: string; diagram: DiagramKind; actio
 
 export type NavItem = Action & { icon?: string; active?: boolean; count?: number; note?: string };
 
-export type Chrome = { logo: string; home: string; nav: NavItem[]; footer: Action[]; dashboard: Action; admin: Action; notifications?: Action; courseMenu?: ReactNode };
+export type Chrome = { logo: string; home: string; nav: NavItem[]; footer: Action[]; dashboard: Action; admin?: Action; notifications?: Action; courseMenu?: ReactNode };
 
 const icons: Record<string,string[]> = {
 
@@ -89,7 +89,7 @@ export function Cv6ThemeButton({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function Header({chrome,active}:{chrome:Chrome;active?:string}){return <header className="cv6-header"><a className="cv6-skip-link" href="#main-content">Skip to content</a><Logo chrome={chrome}/><nav aria-label="Main navigation" className="cv6-nav">{chrome.nav.map(n=> <React.Fragment key={n.label}>{n.label==='Courses'&&chrome.courseMenu?chrome.courseMenu:<Button action={n} kind={n.label===active?'outline':'quiet'} current={n.label===active}/>}</React.Fragment>)}</nav><div className="cv6-header-actions"><button type="button" onClick={openCommandPalette} aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)" className="cv6-icon-button"><Icon name="search" size={16}/></button><Cv6ThemeButton compact/>{chrome.notifications&&<Button action={chrome.notifications} kind="quiet" icon="bell"/>}<Button action={chrome.dashboard} kind="primary"/><Button action={chrome.admin} kind="outline"/></div></header>}
+export function Header({chrome,active}:{chrome:Chrome;active?:string}){return <header className="cv6-header"><a className="cv6-skip-link" href="#main-content">Skip to content</a><Logo chrome={chrome}/><nav aria-label="Main navigation" className="cv6-nav">{chrome.nav.map(n=> <React.Fragment key={n.label}>{n.label==='Courses'&&chrome.courseMenu?chrome.courseMenu:<Button action={n} kind={n.label===active?'outline':'quiet'} current={n.label===active}/>}</React.Fragment>)}</nav><div className="cv6-header-actions"><button type="button" onClick={openCommandPalette} aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)" className="cv6-icon-button"><Icon name="search" size={16}/></button><Cv6ThemeButton compact/>{chrome.notifications&&<Button action={chrome.notifications} kind="quiet" icon="bell"/>}<Button action={chrome.dashboard} kind="primary"/>{chrome.admin&&<Button action={chrome.admin} kind="outline"/>}</div></header>}
 
 export function Footer({chrome}:{chrome:Chrome}){return <footer className="cv6-footer"><Logo chrome={chrome}/><nav aria-label="Footer">{chrome.footer.map(a=><Button key={a.label} action={a} kind="quiet"/>)}</nav></footer>}
 

@@ -6,7 +6,8 @@ import { useAppState } from '../state/AppContext';
 import { useOptionalTheme } from '../state/ThemeContext';
 
 export const PublicNavbar: React.FC = () => {
-  const { state } = useAppState();
+  const { state, isAdminClaim } = useAppState();
+  const showAdminLink = state.user.role === 'admin' || isAdminClaim;
   const themeCtx = useOptionalTheme();
   const [fallbackDark, setFallbackDark] = useState(
     () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark'
@@ -117,12 +118,14 @@ export const PublicNavbar: React.FC = () => {
                 <span aria-hidden="true" className="material-symbols-outlined text-[18px]">dashboard</span>
                 <span>Dashboard</span>
               </Link>
-              <Link
-                to="/admin"
-                className="hidden xl:inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant text-sm font-medium whitespace-nowrap hover:bg-surface-container-low transition-colors"
-              >
-                Admin (staff only)
-              </Link>
+              {showAdminLink && (
+                <Link
+                  to="/admin"
+                  className="hidden xl:inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant text-sm font-medium whitespace-nowrap hover:bg-surface-container-low transition-colors"
+                >
+                  Admin (staff only)
+                </Link>
+              )}
             </>
           ) : (
             <>
@@ -186,7 +189,7 @@ export const PublicNavbar: React.FC = () => {
             >
               {state.user.signedIn ? 'Profile' : 'Log in'}
             </Link>
-            {state.user.signedIn && (
+            {state.user.signedIn && showAdminLink && (
               <Link
                 to="/admin"
                 onClick={() => setMobileOpen(false)}

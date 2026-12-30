@@ -1,4 +1,5 @@
 import { useScratchpad } from '../lib/useScratchpad';
+import { CodeEditor } from '../components/CodeEditor';
 import { PythonCodeRunnerPanel } from '../components/PythonCodeRunnerPanel';
 import { SqlCodeRunnerPanel } from '../components/SqlCodeRunnerPanel';
 import { Icon } from '../codeviz-six/CodeVizViews';
@@ -139,14 +140,15 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
   const [showWalkthrough, setShowWalkthrough] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
 
+  const savedCheck = state.quizAnswers[`checkpoint-${lesson.id}`];
+
   useEffect(() => {
     const sharedStep = Number(searchParams.get('step') ?? 0);
     setStepIdx(Number.isInteger(sharedStep) && sharedStep >= 0 ? Math.min(sharedStep, 200) : 0);
     setSimIdx(0);
     setSimPlaying(false);
-    const savedCheck = state.quizAnswers[`checkpoint-${lesson.id}`];
-    setQcChoice(savedCheck?.selectedIndex ?? null);
-    setQcChecked(Boolean(savedCheck));
+    setQcChoice(null);
+    setQcChecked(false);
     setActiveProbIdx(0);
     setDetailTab('walkthrough');
     setShowHint(false);
@@ -326,9 +328,20 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
         id="main-content"
         tabIndex={-1}
         className={`flex-1 w-full mx-auto px-4 py-5 space-y-5 ${
-          forceMobile ? 'max-w-[440px]' : 'max-w-[1440px] sm:px-6'
+          forceMobile ? 'max-w-3xl sm:px-6' : 'max-w-[1440px] sm:px-6'
         }`}
       >
+        {forceMobile && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-xs">
+            <span className="font-semibold text-primary-ink">Focused Single-Column View</span>
+            <Link
+              to={`/workspace?course=${course.slug}&lesson=${lesson.id}`}
+              className="font-semibold text-on-surface hover:underline"
+            >
+              Switch to Split Desktop View →
+            </Link>
+          </div>
+        )}
         {/* Lesson Context & Previous/Next Navigation Bar */}
         <div className="bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 depth-card">
           <div className="space-y-0.5 min-w-0">
@@ -602,6 +615,21 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
 
                 {detailTab === 'check' && lesson.quickCheck && (
                   <div className="border border-outline-variant rounded-xl p-3.5 space-y-3">
+                    {savedCheck && !qcChecked && (
+                      <div className="text-[11px] text-on-surface-variant flex flex-wrap items-center justify-between gap-2 bg-surface-container-low px-2.5 py-1.5 rounded-lg">
+                        <span>Previously answered in Practice — pick an option to test recall.</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQcChoice(savedCheck.selectedIndex);
+                            setQcChecked(true);
+                          }}
+                          className="font-semibold text-primary-ink underline"
+                        >
+                          Show saved answer
+                        </button>
+                      </div>
+                    )}
                     <p className="text-xs sm:text-sm font-medium text-on-surface">{lesson.quickCheck.prompt}</p>
                     <div className="space-y-1.5" role="radiogroup" aria-label="Lesson quick check">
                       {lesson.quickCheck.options.map((opt, idx) => (
@@ -633,6 +661,18 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                       >
                         Check Quick Answer
                       </button>
+                      {qcChecked && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQcChoice(null);
+                            setQcChecked(false);
+                          }}
+                          className="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+                        >
+                          Try Again
+                        </button>
+                      )}
                       {qcChecked && qcChoice !== null && (
                         <span
                           className={`text-xs font-semibold ${
@@ -833,9 +873,15 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                     <div className="space-y-2">
                       <div className="text-xs font-semibold uppercase text-on-surface-variant">Samples</div>
                       {activeProblem.samples.map((s, idx) => (
-                        <div key={idx} className="p-3 rounded-lg bg-surface-container-low border border-outline-variant text-xs font-mono space-y-1">
-                          <div><strong>Input:</strong> {s.input}</div>
-                          <div><strong>Output:</strong> {s.output}</div>
+                        <div key={idx} className="p-3 rounded-lg bg-surface-container-low border border-outline-variant text-xs font-mono space-y-1.5">
+                          <div>
+                            <strong className="font-sans">Input:</strong>
+                            <pre className="whitespace-pre-wrap break-words mt-0.5 font-mono text-xs">{s.input}</pre>
+                          </div>
+                          <div>
+                            <strong className="font-sans">Output:</strong>
+                            <pre className="whitespace-pre-wrap break-words mt-0.5 font-mono text-xs">{s.output}</pre>
+                          </div>
                           <div className="font-sans text-on-surface-variant">{s.explanation}</div>
                         </div>
                       ))}
@@ -865,15 +911,19 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                     </div>
                     {pad.undo && <button type="button" className="text-sm underline" onClick={pad.undo}>Undo reset</button>}
                     {pad.failed && <p role="alert">Draft storage unavailable. Copy your work before leaving.</p>}
-                    <textarea
+                    <CodeEditor
                       id="problem-editor"
-                      rows={6}
+                      rows={7}
                       value={pad.value}
-                      autoCapitalize="off"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      onChange={(e) => pad.change(e.target.value)}
-                      className="w-full font-mono text-xs p-3 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface"
+                      ariaLabel="Code scratchpad editor"
+                      language={
+                        course.slug === 'python' || lesson.codeLanguage === 'python'
+                          ? 'python'
+                          : course.slug === 'sql-postgresql' || lesson.codeLanguage === 'sql'
+                            ? 'sql'
+                            : 'c'
+                      }
+                      onChange={pad.change}
                     />
 
                     {(course.slug === 'python' || lesson.codeLanguage === 'python') && (

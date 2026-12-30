@@ -64,10 +64,11 @@ const AliasingLesson = () => {
   const [practiceIndex,setPracticeIndex] = useState(0);
   const [choice,setChoice] = useState<number|null>(null);
   const [checked,setChecked] = useState(false);
+  const savedQuickCheck = state.quizAnswers[`checkpoint-${lesson.id}`];
   useEffect(() => {
-    const saved = state.quizAnswers[`checkpoint-${lesson.id}`];
-    if (saved) { setChoice(saved.selectedIndex); setChecked(true); }
-  }, [state.quizAnswers, lesson.id]);
+    setChoice(null);
+    setChecked(false);
+  }, [lesson.id]);
   const activeProblem = problems[practiceIndex];
   const key = activeProblem ? `codeviz_draft_${isFirebaseConfigured?`account:${state.user.uid??'guest'}:`:''}${activeProblem.id}` : '';
   const pad = useScratchpad(key, activeProblem?.starterCode);
@@ -77,7 +78,7 @@ const AliasingLesson = () => {
     const target = COURSES.flatMap(item => getOrderedCourseLessons(item)).find(item => item.id === lessonId);
     if (target?.route) navigate(target.route);
   };
-  const quickCheck = lesson.quickCheck && <div><p>{lesson.quickCheck.prompt}</p>{lesson.quickCheck.options.map((option,index)=><label key={option}><input type="radio" name="py-3-check" checked={choice===index} onChange={()=>{setChoice(index);setChecked(false)}}/>{option}</label>)}<button type="button" disabled={choice===null} onClick={()=>{if(choice===null)return;recordQuizAnswer(`checkpoint-${lesson.id}`,choice,choice===lesson.quickCheck?.correctIndex);setChecked(true)}}>Check Answer</button>{checked&&<p role="status">{choice===lesson.quickCheck.correctIndex?'Correct.':'Try again.'} {lesson.quickCheck.explanation}</p>}</div>;
+  const quickCheck = lesson.quickCheck && <div><p>{lesson.quickCheck.prompt}</p>{savedQuickCheck && !checked && <p className="text-xs text-on-surface-variant mb-2">Previously answered in Practice — test your recall or <button type="button" className="underline text-primary-ink font-medium" onClick={() => { setChoice(savedQuickCheck.selectedIndex); setChecked(true); }}>show saved answer</button>.</p>}{lesson.quickCheck.options.map((option,index)=><label key={option}><input type="radio" name="py-3-check" checked={choice===index} onChange={()=>{setChoice(index);setChecked(false)}}/>{option}</label>)}<div className="flex flex-wrap items-center gap-2"><button type="button" disabled={choice===null} onClick={()=>{if(choice===null)return;recordQuizAnswer(`checkpoint-${lesson.id}`,choice,choice===lesson.quickCheck?.correctIndex);setChecked(true)}}>Check Answer</button>{checked && <button type="button" onClick={() => { setChoice(null); setChecked(false); }}>Try Again</button>}</div>{checked&&<p role="status">{choice===lesson.quickCheck.correctIndex?'Correct.':'Try again.'} {lesson.quickCheck.explanation}</p>}</div>;
   const walkthrough = lesson.walkthroughSteps?.length ? (
     <div className="max-w-[65ch] space-y-2">
       <ol className="list-decimal pl-5">

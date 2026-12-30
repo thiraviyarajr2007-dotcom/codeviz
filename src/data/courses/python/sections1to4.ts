@@ -82,10 +82,10 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           explanation: 'Text literals must be wrapped in quotes, otherwise Python looks for a variable named CodeViz.',
         },
         quickCheck: {
-          prompt: 'Which line does Python ignore when running a script?',
-          options: ['print("Hi")', '# Print greeting', 'x = 5'],
+          prompt: 'Which line does Python ignore when running the greeting script above?',
+          options: ['print("CodeViz Python")', '# Greeting script', 'print("Step-by-Step")'],
           correctIndex: 1,
-          explanation: 'Lines starting with # are comments for humans and are skipped.',
+          explanation: 'Line 1 (# Greeting script) starts with #, so Python treats it as a comment for humans and skips it.',
         },
         problemIds: ['py-p01', 'py-p02'],
         simulationNote: 'Curated step-by-step simulation (not an arbitrary Python runner).',
