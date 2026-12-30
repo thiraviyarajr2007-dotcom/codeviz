@@ -50,30 +50,36 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
   const [status, setStatus] = useState<SqlRunStatus>('idle');
   const [result, setResult] = useState<SqlRunResult | null>(null);
   const [verifyFeedback, setVerifyFeedback] = useState<{ passed: boolean; message: string } | null>(null);
+  const [lastEvaluatedSql, setLastEvaluatedSql] = useState<string | null>(null);
   const [showSchema, setShowSchema] = useState(false);
 
   const isBusy = status === 'loading' || status === 'running';
+  const isStale = lastEvaluatedSql !== null && sql !== lastEvaluatedSql && !isBusy && Boolean(result || verifyFeedback);
   const canVerify = isStandardRunnableSql(referenceSolution);
 
   const handleRun = async () => {
     if (isBusy) return;
+    const submittedSql = sql;
     setVerifyFeedback(null);
     setStatus('loading');
-    const res = await runner(sql, {
+    const res = await runner(submittedSql, {
       onStatusChange: (next) => setStatus(next),
     });
     setResult(res);
+    setLastEvaluatedSql(submittedSql);
     setStatus(res.status);
   };
 
   const handleVerifyQuery = async () => {
     if (isBusy || !referenceSolution || !canVerify) return;
+    const submittedSql = sql;
     setVerifyFeedback(null);
     setStatus('loading');
 
     await resetter({ onStatusChange: (next) => setStatus(next) });
-    const userRes = await runner(sql, { onStatusChange: (next) => setStatus(next) });
+    const userRes = await runner(submittedSql, { onStatusChange: (next) => setStatus(next) });
     setResult(userRes);
+    setLastEvaluatedSql(submittedSql);
 
     if (userRes.status !== 'success') {
       setStatus(userRes.status);
@@ -114,6 +120,7 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
   const handleResetDb = async () => {
     if (isBusy) return;
     setVerifyFeedback(null);
+    setLastEvaluatedSql(null);
     setStatus('loading');
     const res = await resetter({
       onStatusChange: (next) => setStatus(next),
@@ -130,6 +137,7 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
   const handleClear = () => {
     setResult(null);
     setVerifyFeedback(null);
+    setLastEvaluatedSql(null);
     setStatus('idle');
   };
 
@@ -236,6 +244,14 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {isStale && (
+            <span
+              role="status"
+              className="px-2.5 py-1 rounded-full border border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-200 text-[11px] font-semibold"
+            >
+              Code changed — run or verify again
+            </span>
+          )}
           {isVerified && (
             <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
               Verified Passed
@@ -254,7 +270,9 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
       {verifyFeedback && (
         <div
           role={verifyFeedback.passed ? 'status' : 'alert'}
-          className={`rounded-lg border p-3 text-xs font-semibold ${
+          className={`rounded-lg border p-3 text-xs font-semibold transition-opacity ${
+            isStale ? 'opacity-70 ' : ''
+          }${
             verifyFeedback.passed
               ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200'
               : 'border-error/30 bg-error-container/80 text-on-error-container'
@@ -281,7 +299,7 @@ export const SqlCodeRunnerPanel: React.FC<SqlCodeRunnerPanelProps> = ({
       )}
 
       {result && (
-        <div className="space-y-3">
+        <div className={`space-y-3 transition-opacity ${isStale ? 'opacity-70' : ''}`}>
           {result.error && (
             <pre
               role="alert"

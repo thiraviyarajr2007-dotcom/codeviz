@@ -392,7 +392,7 @@ export const PracticeQuizPage: React.FC = () => {
                 >
                   Previous
                 </button>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {recorded ? (
                     <button
                       type="button"
@@ -402,14 +402,21 @@ export const PracticeQuizPage: React.FC = () => {
                       Try Again
                     </button>
                   ) : (
-                    <button
-                      type="button"
-                      disabled={pendingChoice === null}
-                      onClick={handleCheck}
-                      className="px-5 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold disabled:opacity-40 hover:bg-primary transition-colors"
-                    >
-                      Check Answer
-                    </button>
+                    <>
+                      {pendingChoice !== null && (
+                        <span className="text-xs font-medium text-primary-ink">
+                          Selected — click Check Answer to see feedback
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        disabled={pendingChoice === null}
+                        onClick={handleCheck}
+                        className="px-5 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold disabled:opacity-40 hover:bg-primary transition-colors"
+                      >
+                        Check Answer
+                      </button>
+                    </>
                   )}
                   {safeIdx < activeList.length - 1 ? (
                     <button

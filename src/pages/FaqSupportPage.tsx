@@ -128,6 +128,11 @@ export const FaqSupportPage: React.FC = () => {
           <h2 className="font-headline-md text-headline-md text-on-surface">
             {isFirebaseConfigured ? 'Contact Support' : 'Contact Support (Demo Form)'}
           </h2>
+          {!isFirebaseConfigured && !submitted && (
+            <div className="p-3 rounded-lg border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant">
+              <strong className="text-on-surface">Preview Mode:</strong> This demo form validates locally and does not send tickets to a server.
+            </div>
+          )}
           {error && (
             <div role="alert" className="p-3 rounded-lg bg-error-container text-on-error-container text-xs font-medium">
               {error}

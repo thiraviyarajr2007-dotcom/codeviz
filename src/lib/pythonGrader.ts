@@ -54,6 +54,7 @@ export async function gradePythonProblem(
   code: string,
   samples: CodingProblemSample[],
   runner: PythonRunnerFn = runPythonCode,
+  onProgress?: (current: number, total: number, phase: 'loading' | 'running') => void,
 ): Promise<PythonGradeSummary> {
   const results: SampleGradeResult[] = [];
 
@@ -62,11 +63,25 @@ export async function gradePythonProblem(
     const expected = normalizeOutput(sample.output);
     const exprMode = isExpressionSample(sample.input);
 
+    onProgress?.(i + 1, samples.length, i === 0 ? 'loading' : 'running');
+
     const res = exprMode
-      ? await runner(buildExpressionHarness(code, sample.input), { timeoutMs: PYTHON_EXECUTION_TIMEOUT_MS })
+      ? await runner(buildExpressionHarness(code, sample.input), {
+          timeoutMs: PYTHON_EXECUTION_TIMEOUT_MS,
+          onStatusChange: (next) => {
+            if (next === 'loading' || next === 'running') {
+              onProgress?.(i + 1, samples.length, next);
+            }
+          },
+        })
       : await runner(code, {
           stdin: sample.input === '(none)' ? '' : sample.input,
           timeoutMs: PYTHON_EXECUTION_TIMEOUT_MS,
+          onStatusChange: (next) => {
+            if (next === 'loading' || next === 'running') {
+              onProgress?.(i + 1, samples.length, next);
+            }
+          },
         });
 
     const actual = normalizeOutput(res.stdout);

@@ -32,56 +32,80 @@ export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
   const [status, setStatus] = useState<PythonRunStatus>('idle');
   const [result, setResult] = useState<PythonRunResult | null>(null);
   const [gradeSummary, setGradeSummary] = useState<PythonGradeSummary | null>(null);
+  const [lastEvaluatedCode, setLastEvaluatedCode] = useState<string | null>(null);
+  const [verifyProgress, setVerifyProgress] = useState<{ current: number; total: number; phase: 'loading' | 'running' } | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [ranWithSample, setRanWithSample] = useState(false);
 
   const isBusy = status === 'loading' || status === 'running' || verifying;
+  const isStale = lastEvaluatedCode !== null && code !== lastEvaluatedCode && !isBusy && Boolean(result || gradeSummary);
   const primarySample = samples && samples.length > 0 ? samples[0] : undefined;
 
   const execute = async (stdin?: string) => {
     if (isBusy) return;
+    const submittedCode = code;
     setGradeSummary(null);
+    setVerifyProgress(null);
     setRanWithSample(Boolean(stdin !== undefined));
     setStatus('loading');
-    const res = await runner(code, {
+    const res = await runner(submittedCode, {
       stdin,
       onStatusChange: (next) => setStatus(next),
     });
     setResult(res);
+    setLastEvaluatedCode(submittedCode);
     setStatus(res.status);
   };
 
   const handleVerify = async () => {
     if (isBusy || !samples || samples.length === 0) return;
+    const submittedCode = code;
     setVerifying(true);
-    setStatus('running');
+    setVerifyProgress({ current: 1, total: samples.length, phase: 'loading' });
+    setStatus('loading');
     try {
-      const summary = await grader(code, samples, runner);
+      const summary = await grader(submittedCode, samples, runner, (current, total, phase) => {
+        setVerifyProgress({ current, total, phase });
+        setStatus(phase);
+      });
       setGradeSummary(summary);
+      setLastEvaluatedCode(submittedCode);
       setStatus(summary.passedAll ? 'success' : 'error');
       if (summary.passedAll && problemId && onVerified) {
         onVerified(problemId);
       }
     } finally {
       setVerifying(false);
+      setVerifyProgress(null);
     }
   };
 
   const handleStop = () => {
     canceller();
     setVerifying(false);
+    setVerifyProgress(null);
     setStatus('cancelled');
   };
 
   const handleClear = () => {
     setResult(null);
     setGradeSummary(null);
+    setLastEvaluatedCode(null);
+    setVerifyProgress(null);
     setRanWithSample(false);
     setStatus('idle');
   };
 
   const statusLabel = (() => {
-    if (verifying) return 'Verifying samples...';
+    if (verifying) {
+      if (verifyProgress?.phase === 'loading') {
+        return 'Loading Python runtime (first run ~3s)...';
+      }
+      if (verifyProgress) {
+        return `Checking sample ${verifyProgress.current} / ${verifyProgress.total}...`;
+      }
+      return 'Verifying samples...';
+    }
     if (gradeSummary) {
       return gradeSummary.passedAll
         ? `Verified (${gradeSummary.passedCount}/${gradeSummary.totalCount} samples)`
@@ -89,7 +113,7 @@ export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
     }
     switch (status) {
       case 'loading':
-        return 'Loading Python runtime...';
+        return 'Loading Python runtime (first run ~3s)...';
       case 'running':
         return 'Running...';
       case 'success':
@@ -174,6 +198,14 @@ export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {isStale && (
+            <span
+              role="status"
+              className="px-2.5 py-1 rounded-full border border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-200 text-[11px] font-semibold"
+            >
+              Code changed — run or verify again
+            </span>
+          )}
           {isVerified && (
             <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
               Verified Passed
@@ -190,7 +222,7 @@ export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
       </div>
 
       {gradeSummary && (
-        <div className="space-y-2 rounded-lg border border-outline-variant bg-surface-container-low p-3 text-xs">
+        <div className={`space-y-2 rounded-lg border border-outline-variant bg-surface-container-low p-3 text-xs transition-opacity ${isStale ? 'opacity-70' : ''}`}>
           <div className="font-semibold text-on-surface">
             Sample Verification ({gradeSummary.passedCount} / {gradeSummary.totalCount} passed)
           </div>
@@ -220,7 +252,7 @@ export const PythonCodeRunnerPanel: React.FC<PythonCodeRunnerPanelProps> = ({
       )}
 
       {result && (
-        <div className="space-y-2">
+        <div className={`space-y-2 transition-opacity ${isStale ? 'opacity-70' : ''}`}>
           <div className="rounded-lg border border-outline-variant bg-surface-container-low p-3 font-mono text-xs text-on-surface overflow-x-auto">
             {result.stdout ? (
               <pre className="whitespace-pre-wrap break-words">{result.stdout}</pre>

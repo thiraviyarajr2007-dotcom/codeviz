@@ -67,6 +67,7 @@ async function launchBrowser() {
 async function run() {
   const browser = await launchBrowser();
   const overflows = [];
+  const mobileColumnChecks = [];
   const consoleErrors = [];
   const pageErrors = [];
   const shortcutResults = [];
@@ -154,6 +155,50 @@ async function run() {
         }
       }
 
+      // Explicit mobile workspace width & Core Concept column-width check (390x844)
+      {
+        const mobileRoute = '/workspace/mobile?course=python&lesson=py-7';
+        activeContextLabel = `${theme} ${mobileRoute} @ 390x844`;
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(`${BASE_URL}${mobileRoute}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => document.body.innerText.trim().length > 20);
+        await page.waitForTimeout(200);
+
+        const mobileCheck = await page.evaluate(() => {
+          const overflow = {
+            scrollWidth: document.documentElement.scrollWidth,
+            innerWidth: window.innerWidth,
+          };
+          const heading = Array.from(document.querySelectorAll('div, span')).find(
+            (el) => el.textContent?.trim() === 'Core Concept'
+          );
+          const conceptBox = heading?.parentElement;
+          const rect = conceptBox ? conceptBox.getBoundingClientRect() : null;
+          return {
+            overflow,
+            coreConceptWidth: rect ? Math.round(rect.width) : 0,
+          };
+        });
+
+        totalChecks += 1;
+        if (mobileCheck.overflow.scrollWidth > mobileCheck.overflow.innerWidth) {
+          overflows.push({
+            theme,
+            route: mobileRoute,
+            viewport: '390x844',
+            scrollWidth: mobileCheck.overflow.scrollWidth,
+            innerWidth: mobileCheck.overflow.innerWidth,
+          });
+        }
+        mobileColumnChecks.push({
+          theme,
+          route: mobileRoute,
+          viewport: '390x844',
+          coreConceptWidth: mobileCheck.coreConceptWidth,
+          passed: mobileCheck.coreConceptWidth >= 260,
+        });
+      }
+
       // Keyboard shortcut checks (ArrowRight, Space) on /visualize/postgresql and /workspace?course=python&lesson=py-7
       for (const shortcutRoute of ['/visualize/postgresql', '/workspace?course=python&lesson=py-7']) {
         activeContextLabel = `${theme} shortcuts ${shortcutRoute}`;
@@ -200,6 +245,7 @@ async function run() {
     totalViewportChecks: totalChecks,
     overflowCount: overflows.length,
     overflows,
+    mobileColumnChecks,
     consoleErrorCount: consoleErrors.length,
     consoleErrors,
     pageErrorCount: pageErrors.length,
@@ -209,7 +255,8 @@ async function run() {
 
   console.log(JSON.stringify(summary, null, 2));
 
-  if (overflows.length > 0 || consoleErrors.length > 0 || pageErrors.length > 0) {
+  const failedMobileColumns = mobileColumnChecks.filter(c => !c.passed);
+  if (overflows.length > 0 || failedMobileColumns.length > 0 || consoleErrors.length > 0 || pageErrors.length > 0) {
     process.exitCode = 1;
   }
 }

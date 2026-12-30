@@ -502,10 +502,10 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
           </div>
         )}
 
-        <div className={forceMobile ? 'grid gap-5' : 'grid gap-5 md:grid-cols-12'}>
+        <div className={forceMobile ? 'grid grid-cols-1 gap-5 w-full min-w-0' : 'grid grid-cols-1 gap-5 md:grid-cols-12 w-full min-w-0'}>
           {/* Code & Progressive Disclosure Notes Pane */}
           <section
-            className={`${mobileTab !== 'canvas' ? 'block' : 'hidden'} ${forceMobile ? '' : focus === 'canvas' ? 'md:hidden' : focus === 'code' ? 'md:block md:col-span-12' : 'md:block md:col-span-5'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card`}
+            className={`${mobileTab !== 'canvas' ? 'block' : 'hidden'} ${forceMobile ? 'w-full min-w-0' : focus === 'canvas' ? 'md:hidden' : focus === 'code' ? 'md:block md:col-span-12 w-full min-w-0' : 'md:block md:col-span-5 w-full min-w-0'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card`}
           >
             <div className={mobileTab === 'code' ? 'block' : forceMobile ? 'hidden' : 'hidden md:block'}>
             <div className="flex items-center justify-between">
@@ -695,7 +695,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             ref={canvasRef}
             tabIndex={-1}
             aria-label="Lesson visualization"
-            className={`${mobileTab === 'canvas' ? 'block' : 'hidden'} ${forceMobile ? '' : focus === 'code' ? 'md:hidden' : focus === 'canvas' ? 'md:block md:col-span-12' : 'md:block md:col-span-7'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card`}
+            className={`${mobileTab === 'canvas' ? 'block' : 'hidden'} ${forceMobile ? 'w-full min-w-0' : focus === 'code' ? 'md:hidden' : focus === 'canvas' ? 'md:block md:col-span-12 w-full min-w-0' : 'md:block md:col-span-7 w-full min-w-0'} min-w-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card`}
           >
             {isBinarySearchLesson ? (
               <>
@@ -755,13 +755,13 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 </div>
               </>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-4 w-full min-w-0">
                 {lesson.conceptOneSentence && (
-                  <div className="p-3.5 rounded-xl bg-primary-fixed/40 border border-primary-fixed-dim">
+                  <div className="w-full min-w-0 p-3.5 rounded-xl bg-primary-fixed/40 border border-primary-fixed-dim">
                     <div className="text-[11px] font-semibold uppercase text-primary-ink mb-0.5">
                       Core Concept
                     </div>
-                    <p className="max-w-[65ch] text-sm font-medium text-on-primary-fixed">
+                    <p className="max-w-[65ch] w-full break-words text-sm font-medium text-on-primary-fixed">
                       {lesson.conceptOneSentence}
                     </p>
                   </div>
@@ -787,11 +787,11 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 )}
 
                 {lesson.whyItMatters && (
-                  <details className="p-3 rounded-lg bg-surface-container-low border border-outline-variant/70 text-xs">
+                  <details className="w-full min-w-0 p-3 rounded-lg bg-surface-container-low border border-outline-variant/70 text-xs">
                     <summary className="font-semibold text-on-surface cursor-pointer select-none">
                       Why It Matters
                     </summary>
-                    <p className="mt-2 max-w-[65ch] text-on-surface-variant leading-relaxed">{lesson.whyItMatters}</p>
+                    <p className="mt-2 max-w-[65ch] w-full break-words text-on-surface-variant leading-relaxed">{lesson.whyItMatters}</p>
                   </details>
                 )}
 
@@ -812,7 +812,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
 
           {/* Module Coding Problems & Wayfinding Pane */}
           <section
-            className="space-y-4 md:col-span-12"
+            className={forceMobile ? 'space-y-4 w-full min-w-0' : 'space-y-4 w-full min-w-0 md:col-span-12'}
           >
             {activeProblem && (
               <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 depth-card">
@@ -945,29 +945,34 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                       />
                     )}
 
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setShowHint((v) => !v)}
-                        className="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold hover:bg-surface-container-low"
-                      >
-                        {showHint ? 'Hide Hints' : 'Show Hints'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setShowWalkthrough((v) => !v)}
-                        className="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold hover:bg-surface-container-low"
-                      >
-                        {showWalkthrough ? 'Hide guided walkthrough' : 'Show guided walkthrough'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setShowSolution((v) => !v)}
-                        className="px-3 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold"
-                      >
-                        {showSolution ? 'Hide Reference Solution' : 'Reveal Reference Solution'}
-                      </button>
-                    </div>
+                    <details open className="rounded-xl border border-outline-variant bg-surface-container-low/60 p-3 space-y-2.5">
+                      <summary className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant cursor-pointer select-none">
+                        Learning Aids
+                      </summary>
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setShowHint((v) => !v)}
+                          className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold hover:bg-surface-container-low"
+                        >
+                          {showHint ? 'Hide Hints' : 'Show Hints'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowWalkthrough((v) => !v)}
+                          className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold hover:bg-surface-container-low"
+                        >
+                          {showWalkthrough ? 'Hide guided walkthrough' : 'Show guided walkthrough'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowSolution((v) => !v)}
+                          className="px-3 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold"
+                        >
+                          {showSolution ? 'Hide Reference Solution' : 'Reveal Reference Solution'}
+                        </button>
+                      </div>
+                    </details>
 
                     {showHint && (
                       <ul className="p-3 rounded-lg bg-primary-fixed/30 border border-primary-fixed-dim text-xs space-y-1 list-disc list-inside">

@@ -62,12 +62,12 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
     <div
       tabIndex={visualSpec.mode === 'simulation' ? 0 : undefined}
       aria-label={visualSpec.title}
-      className="border border-outline-variant rounded-xl p-4 sm:p-5 viz-grid-bg space-y-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="w-full min-w-0 break-words border border-outline-variant rounded-xl p-4 sm:p-5 viz-grid-bg space-y-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="font-title-sm text-title-sm text-on-surface">{visualSpec.title}</h2>
-          <p className="text-xs text-on-surface-variant">{visualSpec.caption}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-title-sm text-title-sm text-on-surface break-words">{visualSpec.title}</h2>
+          <p className="text-xs text-on-surface-variant break-words">{visualSpec.caption}</p>
         </div>
         <span
           className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
@@ -254,12 +254,12 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
           </dl>
 
           {simStep.output && (
-            <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 font-mono text-xs text-emerald-900">
+            <div className="w-full min-w-0 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 font-mono text-xs text-emerald-900">
               <strong>Output:</strong><pre className="whitespace-pre-wrap break-words">{simStep.output}</pre>
             </div>
           )}
 
-          <div aria-live="polite" className="p-3 rounded-lg bg-primary-fixed/40 border border-primary-fixed-dim text-xs sm:text-sm text-on-primary-fixed">
+          <div aria-live="polite" className="w-full min-w-0 break-words p-3 rounded-lg bg-primary-fixed/40 border border-primary-fixed-dim text-xs sm:text-sm text-on-primary-fixed">
             {simStep.note}
           </div>
         </div>
