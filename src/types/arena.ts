@@ -1,0 +1,93 @@
+export type ArenaTrack = 'python' | 'sql' | 'c' | 'linear-dsa' | 'nonlinear-dsa';
+
+export type ArenaDifficulty = 'easy' | 'medium' | 'hard' | 'expert';
+
+export type ArenaGameMode = 'zen' | 'time-attack';
+
+export type ArenaGameStatus = 'lobby' | 'playing' | 'won' | 'failed';
+
+export type ArenaBugCategory = 'syntax' | 'logical' | 'runtime' | 'type' | 'memory';
+
+export interface BugReplacementOption {
+  id: string;
+  label: string;
+  code: string;
+  correct: boolean;
+}
+
+export interface ArenaBugSpec {
+  id: string;
+  line: number;
+  category: ArenaBugCategory;
+  explanation: string;
+  replacements: BugReplacementOption[];
+}
+
+export interface ArenaTestCase {
+  id: string;
+  label: string;
+  expected: string;
+  actualBeforeFix: string;
+}
+
+export interface ArenaHint {
+  level: 1 | 2 | 3;
+  text: string;
+}
+
+export interface BugHuntPayload {
+  language: 'python' | 'c';
+  sourceCode: string;
+  expectedOutput: string;
+  bugs: ArenaBugSpec[];
+  testCases: ArenaTestCase[];
+  hints: ArenaHint[];
+  successMessage: string;
+}
+
+export interface SqlDetectivePayload {
+  mission: {
+    story: string;
+    objective: string;
+    allowedTables: string[];
+    starterSql: string;
+  };
+  validation: {
+    expectedColumns: string[];
+    expectedRows: (string | number | null)[][];
+    orderSensitive: boolean;
+  };
+  hints: ArenaHint[];
+  successMessage: string;
+}
+
+export interface ArenaChallenge {
+  id: string;
+  sectionLabel: string;
+  track: ArenaTrack;
+  gameType: 'bug-hunt' | 'sql-detective';
+  title: string;
+  description: string;
+  difficulty: ArenaDifficulty;
+  timeLimitSeconds: number;
+  maxHearts: number;
+  maxHints: number;
+  xpReward: number;
+  passingScore: number;
+  achievementTitle: string;
+  payload: BugHuntPayload | SqlDetectivePayload;
+}
+
+export interface ArenaSessionResult {
+  challengeId: string;
+  won: boolean;
+  mode: ArenaGameMode;
+  xpEarned: number;
+  accuracyPct: number;
+  bestCombo: number;
+  elapsedSeconds: number;
+  heartsLeft: number;
+  maxHearts: number;
+  hintsUsed: number;
+  achievementTitle: string;
+}

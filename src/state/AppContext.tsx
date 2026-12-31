@@ -88,6 +88,12 @@ export interface AppState {
   bookmarkedCourses: string[];
   bookmarkedLessons?: string[];
   lessonNotes?: Record<string, string>;
+  arenaStats?: {
+    totalXp: number;
+    currentStreak: number;
+    bestStreak: number;
+    completedChallengeIds: string[];
+  };
   quizAnswers: Record<string, { selectedIndex: number; isCorrect: boolean }>;
   notifications: NotificationItem[];
   applications: InternshipApplication[];
@@ -118,6 +124,12 @@ const DEFAULT_STATE: AppState = {
   bookmarkedCourses: ['dsa', 'c-pointers'],
   bookmarkedLessons: [],
   lessonNotes: {},
+  arenaStats: {
+    totalXp: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    completedChallengeIds: [],
+  },
   quizAnswers: {},
   notifications: [
     {
@@ -287,6 +299,7 @@ interface AppContextValue {
   toggleBookmarkLesson: (lessonId: string) => void;
   saveLessonNote: (lessonId: string, note: string) => void;
   recordQuizAnswer: (questionId: string, selectedIndex: number, isCorrect: boolean) => void;
+  recordArenaResult: (challengeId: string, won: boolean, xpEarned: number) => void;
   resetQuizAnswers: () => void;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
@@ -305,6 +318,7 @@ const EMPTY_ACCOUNT_STATE: AppState = {
   ...DEFAULT_STATE,
   user: { name: 'Guest', email: '', handle: '@guest', role: 'student', signedIn: false },
   enrolledCourses: [], completedLessons: [], completedProblems: [], verifiedProblems: [], activityDates: [], bookmarkedCourses: [], bookmarkedLessons: [], lessonNotes: {},
+  arenaStats: { totalXp: 0, currentStreak: 0, bestStreak: 0, completedChallengeIds: [] },
   quizAnswers: {}, notifications: [], applications: [],
 };
 
@@ -765,6 +779,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
+  const recordArenaResult = (challengeId: string, won: boolean, xpEarned: number) => {
+    setState((prev) => {
+      const current = prev.arenaStats ?? { totalXp: 0, currentStreak: 0, bestStreak: 0, completedChallengeIds: [] };
+      const nextStreak = won ? current.currentStreak + 1 : 0;
+      const nextCompleted = won && !current.completedChallengeIds.includes(challengeId)
+        ? [...current.completedChallengeIds, challengeId]
+        : current.completedChallengeIds;
+      return {
+        ...prev,
+        activityDates: won ? recordToday(prev.activityDates) : prev.activityDates,
+        arenaStats: {
+          totalXp: current.totalXp + (won ? Math.max(0, Math.round(xpEarned)) : 0),
+          currentStreak: nextStreak,
+          bestStreak: Math.max(current.bestStreak, nextStreak),
+          completedChallengeIds: nextCompleted,
+        },
+      };
+    });
+  };
+
   const updateApplicationStatus = (id: string, status: InternshipApplication['status']) => {
     if (isFirebaseConfigured && !isAdminClaim) return;
     if (isFirebaseConfigured && isAdminClaim) {
@@ -889,6 +923,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toggleBookmarkLesson,
         saveLessonNote,
         recordQuizAnswer,
+        recordArenaResult,
         resetQuizAnswers,
         markNotificationRead,
         markAllNotificationsRead,

@@ -24,6 +24,7 @@ export const UnifiedTopBar: React.FC = () => {
     { label: 'Courses', to: '/courses' },
     { label: 'Visualizers', to: '/visualize/bubble-sort' },
     { label: 'Practice', to: '/practice' },
+    { label: 'Arena', to: '/arena' },
     { label: 'Workspace', to: '/workspace' },
   ];
 
@@ -32,6 +33,7 @@ export const UnifiedTopBar: React.FC = () => {
     { label: 'My Learning', to: '/my-learning', icon: 'school' },
     { label: 'Workspace', to: '/workspace', icon: 'view_sidebar' },
     { label: 'Practice', to: '/practice', icon: 'code' },
+    { label: 'Arena', to: '/arena', icon: 'sports_esports' },
     { label: 'Internships', to: '/internships', icon: 'work' },
     { label: 'Progress & Profile', to: '/profile', icon: 'trending_up' },
     {

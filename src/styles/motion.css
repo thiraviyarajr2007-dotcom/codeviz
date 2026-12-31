@@ -382,3 +382,147 @@
   }
   .cv-tactile:active { transform: none !important; }
 }
+
+/* Motion additions: restrained entrance stagger, card lift, panel swap, accordion bridge. */
+@keyframes cv-grid-item-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cv-fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cv-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* One entrance per card grid with a non-uniform 40-120ms stagger. */
+.cv6 .cv6-course-grid > .cv6-course,
+.cv6 .cv6-lab-grid > .cv6-lab {
+  animation: cv-grid-item-in var(--dur-3) var(--ease-out) backwards;
+}
+
+.cv6 .cv6-course-grid > .cv6-course:nth-child(1),
+.cv6 .cv6-lab-grid > .cv6-lab:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.cv6 .cv6-course-grid > .cv6-course:nth-child(2),
+.cv6 .cv6-lab-grid > .cv6-lab:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.cv6 .cv6-course-grid > .cv6-course:nth-child(3),
+.cv6 .cv6-lab-grid > .cv6-lab:nth-child(3) {
+  animation-delay: 70ms;
+}
+
+.cv6 .cv6-course-grid > .cv6-course:nth-child(4),
+.cv6 .cv6-lab-grid > .cv6-lab:nth-child(4) {
+  animation-delay: 95ms;
+}
+
+.cv6 .cv6-course-grid > .cv6-course:nth-child(5),
+.cv6 .cv6-lab-grid > .cv6-lab:nth-child(5) {
+  animation-delay: 115ms;
+}
+
+.cv6 .cv6-course-grid > .cv6-course:nth-child(n + 6),
+.cv6 .cv6-lab-grid > .cv6-lab:nth-child(n + 6) {
+  animation-delay: 130ms;
+}
+
+/* Hover lift for card surfaces: hover-gated, fast and subtle. */
+.cv6 .cv6-course,
+.cv6 .cv6-lab {
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cv6 .cv6-course:hover,
+  .cv6 .cv6-course:focus-within,
+  .cv6 .cv6-lab:hover,
+  .cv6 .cv6-lab:focus-within {
+    transform: translateY(-2px);
+  }
+}
+
+/* Content swap bridge for tab panels and quiz feedback. */
+.cv-panel-swap {
+  animation: cv-reveal-down var(--dur-2) var(--ease-out) both;
+}
+
+.cv-pop-in {
+  animation: cv-pop-in var(--dur-2) var(--ease-spring) both;
+}
+
+/* Accordion height + opacity bridge. Progressive: only where ::details-content exists. */
+@supports selector(::details-content) {
+  html {
+    interpolate-size: allow-keywords;
+  }
+
+  .cv6 details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size var(--dur-3) var(--ease-out),
+      opacity var(--dur-2) var(--ease-out),
+      content-visibility var(--dur-3) allow-discrete;
+  }
+
+  .cv6 details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv6 .cv6-course-grid > .cv6-course,
+  .cv6 .cv6-lab-grid > .cv6-lab,
+  .cv-panel-swap,
+  .cv-pop-in {
+    animation-name: cv-fade-only !important;
+    animation-duration: var(--dur-2) !important;
+    animation-delay: 0ms !important;
+    animation-timing-function: linear !important;
+  }
+
+  .cv6 .cv6-course:hover,
+  .cv6 .cv6-course:focus-within,
+  .cv6 .cv6-lab:hover,
+  .cv6 .cv6-lab:focus-within {
+    transform: none !important;
+  }
+}
+
+@supports selector(::details-content) {
+  @media (prefers-reduced-motion: reduce) {
+    .cv6 details::details-content {
+      transition: opacity var(--dur-1) linear;
+    }
+  }
+}

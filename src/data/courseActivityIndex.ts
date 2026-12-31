@@ -373,4 +373,10 @@ export const PROBLEM_IDS = new Set([
   'sql-v2-b04',
   'sql-v2-b05',
   'sql-v2-b06',
+  'sql-v2-a01',
+  'sql-v2-a02',
+  'sql-v2-a03',
+  'sql-v2-a04',
+  'sql-v2-a05',
+  'sql-v2-a06',
 ]);

@@ -33,6 +33,7 @@ const EXTRA_ROUTES = [
   '/my-learning',
   '/profile',
   '/internships',
+  '/arena',
 ];
 
 const EXTRA_VIEWPORTS = [
