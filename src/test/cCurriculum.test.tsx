@@ -27,10 +27,10 @@ async function renderRoute(initialRoute: string) {
 describe('C Systems Curriculum Integrity', () => {
   const cCourse = COURSES.find((c) => c.slug === 'c-pointers')!;
 
-  it('has 28 C coding problems with unique IDs, valid module/section links, and >= 2 non-duplicate extra samples', () => {
+  it('has 64 C coding problems with unique IDs, valid module/section links, and >= 2 non-duplicate extra samples', () => {
     const problems = cCourse.codingProblems ?? [];
-    expect(problems.length).toBe(28);
-    expect(new Set(problems.map((p) => p.id)).size).toBe(28);
+    expect(problems.length).toBe(64);
+    expect(new Set(problems.map((p) => p.id)).size).toBe(64);
 
     const moduleIds = new Set(cCourse.modules.map((m) => m.id));
     const sectionIds = new Set(cCourse.sections!.map((s) => s.id));
@@ -72,9 +72,9 @@ describe('C Workspace & Syllabus UI', () => {
     localStorage.clear();
   });
 
-  it('displays updated 28 coding problems count on /courses/c-pointers', async () => {
+  it('displays updated 64 coding problems count on /courses/c-pointers', async () => {
     await renderRoute('/courses/c-pointers');
-    expect(screen.getByText(/28 coding problems/i)).toBeInTheDocument();
+    expect(screen.getByText(/64 coding problems/i)).toBeInTheDocument();
   });
 
   it('renders /workspace?course=c-pointers&lesson=c-8 cleanly with Scratchpad (Not Auto-Evaluated)', async () => {

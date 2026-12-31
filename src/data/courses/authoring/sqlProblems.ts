@@ -1,5 +1,6 @@
 import type { CodingProblem } from '../../curriculumTypes';
 import { SQL_EXTRA_PROBLEMS } from './sqlExtraMaterials';
+import { SQL_V2_PROBLEMS } from './sqlExpansionV2';
 
 /**
  * Coding problems for src/data/courses/authoring/sqlAdditions.ts (6 lessons -> sql-prob-6..sql-prob-11).
@@ -303,4 +304,5 @@ export const SQL_ADDITION_PROBLEMS: CodingProblem[] = [
     completionCriteria: 'Snapshot-isolated, half-open, customer-grain top-20 report.',
   },
   ...SQL_EXTRA_PROBLEMS,
+  ...SQL_V2_PROBLEMS,
 ];

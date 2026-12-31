@@ -27,10 +27,10 @@ async function renderRoute(initialRoute: string) {
 describe('SQL & PostgreSQL Curriculum Integrity', () => {
   const sqlCourse = COURSES.find((c) => c.slug === 'sql-postgresql')!;
 
-  it('has 23 SQL coding problems with unique IDs, valid module/section links, and >= 2 non-duplicate samples', () => {
+  it('has 27 SQL coding problems with unique IDs, valid module/section links, and >= 2 non-duplicate samples', () => {
     const problems = sqlCourse.codingProblems ?? [];
-    expect(problems.length).toBe(23);
-    expect(new Set(problems.map((p) => p.id)).size).toBe(23);
+    expect(problems.length).toBe(27);
+    expect(new Set(problems.map((p) => p.id)).size).toBe(27);
 
     const moduleIds = new Set(sqlCourse.modules.map((m) => m.id));
     const sectionIds = new Set(sqlCourse.sections!.map((s) => s.id));
@@ -71,9 +71,9 @@ describe('SQL Workspace & Syllabus UI', () => {
     localStorage.clear();
   });
 
-  it('displays updated 23 coding problems count on /courses/sql-postgresql', async () => {
+  it('displays updated 27 coding problems count on /courses/sql-postgresql', async () => {
     await renderRoute('/courses/sql-postgresql');
-    expect(screen.getByText(/23 coding problems/i)).toBeInTheDocument();
+    expect(screen.getByText(/27 coding problems/i)).toBeInTheDocument();
   });
 
   it('renders SqlCodeRunnerPanel cleanly on /workspace?course=sql-postgresql&lesson=sql-1', async () => {

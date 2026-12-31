@@ -36,10 +36,10 @@ describe('DSA Linear Curriculum Integrity', () => {
     expect(new Set(allIds).size).toBe(allIds.length);
   });
 
-  it('has 25 Linear DSA coding problems with unique IDs, valid module/section links, and >= 2 non-duplicate samples', () => {
+  it('has 29 Linear DSA coding problems with unique IDs, valid module/section links, and >= 2 non-duplicate samples', () => {
     const problems = dsaLinear.codingProblems ?? [];
-    expect(problems.length).toBe(25);
-    expect(new Set(problems.map((p) => p.id)).size).toBe(25);
+    expect(problems.length).toBe(29);
+    expect(new Set(problems.map((p) => p.id)).size).toBe(29);
 
     const moduleIds = new Set(dsaLinear.modules.map((m) => m.id));
     const sectionIds = new Set(dsaLinear.sections!.map((s) => s.id));
@@ -81,8 +81,8 @@ describe('DSA Linear Syllabus UI', () => {
     localStorage.clear();
   });
 
-  it('displays updated 25 coding problems count on /courses/dsa', async () => {
+  it('displays updated 29 coding problems count on /courses/dsa', async () => {
     await renderRoute('/courses/dsa');
-    expect(screen.getByText(/25 coding problems/i)).toBeInTheDocument();
+    expect(screen.getByText(/29 coding problems/i)).toBeInTheDocument();
   });
 });

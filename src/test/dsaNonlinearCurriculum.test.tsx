@@ -31,10 +31,10 @@ describe('DSA Non-Linear Curriculum Integrity', () => {
     expect(nonlinear.visualizerRoute).toBe('/visualize/binary-trees-graph-traversal');
   });
 
-  it('has 21 Non-Linear DSA coding problems with unique IDs, valid module/section links, and >= 2 non-duplicate extra samples', () => {
+  it('has 25 Non-Linear DSA coding problems with unique IDs, valid module/section links, and >= 2 non-duplicate extra samples', () => {
     const problems = nonlinear.codingProblems ?? [];
-    expect(problems.length).toBe(21);
-    expect(new Set(problems.map((p) => p.id)).size).toBe(21);
+    expect(problems.length).toBe(25);
+    expect(new Set(problems.map((p) => p.id)).size).toBe(25);
 
     const moduleIds = new Set(nonlinear.modules.map((m) => m.id));
     const sectionIds = new Set(nonlinear.sections!.map((s) => s.id));
@@ -76,8 +76,8 @@ describe('DSA Non-Linear Syllabus UI', () => {
     localStorage.clear();
   });
 
-  it('displays updated 21 coding problems count on /courses/dsa-nonlinear', async () => {
+  it('displays updated 25 coding problems count on /courses/dsa-nonlinear', async () => {
     await renderRoute('/courses/dsa-nonlinear');
-    expect(screen.getByText(/21 coding problems/i)).toBeInTheDocument();
+    expect(screen.getByText(/25 coding problems/i)).toBeInTheDocument();
   });
 });

@@ -18,6 +18,7 @@ import { DSA_LINEAR_ADDITIONS } from './courses/authoring/dsaLinearAdditions';
 import { DSA_NONLINEAR_ADDITIONS } from './courses/authoring/dsaNonlinearAdditions';
 import { SQL_ADDITIONS } from './courses/authoring/sqlAdditions';
 import { C_FOUNDATIONS } from './courses/authoring/cFoundations';
+import { C_ADVANCED_MODULES } from './courses/authoring/cAdvancedTier';
 import { QUIZ_QUESTIONS as BASE_QUIZ_QUESTIONS } from './quizzes';
 import { CourseInfo, CourseModule, CurriculumLevel, QuizQuestion } from './curriculumTypes';
 
@@ -207,7 +208,7 @@ const C_TRACK = withProgression(withAdditions(
     modules: [],
     sections: [],
   },
-  [...C_FOUNDATIONS, ...C_POINTERS_COURSE.modules, ...C_ADDITIONS],
+  [...C_FOUNDATIONS, ...C_POINTERS_COURSE.modules, ...C_ADDITIONS, ...C_ADVANCED_MODULES],
 ), [
   { level: 'Basic', title: 'Your First C Program', summary: 'Compile and run a small, well-formed C program.', lessonCount: 1 },
   { level: 'Basic', title: 'Types and Control Flow', summary: 'Trace values, expressions, decisions, and counted loops.', lessonCount: 1 },
@@ -218,6 +219,11 @@ const C_TRACK = withProgression(withAdditions(
   { level: 'High', title: 'Dynamic Memory and Safety', summary: 'Allocate and release heap memory and detect common lifetime errors.', lessonCount: 4 },
   { level: 'Extra High', title: 'Owning Growable Buffers', summary: 'Maintain buffer invariants through allocation failure and self-append cases.', lessonCount: 3 },
   { level: 'Extra High', title: 'Defensive Binary Record Parsing', summary: 'Parse and serialize untrusted bytes with explicit bounds and contracts.', lessonCount: 3 },
+  { level: 'Extra High', title: 'Pointers & Indirection Mastery', summary: 'Multi-level indirection, pointer arithmetic, const safety, and callbacks.', moduleIds: ['c-adv-m6'] },
+  { level: 'Extra High', title: 'Dynamic Memory & Undefined Behavior Defense', summary: 'Heap ownership, realloc atomicity, Valgrind/ASan, and UB prevention.', moduleIds: ['c-adv-m7'] },
+  { level: 'Extra High', title: 'Bitwise Operations & File I/O Systems', summary: 'Bitmasks, endianness, and defensive binary file I/O.', moduleIds: ['c-adv-m8'] },
+  { level: 'Extra High', title: 'Implementing Core Data Structures in C', summary: 'Arena-safe linked lists, stacks, queues, and hash tables in C.', moduleIds: ['c-adv-m9'] },
+  { level: 'Extra High', title: 'Systems Architecture & Production C Patterns', summary: 'Opaque handles, state machines, error codes, and disk persistence.', moduleIds: ['c-adv-m10'] },
 ]);
 const DSA_LINEAR_TRACK = withProgression(splitDsaTrack(
   'dsa',
