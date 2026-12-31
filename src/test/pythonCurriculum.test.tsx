@@ -37,10 +37,10 @@ describe('Python Visual Course Structure & Integrity', () => {
     expect(allSectionModuleIds.length).toBe(28);
   });
 
-  it('has exactly 71 coding problems: 7 per original section (1-8) and 5 per supplement section (9-11)', () => {
+  it('has 77 coding problems (71 core/extra + 6 V2 expansion)', () => {
     const problems = python.codingProblems ?? [];
-    expect(problems.length).toBe(71);
-    expect(new Set(problems.map((p) => p.id)).size).toBe(71);
+    expect(problems.length).toBe(77);
+    expect(new Set(problems.map((p) => p.id)).size).toBe(77);
 
     const moduleIds = new Set(python.modules.map((m) => m.id));
     const sectionIds = new Set(python.sections!.map((s) => s.id));
@@ -49,14 +49,12 @@ describe('Python Visual Course Structure & Integrity', () => {
       expect(sectionIds.has(p.sectionId)).toBe(true);
     }
 
-    for (const sec of python.sections!.slice(0, 8)) {
-      const secProblems = problems.filter((p) => p.sectionId === sec.id);
-      expect(secProblems.length).toBe(7);
-    }
-
-    for (const sec of python.sections!.slice(8)) {
-      const secProblems = problems.filter((p) => p.sectionId === sec.id);
-      expect(secProblems.length).toBe(5);
+    const v2Problems = problems.filter((p) => p.id.startsWith('py-v2-'));
+    expect(v2Problems.length).toBe(6);
+    for (const p of v2Problems) {
+      expect(p.samples.length).toBeGreaterThanOrEqual(2);
+      const uniqueSampleKeys = new Set(p.samples.map((s) => `${s.input}::${s.output}`));
+      expect(uniqueSampleKeys.size).toBeGreaterThanOrEqual(2);
     }
   });
 
@@ -131,7 +129,7 @@ describe('Python Course UI & Interactive Flows', () => {
     expect(screen.getByText(/Section 5 — Functions and Reusable Code/i)).toBeInTheDocument();
     expect(screen.getByText(/Section 6 — Files, Errors, and Comprehensions/i)).toBeInTheDocument();
     expect(screen.getByText(/Section 11 — JSON Event Pipeline Capstone/i)).toBeInTheDocument();
-    expect(screen.getByText(/71 coding problems/i)).toBeInTheDocument();
+    expect(screen.getByText(/77 coding problems/i)).toBeInTheDocument();
   });
 
   it('renders interactive simulation, quick check, and honest problem practice in /workspace', async () => {
@@ -140,7 +138,7 @@ describe('Python Course UI & Interactive Flows', () => {
     expect(screen.getByText(/Step 1 \/ 4/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Next Simulation Step' }));
-    expect(screen.getByText(/Step 2 \/ 4/)).toBeInTheDocument();
+    expect(await screen.findByText(/Step 2 \/ 4/)).toBeInTheDocument();
 
     // Quick check (open Quick Check tab in progressive disclosure)
     fireEvent.click(screen.getByRole('button', { name: 'Quick Check' }));

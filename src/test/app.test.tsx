@@ -96,7 +96,7 @@ describe('CodeViz Functional Prototype', () => {
 
   it('keeps future revenue checkout disabled and inactive', async () => {
     await renderRoute('/checkout');
-    const payBtn = screen.getByRole('button', { name: /Payment Disabled/i });
+    const payBtn = screen.getByRole('button', { name: /Payment not available in demo/i });
     expect(payBtn).toBeDisabled();
   });
 

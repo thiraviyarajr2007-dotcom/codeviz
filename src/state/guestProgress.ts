@@ -1,5 +1,7 @@
 import type { AppState } from './AppContext'
 
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
 const lists = ['completedLessons', 'completedProblems', 'verifiedProblems', 'activityDates', 'bookmarkedCourses', 'bookmarkedLessons', 'enrolledCourses'] as const
 
 export function readGuest(raw: string | null, defaults: AppState) {
@@ -21,8 +23,10 @@ export function readGuest(raw: string | null, defaults: AppState) {
   } else {
     state.quizAnswers = {}
     for (const [id, answer] of Object.entries(answers)) {
+      if (UNSAFE_KEYS.has(id)) { repaired = true; continue }
       if (answer && Number.isInteger(answer.selectedIndex) && typeof answer.isCorrect === 'boolean') {
         const normalizedId = id.startsWith('checkpoint:') ? `checkpoint-${id.slice('checkpoint:'.length)}` : id
+        if (UNSAFE_KEYS.has(normalizedId)) { repaired = true; continue }
         if (normalizedId !== id) repaired = true
         if (!(normalizedId in state.quizAnswers) || normalizedId === id) {
           state.quizAnswers[normalizedId] = answer
@@ -37,6 +41,7 @@ export function readGuest(raw: string | null, defaults: AppState) {
   } else {
     state.lessonNotes = {}
     for (const [id, text] of Object.entries(notes)) {
+      if (UNSAFE_KEYS.has(id)) { repaired = true; continue }
       if (typeof text === 'string' && id.trim()) {
         state.lessonNotes[id] = text.slice(0, 4000)
       } else repaired = true

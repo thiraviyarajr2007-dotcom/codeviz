@@ -702,11 +702,17 @@ html.cv-intro .cv6.cv6-landing .cv6-proof-strip li {
   }
   .cv6.cv6-landing .cv6-binary .cv6-icon-button,
   .cv6.cv6-landing .cv6-binary .cv6-play {
-    min-width: 40px;
-    min-height: 40px;
-    width: 40px;
-    height: 40px;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
   }
+}
+.cv6 .cv6-code:focus-visible,
+.cv6 .cv6-array:focus-visible {
+  outline: 2px solid rgb(var(--color-primary-ink));
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 
 /* Targeted polish: Dashboard hierarchy, mobile ergonomics, tactile motion (palette locked). */

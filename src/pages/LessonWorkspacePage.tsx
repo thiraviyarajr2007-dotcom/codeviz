@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { PythonWorkspace, aliasExample, usePlayback } from '../codeviz-six/CodeVizViews';
 import { chrome } from '../codeviz-six/adapters';
 import { GlossaryPanel } from '../components/GlossaryPanel';
@@ -32,6 +32,15 @@ export const LessonWorkspacePage: React.FC<{forceMobile?: boolean}> = ({forceMob
       return <Navigate replace to={{ search: next.toString() }} />;
     }
   }
+  if (!params.has('course') && params.has('lesson')) {
+    const lessonId = params.get('lesson');
+    const owner = COURSES.find(course => course.modules.some(mod => mod.lessons.some(lesson => lesson.id === lessonId)));
+    if (owner) {
+      const next = new URLSearchParams(params);
+      next.set('course', owner.slug);
+      return <Navigate replace to={{ search: next.toString() }} />;
+    }
+  }
   if (params.get('course') === 'dsa' && params.has('lesson')) {
     const nonlinear = COURSES.find(course => course.slug === 'dsa-nonlinear');
     if (nonlinear?.modules.some(mod => mod.lessons.some(lesson => lesson.id === params.get('lesson')))) {
@@ -48,9 +57,22 @@ export const LessonWorkspacePage: React.FC<{forceMobile?: boolean}> = ({forceMob
 
 const AliasingLesson = () => {
   const navigate = useNavigate();
-  const {state,toggleLessonComplete,toggleProblemComplete,markProblemVerified,recordQuizAnswer,isFirebaseConfigured} = useAppState();
+  const {state,toggleLessonComplete,toggleBookmarkLesson,saveLessonNote,toggleProblemComplete,markProblemVerified,recordQuizAnswer,isFirebaseConfigured} = useAppState();
   const course = COURSES.find(item=>item.slug==='python')!;
   const lesson = getOrderedCourseLessons(course).find(item=>item.id==='py-3')!;
+  const isBookmarked = (state.bookmarkedLessons ?? []).includes(lesson.id);
+  const [noteDraft, setNoteDraft] = useState(() => (state.lessonNotes ?? {})[lesson.id] ?? '');
+  const [noteSaved, setNoteSaved] = useState(true);
+  useEffect(() => {
+    setNoteDraft((state.lessonNotes ?? {})[lesson.id] ?? '');
+    setNoteSaved(true);
+  }, [lesson.id, state.lessonNotes]);
+  const handleNoteChange = (value: string) => {
+    const capped = value.slice(0, 4000);
+    setNoteDraft(capped);
+    saveLessonNote(lesson.id, capped);
+    setNoteSaved(true);
+  };
   const module = course.modules.find(item=>item.id===lesson.moduleId)!;
   const section = course.sections?.find(item=>item.id===lesson.sectionId);
   const ordered = getOrderedCourseLessons(course).filter(item=>item.availability!=='planned');
@@ -129,7 +151,7 @@ const AliasingLesson = () => {
     mistake={<div><pre>{lesson.commonMistake?.wrongCode}</pre><pre>{lesson.commonMistake?.fixedCode}</pre><p>{lesson.commonMistake?.explanation}</p></div>}
     quickCheck={quickCheck} frames={aliasExample}
     playback={playback}
-    why={<div><p><strong>Objective:</strong> {lesson.objective}</p><p>{lesson.whyItMatters}</p>{lesson.visualizerRoute&&<a href={lesson.visualizerRoute}>Open related visualizer</a>}</div>}
+    why={<div><p><strong>Objective:</strong> {lesson.objective}</p><p>{lesson.whyItMatters}</p>{lesson.visualizerRoute&&<Link to={lesson.visualizerRoute}>Open related visualizer</Link>}</div>}
     problems={problems.map(problem=>({id:problem.id,title:problem.title,starter:problem.starterCode,
       description:<div><p>{problem.statement}</p><p><strong>Input:</strong> {problem.inputDescription}</p><p><strong>Output:</strong> {problem.outputDescription}</p><p><strong>Constraints:</strong> {problem.constraints.join(' · ')}</p><p><strong>Edge cases:</strong> {problem.edgeCases.join(' ')}</p></div>,
       sample:<div>{problem.samples.map((item,index)=><div key={index}><pre>Input: {item.input}{"\n"}Output: {item.output}</pre><p>{item.explanation}</p></div>)}</div>,
@@ -143,11 +165,43 @@ const AliasingLesson = () => {
     executionControls={activeProblem&&<div className="space-y-3"><PythonCodeRunnerPanel code={pad.value} samples={activeProblem.samples} problemId={activeProblem.id} isVerified={state.verifiedProblems.includes(activeProblem.id)} onVerified={markProblemVerified}/><label className="inline-flex items-center gap-2"><input type="checkbox" checked={state.completedProblems.includes(activeProblem.id)} onChange={()=>toggleProblemComplete(activeProblem.id)}/> I practiced this problem</label></div>}
     />
     <section className="cv6-container flex flex-col gap-6 py-8" aria-label="Lesson study resources">
-      <details className="cv6-accordion" open>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            aria-pressed={isBookmarked}
+            onClick={() => toggleBookmarkLesson(lesson.id)}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-1.5 text-sm font-medium text-on-surface hover:border-primary/40"
+          >
+            <span aria-hidden="true">{isBookmarked ? '★' : '☆'}</span>
+            {isBookmarked ? 'Bookmarked' : 'Bookmark lesson'}
+          </button>
+          <span className="text-xs text-on-surface-variant">
+            {noteSaved ? 'Saved locally' : 'Saving...'}
+          </span>
+        </div>
+        <span className="text-xs tabular-nums text-on-surface-variant">{noteDraft.length} / 4000</span>
+      </div>
+      <details className="cv6-accordion">
+        <summary>My Study Notes</summary>
+        <div className="pt-2">
+          <label htmlFor="alias-lesson-notes" className="sr-only">My Study Notes for {lesson.title}</label>
+          <textarea
+            id="alias-lesson-notes"
+            value={noteDraft}
+            onChange={(e) => handleNoteChange(e.target.value)}
+            maxLength={4000}
+            rows={4}
+            placeholder="Write your own takeaways, edge cases, or questions for this lesson..."
+            className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest p-3 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
+          />
+        </div>
+      </details>
+      <details className="cv6-accordion">
         <summary>Plain-language glossary</summary>
         <GlossaryPanel initialTrack="python" onSelectLesson={openLesson} />
       </details>
-      <details className="cv6-accordion" open>
+      <details className="cv6-accordion">
         <summary>Track study guide</summary>
         <StudyGuideView trackSlug="python" onSelectLesson={openLesson} onPrint={() => window.print()} />
       </details>

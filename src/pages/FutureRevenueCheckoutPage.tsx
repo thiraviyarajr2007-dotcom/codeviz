@@ -50,7 +50,7 @@ export const FutureRevenueCheckoutPage: React.FC = () => {
               disabled
               className="w-full py-2.5 rounded-lg bg-surface-container text-on-surface-variant text-sm font-semibold cursor-not-allowed"
             >
-              Payment Disabled (Future Feature)
+              Payment not available in demo
             </button>
           </section>
 

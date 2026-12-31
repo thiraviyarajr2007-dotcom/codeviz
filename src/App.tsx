@@ -58,10 +58,20 @@ const InternshipOpportunitiesPage = lazy(() => import('./pages/InternshipOpportu
 const InternshipApplicationStatusPage = lazy(() => import('./pages/InternshipApplicationStatusPage').then((m) => ({ default: m.InternshipApplicationStatusPage })));
 const FutureRevenuePlanPage = lazy(() => import('./pages/FutureRevenuePlanPage').then((m) => ({ default: m.FutureRevenuePlanPage })));
 const FutureRevenueCheckoutPage = lazy(() => import('./pages/FutureRevenueCheckoutPage').then((m) => ({ default: m.FutureRevenueCheckoutPage })));
-const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
-const AdminCoursePricingPage = lazy(() => import('./pages/admin/AdminCoursePricingPage').then((m) => ({ default: m.AdminCoursePricingPage })));
-const AdminFeatureFlagsPage = lazy(() => import('./pages/admin/AdminFeatureFlagsPage').then((m) => ({ default: m.AdminFeatureFlagsPage })));
-const AdminInternshipReviewPage = lazy(() => import('./pages/admin/AdminInternshipReviewPage').then((m) => ({ default: m.AdminInternshipReviewPage })));
+const ADMIN_ENABLED = import.meta.env.VITE_ENABLE_ADMIN === 'true';
+
+const AdminDashboardPage = ADMIN_ENABLED
+  ? lazy(() => import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })))
+  : null;
+const AdminCoursePricingPage = ADMIN_ENABLED
+  ? lazy(() => import('./pages/admin/AdminCoursePricingPage').then((m) => ({ default: m.AdminCoursePricingPage })))
+  : null;
+const AdminFeatureFlagsPage = ADMIN_ENABLED
+  ? lazy(() => import('./pages/admin/AdminFeatureFlagsPage').then((m) => ({ default: m.AdminFeatureFlagsPage })))
+  : null;
+const AdminInternshipReviewPage = ADMIN_ENABLED
+  ? lazy(() => import('./pages/admin/AdminInternshipReviewPage').then((m) => ({ default: m.AdminInternshipReviewPage })))
+  : null;
 const BubbleSortPage = lazy(() => import('./pages/visualizers/BubbleSortPage').then((m) => ({ default: m.BubbleSortPage })));
 const StackQueueLinkedListPage = lazy(() => import('./pages/visualizers/StackQueueLinkedListPage').then((m) => ({ default: m.StackQueueLinkedListPage })));
 const BinaryTreesGraphPage = lazy(() => import('./pages/visualizers/BinaryTreesGraphPage').then((m) => ({ default: m.BinaryTreesGraphPage })));
@@ -146,7 +156,7 @@ function RouteFallback() {
     </div>
   );
   if (pathname === '/pricing') return content;
-  if (pathname.startsWith('/admin')) return <AdminSidebarLayout>{content}</AdminSidebarLayout>;
+  if (ADMIN_ENABLED && pathname.startsWith('/admin')) return <AdminSidebarLayout>{content}</AdminSidebarLayout>;
   if (/^\/(dashboard|my-learning|profile|practice|notifications|internships)(\/|$)/.test(pathname)) {
     return <StudentSidebarLayout>{content}</StudentSidebarLayout>;
   }
@@ -232,35 +242,52 @@ export const AppRoutes: React.FC = () => (
       <Route
         path="/admin"
         element={
-          <ProtectedRoute requireAdmin>
-            <AdminDashboardPage />
-          </ProtectedRoute>
+          ADMIN_ENABLED && AdminDashboardPage ? (
+            <ProtectedRoute requireAdmin>
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          ) : (
+            <NotFoundPage />
+          )
         }
       />
       <Route
         path="/admin/courses"
         element={
-          <ProtectedRoute requireAdmin>
-            <AdminCoursePricingPage />
-          </ProtectedRoute>
+          ADMIN_ENABLED && AdminCoursePricingPage ? (
+            <ProtectedRoute requireAdmin>
+              <AdminCoursePricingPage />
+            </ProtectedRoute>
+          ) : (
+            <NotFoundPage />
+          )
         }
       />
       <Route
         path="/admin/settings"
         element={
-          <ProtectedRoute requireAdmin>
-            <AdminFeatureFlagsPage />
-          </ProtectedRoute>
+          ADMIN_ENABLED && AdminFeatureFlagsPage ? (
+            <ProtectedRoute requireAdmin>
+              <AdminFeatureFlagsPage />
+            </ProtectedRoute>
+          ) : (
+            <NotFoundPage />
+          )
         }
       />
       <Route
         path="/admin/internships"
         element={
-          <ProtectedRoute requireAdmin>
-            <AdminInternshipReviewPage />
-          </ProtectedRoute>
+          ADMIN_ENABLED && AdminInternshipReviewPage ? (
+            <ProtectedRoute requireAdmin>
+              <AdminInternshipReviewPage />
+            </ProtectedRoute>
+          ) : (
+            <NotFoundPage />
+          )
         }
       />
+      <Route path="/admin/*" element={<NotFoundPage />} />
       <Route path="/pricing" element={
         <div className="min-h-dvh flex flex-col bg-background">
           <PublicNavbar />

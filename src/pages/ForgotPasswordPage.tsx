@@ -100,14 +100,14 @@ export const ForgotPasswordPage: React.FC = () => {
               </div>
               <button
                 type="submit"
-                disabled={submitting}
-                className="w-full py-2.5 px-4 bg-primary-container hover:bg-primary text-on-primary text-sm font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-60"
+                disabled={submitting || !isFirebaseConfigured}
+                className="w-full py-2.5 px-4 bg-primary-container hover:bg-primary text-on-primary text-sm font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {submitting
                   ? 'Sending...'
                   : isFirebaseConfigured
                   ? 'Send Reset Email'
-                  : 'Preview Reset Confirmation'}
+                  : 'Password recovery not available in demo'}
               </button>
             </form>
           )}

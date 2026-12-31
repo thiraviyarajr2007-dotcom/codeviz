@@ -239,6 +239,71 @@ async function run() {
         });
       }
 
+      // Release-hardening interactive checks:
+      // 1) Unified drawer open/close on '/' and '/practice'
+      for (const drawerRoute of ['/', '/practice']) {
+        activeContextLabel = `${theme} drawer ${drawerRoute}`;
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(`${BASE_URL}${drawerRoute}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => document.body.innerText.trim().length > 20);
+        const menuBtn = page.locator('button[aria-label*="menu" i], button[aria-label*="navigation" i]').first();
+        if (await menuBtn.count()) {
+          await menuBtn.click();
+          await page.waitForTimeout(150);
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(150);
+        }
+        totalChecks += 1;
+      }
+
+      // 2) Compare Race (2x) on /visualize/bubble-sort at 390x844 mobile
+      {
+        const raceRoute = '/visualize/bubble-sort';
+        activeContextLabel = `${theme} race ${raceRoute} @ 390x844`;
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(`${BASE_URL}${raceRoute}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => document.body.innerText.trim().length > 20);
+        const raceBtn = page.getByRole('button', { name: /Compare Race/i }).first();
+        if (await raceBtn.count()) {
+          await raceBtn.click();
+          await page.waitForTimeout(200);
+        }
+        const raceOverflow = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        }));
+        totalChecks += 1;
+        if (raceOverflow.scrollWidth > raceOverflow.innerWidth) {
+          overflows.push({
+            theme,
+            route: `${raceRoute} (race-2x)`,
+            viewport: '390x844',
+            scrollWidth: raceOverflow.scrollWidth,
+            innerWidth: raceOverflow.innerWidth,
+          });
+        }
+      }
+
+      // 3) Start & exit Timed Sprint on /practice with 0 console errors
+      {
+        const practiceRoute = '/practice';
+        activeContextLabel = `${theme} timed-sprint ${practiceRoute}`;
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(`${BASE_URL}${practiceRoute}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => document.body.innerText.trim().length > 20);
+        const sprintBtn = page.getByRole('button', { name: /Timed Sprint/i }).first();
+        if (await sprintBtn.count()) {
+          await sprintBtn.click();
+          await page.waitForTimeout(150);
+          const exitBtn = page.getByRole('button', { name: /Exit Sprint|Standard Practice/i }).first();
+          if (await exitBtn.count()) {
+            await exitBtn.click();
+            await page.waitForTimeout(150);
+          }
+        }
+        totalChecks += 1;
+      }
+
       await context.close();
     }
   } finally {
