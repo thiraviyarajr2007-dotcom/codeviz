@@ -32,5 +32,5 @@ it('connects each added lesson to one registered exercise in the same module and
   }
   expect(linked).toHaveLength(36);
   expect(new Set(linked).size).toBe(36);
-  expect(PROBLEM_IDS.size).toBe(242);
+  expect(PROBLEM_IDS.size).toBe(248);
 });
