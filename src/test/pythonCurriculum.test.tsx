@@ -37,10 +37,10 @@ describe('Python Visual Course Structure & Integrity', () => {
     expect(allSectionModuleIds.length).toBe(28);
   });
 
-  it('has 77 coding problems (71 core/extra + 6 V2 expansion)', () => {
+  it('has 87 coding problems (71 core/extra + 16 V2 expansion)', () => {
     const problems = python.codingProblems ?? [];
-    expect(problems.length).toBe(77);
-    expect(new Set(problems.map((p) => p.id)).size).toBe(77);
+    expect(problems.length).toBe(87);
+    expect(new Set(problems.map((p) => p.id)).size).toBe(87);
 
     const moduleIds = new Set(python.modules.map((m) => m.id));
     const sectionIds = new Set(python.sections!.map((s) => s.id));
@@ -50,7 +50,7 @@ describe('Python Visual Course Structure & Integrity', () => {
     }
 
     const v2Problems = problems.filter((p) => p.id.startsWith('py-v2-'));
-    expect(v2Problems.length).toBe(6);
+    expect(v2Problems.length).toBe(16);
     for (const p of v2Problems) {
       expect(p.samples.length).toBeGreaterThanOrEqual(2);
       const uniqueSampleKeys = new Set(p.samples.map((s) => `${s.input}::${s.output}`));
@@ -129,7 +129,7 @@ describe('Python Course UI & Interactive Flows', () => {
     expect(screen.getByText(/Section 5 — Functions and Reusable Code/i)).toBeInTheDocument();
     expect(screen.getByText(/Section 6 — Files, Errors, and Comprehensions/i)).toBeInTheDocument();
     expect(screen.getByText(/Section 11 — JSON Event Pipeline Capstone/i)).toBeInTheDocument();
-    expect(screen.getByText(/77 coding problems/i)).toBeInTheDocument();
+    expect(screen.getByText(/87 coding problems/i)).toBeInTheDocument();
   });
 
   it('renders interactive simulation, quick check, and honest problem practice in /workspace', async () => {
