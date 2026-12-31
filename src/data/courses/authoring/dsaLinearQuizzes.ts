@@ -1,4 +1,5 @@
 import type { QuizQuestion } from '../../curriculumTypes';
+import { DSA_LINEAR_EXTRA_QUIZZES } from './dsaLinearExtraMaterials';
 
 /**
  * Practice quiz questions for dsaLinearAdditions.ts (6 lessons x 2 = 12 questions: dsa-lin-q1..dsa-lin-q12).
@@ -192,4 +193,5 @@ export const DSA_LINEAR_ADDITION_QUIZZES: QuizQuestion[] = [
     correctIndex: 1,
     explanation: 'Using >= ensures peaks that reach the threshold exactly also trigger an alert.',
   },
+  ...DSA_LINEAR_EXTRA_QUIZZES,
 ];

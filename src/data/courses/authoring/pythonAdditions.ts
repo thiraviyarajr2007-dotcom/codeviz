@@ -9,7 +9,7 @@ export const PYTHON_ADDITIONS: CourseModule[] = [
     objective: 'Build lazy iterators and generators, control their state, and reason about one-pass consumption.',
     lessons: [
       {
-        id: 'python-add-01', problemIds: ['py-p41'], courseSlug: 'python', moduleId: 'python-add-m1',
+        id: 'python-add-01', problemIds: ['py-p41', 'py-ex-17'], courseSlug: 'python', moduleId: 'python-add-m1',
         title: 'Iterable, Iterator, and the One-Pass Protocol', durationMinutes: 15, duration: '15 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Distinguish an iterable from its iterator and safely consume an iterator once.',
@@ -29,7 +29,7 @@ export const PYTHON_ADDITIONS: CourseModule[] = [
         quickCheck: { prompt: 'What does list(it) return after next(it) has already yielded the only item from iter([9])?', options: ['[9]', '[]', 'None', 'StopIteration'], correctIndex: 1, explanation: 'The item has already been consumed. Converting the exhausted iterator to a list yields an empty list; StopIteration is raised by next(), not by list().' },
       },
       {
-        id: 'python-add-02', problemIds: ['py-p42'], courseSlug: 'python', moduleId: 'python-add-m1',
+        id: 'python-add-02', problemIds: ['py-p42', 'py-ex-18'], courseSlug: 'python', moduleId: 'python-add-m1',
         title: 'Generator Functions and yield', durationMinutes: 18, duration: '18 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Write a generator that yields transformed values on demand and explain how its local state resumes.',
@@ -76,7 +76,7 @@ export const PYTHON_ADDITIONS: CourseModule[] = [
     objective: 'Wrap callable behavior with decorators while preserving metadata and correctly handling arguments and return values.',
     lessons: [
       {
-        id: 'python-add-04', problemIds: ['py-p44'], courseSlug: 'python', moduleId: 'python-add-m2',
+        id: 'python-add-04', problemIds: ['py-p44', 'py-ex-19'], courseSlug: 'python', moduleId: 'python-add-m2',
         title: 'Functions as Values and Wrapper Mechanics', durationMinutes: 17, duration: '17 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Trace a decorator as a function that receives and returns a callable.',
@@ -96,7 +96,7 @@ export const PYTHON_ADDITIONS: CourseModule[] = [
         quickCheck: { prompt: 'What does the @announce line effectively do to greet?', options: ['Calls greet immediately and discards its result', 'Rebinds greet to announce(greet)', 'Copies greet without changing its binding', 'Runs wrapper only when the module is imported'], correctIndex: 1, explanation: 'Decorator syntax applies the decorator to the function object and rebinds the function name to the decorator result.' },
       },
       {
-        id: 'python-add-05', problemIds: ['py-p45'], courseSlug: 'python', moduleId: 'python-add-m2',
+        id: 'python-add-05', problemIds: ['py-p45', 'py-ex-20'], courseSlug: 'python', moduleId: 'python-add-m2',
         title: 'Reusable Decorators with Arguments and Metadata', durationMinutes: 18, duration: '18 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Create a parameterized decorator that forwards arbitrary arguments and preserves the wrapped function’s metadata.',
@@ -143,7 +143,7 @@ export const PYTHON_ADDITIONS: CourseModule[] = [
     objective: 'Integrate generators, defensive parsing, decorators, aggregation, and deterministic tests in a small event-processing pipeline.',
     lessons: [
       {
-        id: 'python-add-07', problemIds: ['py-p47'], courseSlug: 'python', moduleId: 'python-add-m3',
+        id: 'python-add-07', problemIds: ['py-p47', 'py-ex-21'], courseSlug: 'python', moduleId: 'python-add-m3',
         title: 'Parse JSON Lines into Validated Events', durationMinutes: 18, duration: '18 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Stream JSON Lines records and skip malformed or structurally invalid input with targeted checks.',
@@ -183,7 +183,7 @@ export const PYTHON_ADDITIONS: CourseModule[] = [
         quickCheck: { prompt: 'For events [("food", 3.0), ("food", 2.5)], what does the food aggregate contain?', options: ['count 1, total 5.5', 'count 2, total 5.5', 'count 2, total 3.0', 'count 5.5, total 2'], correctIndex: 1, explanation: 'Two events increment the count to 2 and their amounts sum to 5.5.' },
       },
       {
-        id: 'python-add-09', problemIds: ['py-p49'], courseSlug: 'python', moduleId: 'python-add-m3',
+        id: 'python-add-09', problemIds: ['py-p49', 'py-ex-22'], courseSlug: 'python', moduleId: 'python-add-m3',
         title: 'Deterministic JSON Output and Edge-Case Tests', durationMinutes: 19, duration: '19 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Serialize a stable summary and verify empty, malformed, boolean, and repeated-category cases with assertions.',

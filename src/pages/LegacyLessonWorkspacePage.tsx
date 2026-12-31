@@ -328,7 +328,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             </h1>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
             <Link
               to="/courses"
               className="hidden sm:inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low"
@@ -930,7 +930,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                   </div>
 
                   {moduleProblems.length > 1 && (
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       {moduleProblems.map((p, idx) => (
                         <button
                           key={p.id}

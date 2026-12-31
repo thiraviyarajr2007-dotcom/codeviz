@@ -1,4 +1,5 @@
 import type { QuizQuestion } from '../../curriculumTypes';
+import { C_EXTRA_QUIZZES } from './cExtraMaterials';
 
 /**
  * Practice quiz questions for cFoundations.ts + cAdditions.ts (9 lessons x 2 = 18 questions: c-add-q1..c-add-q18).
@@ -294,4 +295,5 @@ export const C_ADDITION_QUIZZES: QuizQuestion[] = [
     correctIndex: 1,
     explanation: 'Version byte 01, little-endian 2-byte length (02 00), followed by payload bytes AA BB.',
   },
+  ...C_EXTRA_QUIZZES,
 ];

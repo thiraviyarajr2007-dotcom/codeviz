@@ -78,7 +78,7 @@ describe('Ground-Truth Audit & Benchmark Regression Fixes', () => {
 
   it('exposes explicit CodeViz home label on landing logo', async () => {
     await renderRoute('/');
-    expect(await screen.findByRole('link', { name: 'CodeViz home' })).toHaveAttribute('href', '/');
+    expect(await screen.findByRole('link', { name: /CodeViz home/i })).toHaveAttribute('href', '/');
   });
 
   it('PythonTracingPage clears stale trace variables and steps on trace error', async () => {

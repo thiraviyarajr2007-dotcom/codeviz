@@ -1,4 +1,5 @@
 import type { CodingProblem } from '../../curriculumTypes';
+import { DSA_NONLINEAR_EXTRA_PROBLEMS } from './dsaNonlinearExtraMaterials';
 
 /**
  * Coding problems for src/data/courses/authoring/dsaNonlinearAdditions.ts (6 lessons).
@@ -301,4 +302,5 @@ export const DSA_NONLINEAR_ADDITION_PROBLEMS: CodingProblem[] = [
     ],
     completionCriteria: 'Answers all time-window connectivity queries accurately with clean DSU rollback.',
   },
+  ...DSA_NONLINEAR_EXTRA_PROBLEMS,
 ];

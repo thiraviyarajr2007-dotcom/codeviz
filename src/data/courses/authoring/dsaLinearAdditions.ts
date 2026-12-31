@@ -8,7 +8,7 @@ export const DSA_LINEAR_ADDITIONS: CourseModule[] = [
     objective: 'Build intermediate skill with cumulative range queries and dynamic-array growth before composing an efficient streaming algorithm.',
     lessons: [
       {
-        id: 'dsa-linear-add-01', problemIds: ['dsa-prob-linear-1'], courseSlug: 'dsa', moduleId: 'dsa-linear-add-m1',
+        id: 'dsa-linear-add-01', problemIds: ['dsa-prob-linear-1', 'dsa-lin-ex-01', 'dsa-lin-ex-02'], courseSlug: 'dsa', moduleId: 'dsa-linear-add-m1',
         title: 'Prefix Sums for Repeated Range Queries', durationMinutes: 16, duration: '16 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Answer inclusive contiguous-sum queries in constant time after linear preprocessing.',
@@ -52,7 +52,7 @@ export const DSA_LINEAR_ADDITIONS: CourseModule[] = [
         quickCheck: { prompt: 'What is the amortized time per append when a full dynamic array doubles its capacity?', options: ['O(1)', 'O(log n)', 'O(n) for every append', 'O(n²)'], correctIndex: 0, explanation: 'Some appends trigger O(n) copying, but geometric growth limits total copying over n appends to O(n), so amortized cost is O(1).' }
       },
       {
-        id: 'dsa-linear-add-03', problemIds: ['dsa-prob-linear-3'], courseSlug: 'dsa', moduleId: 'dsa-linear-add-m1',
+        id: 'dsa-linear-add-03', problemIds: ['dsa-prob-linear-3', 'dsa-lin-ex-04', 'dsa-lin-ex-05'], courseSlug: 'dsa', moduleId: 'dsa-linear-add-m1',
         title: 'Fixed-Window Maximum with a Monotonic Deque', durationMinutes: 19, duration: '19 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Contrast rescanning with a monotonic deque to compute maxima over every fixed-width window in O(n) time.',

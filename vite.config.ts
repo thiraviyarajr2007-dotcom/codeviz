@@ -37,6 +37,7 @@ export default defineConfig({
             './src/data/courses/authoring/pythonAdditions.ts',
             './src/data/courses/authoring/pythonProblems.ts',
             './src/data/courses/authoring/pythonQuizzes.ts',
+            './src/data/courses/authoring/pythonExtraMaterials.ts',
           ],
           // Firebase is intentionally not grouped here: it is dynamically imported
           // only in configured builds, so Rollup emits it as on-demand chunks.

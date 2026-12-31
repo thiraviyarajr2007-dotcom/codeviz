@@ -47,7 +47,7 @@ export const C_FOUNDATIONS: CourseModule[] = [
         quickCheck: { prompt: 'In C, what is the value of the integer expression 7 / 2 when both operands are int?', options: ['3', '3.5', '4', 'A compile error'], correctIndex: 0, explanation: 'Integer division discards the fractional part; the expression evaluates to 3.' },
       },
       {
-        id: 'c-foundations-03', problemIds: ['c-prob-8'], courseSlug: 'c-pointers', moduleId: 'c-foundations-m1',
+        id: 'c-foundations-03', problemIds: ['c-prob-8', 'c-ex-04'], courseSlug: 'c-pointers', moduleId: 'c-foundations-m1',
         title: 'Arrays and Functions: Boundaries Before Addresses', durationMinutes: 19, duration: '19 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Pass an array and its length to a function, traverse valid indices, and test empty and singleton inputs before studying pointers.',

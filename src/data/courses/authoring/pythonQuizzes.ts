@@ -1,4 +1,5 @@
 import type { QuizQuestion } from '../../curriculumTypes';
+import { PYTHON_EXTRA_QUIZZES } from './pythonExtraMaterials';
 
 /**
  * Practice quiz questions for pythonAdditions.ts (9 lessons x 2 = 18 questions: py-add-q1..py-add-q18).
@@ -279,4 +280,5 @@ export const PYTHON_ADDITION_QUIZZES: QuizQuestion[] = [
     correctIndex: 1,
     explanation: 'An empty Python dict serializes deterministically to the JSON object string "{}".',
   },
+  ...PYTHON_EXTRA_QUIZZES,
 ];

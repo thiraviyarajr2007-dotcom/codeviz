@@ -27,7 +27,7 @@
 .cv6.cv6-overview .cv6-section-intro .cv6-diagram{max-height:100%}
 .cv6.cv6-overview .cv6-section{padding-block:30px}
 @media(max-width:1100px){.cv6.cv6-dashboard .cv6-dashboard-main{min-width:0}}
-@media(max-width:760px){.cv6 .cv6-header-actions .cv6-quiet span{display:none}.cv6.cv6-workspace .cv6-heading,.cv6.cv6-workspace .cv6-playback{min-width:0;max-width:100%;flex-wrap:wrap}.cv6.cv6-workspace .cv6-panel{min-width:0}.cv6.cv6-workspace .cv6-object{max-width:100%}}
+@media(max-width:760px){.cv6 .cv6-header-actions{flex-wrap:wrap;justify-content:flex-end;max-width:100%}.cv6 .cv6-header-actions .cv6-quiet span{display:none}.cv6.cv6-workspace .cv6-heading,.cv6.cv6-workspace .cv6-playback{min-width:0;max-width:100%;flex-wrap:wrap}.cv6.cv6-workspace .cv6-panel{min-width:0}.cv6.cv6-workspace .cv6-object{max-width:100%}}
 
 .cv6 .cv6-hero-chip{display:inline-flex;width:max-content;margin:0;padding:8px 16px;border-radius:999px;background:var(--cv-color-primary-tint, #E6EDFF);color:var(--cv-color-primary-ink, #1D4ED8);font-size:13px;font-weight:700;line-height:1.2}
 @media (min-width:761px) and (max-width:1100px){.cv6.cv6-landing .cv6-hero{grid-template-columns:minmax(0,39%) minmax(0,1fr)}.cv6.cv6-landing .cv6-hero h1{font-size:40px}.cv6.cv6-landing .cv6-hero .cv6-actions{flex-wrap:nowrap}.cv6.cv6-landing .cv6-landing-section{margin-top:40px}.cv6.cv6-dashboard{grid-template-columns:190px minmax(0,1fr)}.cv6.cv6-dashboard .cv6-resume{flex-wrap:wrap}.cv6.cv6-dashboard .cv6-resume-body{min-width:0}.cv6.cv6-dashboard .cv6-kpis{grid-template-columns:1fr}}
@@ -752,4 +752,22 @@ html.cv-intro .cv6.cv6-landing .cv6-proof-strip li {
 @media (prefers-reduced-motion: reduce) {
   .cv6 .cv6-button, .cv6 .cv6-icon-button { transition: opacity 120ms ease-out, color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
   .cv6 .cv6-button:active, .cv6 .cv6-icon-button:active { transform: none; }
+}
+/* Unified top-nav dashboard & compact /courses header */
+.cv6.cv6-dashboard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.cv6.cv6-catalog .cv6-container {
+  max-width: 1280px;
+  padding: 20px 24px 28px;
+}
+.cv6 .cv6-catalog-head {
+  align-items: flex-end;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+.cv6 .cv6-catalog-head h1 {
+  margin: 2px 0 6px;
 }

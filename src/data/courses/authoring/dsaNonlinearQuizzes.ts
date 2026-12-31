@@ -1,4 +1,5 @@
 import type { QuizQuestion } from '../../curriculumTypes';
+import { DSA_NONLINEAR_EXTRA_QUIZZES } from './dsaNonlinearExtraMaterials';
 
 /**
  * Practice quiz questions for dsaNonlinearAdditions.ts (6 lessons x 2 = 12 questions: dsa-nonlin-q1..dsa-nonlin-q12).
@@ -192,4 +193,5 @@ export const DSA_NONLINEAR_ADDITION_QUIZZES: QuizQuestion[] = [
     correctIndex: 1,
     explanation: 'Because the segment tree is built over all edge intervals beforehand, this is an offline algorithm.',
   },
+  ...DSA_NONLINEAR_EXTRA_QUIZZES,
 ];

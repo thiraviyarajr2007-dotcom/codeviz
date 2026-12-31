@@ -3,7 +3,8 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppProvider } from '../state/AppContext';
 import { AppRoutes } from '../App';
-import { COURSES, getCourseStats } from '../data/catalog';
+import { COURSES, getCourseStats, QUIZ_QUESTIONS } from '../data/catalog';
+import { PYTHON_STUDY_GUIDE } from '../data/studyGuides/python';
 import { COURSE_IDS } from '../data/courseIds';
 
 async function renderRoute(initialRoute: string) {
@@ -36,21 +37,48 @@ describe('Python Visual Course Structure & Integrity', () => {
     expect(allSectionModuleIds.length).toBe(28);
   });
 
-  it('has exactly 49 coding problems: 5 per original section and 1-2 per original module', () => {
+  it('has exactly 71 coding problems: 7 per original section (1-8) and 5 per supplement section (9-11)', () => {
     const problems = python.codingProblems ?? [];
-    expect(problems.length).toBe(49);
-    expect(new Set(problems.map((p) => p.id)).size).toBe(49);
+    expect(problems.length).toBe(71);
+    expect(new Set(problems.map((p) => p.id)).size).toBe(71);
+
+    const moduleIds = new Set(python.modules.map((m) => m.id));
+    const sectionIds = new Set(python.sections!.map((s) => s.id));
+    for (const p of problems) {
+      expect(moduleIds.has(p.moduleId)).toBe(true);
+      expect(sectionIds.has(p.sectionId)).toBe(true);
+    }
 
     for (const sec of python.sections!.slice(0, 8)) {
       const secProblems = problems.filter((p) => p.sectionId === sec.id);
-      expect(secProblems.length).toBe(5);
+      expect(secProblems.length).toBe(7);
     }
 
-    for (const mod of python.modules.slice(0, 25)) {
-      const modProblems = problems.filter((p) => p.moduleId === mod.id);
-      expect(modProblems.length).toBeGreaterThanOrEqual(1);
-      expect(modProblems.length).toBeLessThanOrEqual(2);
+    for (const sec of python.sections!.slice(8)) {
+      const secProblems = problems.filter((p) => p.sectionId === sec.id);
+      expect(secProblems.length).toBe(5);
     }
+  });
+
+  it('verifies all 22 extra problems have non-duplicate samples, all Python quizzes have valid correctIndex, and study guide covers all 11 sections', () => {
+    const extraProblems = (python.codingProblems ?? []).filter((p) => p.id.startsWith('py-ex-'));
+    expect(extraProblems.length).toBe(22);
+    for (const p of extraProblems) {
+      expect(p.samples.length).toBeGreaterThanOrEqual(2);
+      const uniqueSampleKeys = new Set(p.samples.map((s) => `${s.input}::${s.output}`));
+      expect(uniqueSampleKeys.size).toBeGreaterThanOrEqual(2);
+    }
+
+    const pythonQuizzes = QUIZ_QUESTIONS.filter((q) => q.courseSlug === 'python');
+    expect(pythonQuizzes.length).toBeGreaterThanOrEqual(40);
+    expect(new Set(pythonQuizzes.map((q) => q.id)).size).toBe(pythonQuizzes.length);
+    for (const q of pythonQuizzes) {
+      expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+      expect(q.correctIndex).toBeLessThan(q.options.length);
+      expect(q.explanation.trim().length).toBeGreaterThan(10);
+    }
+
+    expect(PYTHON_STUDY_GUIDE.sections.length).toBe(11);
   });
 
   it('ensures every coding problem has required educational fields and 2 samples', () => {
@@ -103,7 +131,7 @@ describe('Python Course UI & Interactive Flows', () => {
     expect(screen.getByText(/Section 5 — Functions and Reusable Code/i)).toBeInTheDocument();
     expect(screen.getByText(/Section 6 — Files, Errors, and Comprehensions/i)).toBeInTheDocument();
     expect(screen.getByText(/Section 11 — JSON Event Pipeline Capstone/i)).toBeInTheDocument();
-    expect(screen.getByText(/49 coding problems/i)).toBeInTheDocument();
+    expect(screen.getByText(/71 coding problems/i)).toBeInTheDocument();
   });
 
   it('renders interactive simulation, quick check, and honest problem practice in /workspace', async () => {

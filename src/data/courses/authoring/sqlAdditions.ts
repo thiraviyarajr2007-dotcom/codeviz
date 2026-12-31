@@ -8,7 +8,7 @@ export const SQL_ADDITIONS: CourseModule[] = [
     objective: 'Build row-preserving analytical queries with window functions, explicit frames, and safe ranking.',
     lessons: [
       {
-        id: 'sql-add-window-basics', problemIds: ['sql-prob-6'],
+        id: 'sql-add-window-basics', problemIds: ['sql-prob-6', 'sql-ex-06'],
         courseSlug: 'sql-postgresql',
         moduleId: 'sql-add-m3',
         title: 'Window Functions: Rank Without Collapsing Rows',
@@ -53,7 +53,7 @@ export const SQL_ADDITIONS: CourseModule[] = [
         },
       },
       {
-        id: 'sql-add-window-frame', problemIds: ['sql-prob-7'],
+        id: 'sql-add-window-frame', problemIds: ['sql-prob-7', 'sql-ex-07'],
         courseSlug: 'sql-postgresql',
         moduleId: 'sql-add-m3',
         title: 'Running Totals and Explicit Window Frames',
@@ -96,7 +96,7 @@ export const SQL_ADDITIONS: CourseModule[] = [
         },
       },
       {
-        id: 'sql-add-topn-debug', problemIds: ['sql-prob-8'],
+        id: 'sql-add-topn-debug', problemIds: ['sql-prob-8', 'sql-ex-08'],
         courseSlug: 'sql-postgresql',
         moduleId: 'sql-add-m3',
         title: 'Top-N per Group and Window Debugging',
@@ -147,7 +147,7 @@ export const SQL_ADDITIONS: CourseModule[] = [
     objective: 'Apply PostgreSQL conflict handling, recursive queries, and a complete auditable reporting workflow.',
     lessons: [
       {
-        id: 'sql-add-upsert', problemIds: ['sql-prob-9'],
+        id: 'sql-add-upsert', problemIds: ['sql-prob-9', 'sql-ex-09'],
         courseSlug: 'sql-postgresql',
         moduleId: 'sql-add-m4',
         title: 'Idempotent Ingestion with INSERT ... ON CONFLICT',
@@ -190,7 +190,7 @@ export const SQL_ADDITIONS: CourseModule[] = [
         },
       },
       {
-        id: 'sql-add-recursive-cte', problemIds: ['sql-prob-10'],
+        id: 'sql-add-recursive-cte', problemIds: ['sql-prob-10', 'sql-ex-10'],
         courseSlug: 'sql-postgresql',
         moduleId: 'sql-add-m4',
         title: 'Recursive CTEs for Hierarchies and Cycle Safety',

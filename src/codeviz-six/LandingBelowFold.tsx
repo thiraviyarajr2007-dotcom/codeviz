@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Button, CourseCard, Diagram, Footer, Heading, Panel } from './LandingShared';
 import { chrome } from './chrome';
 import type { Course, Lab } from './LandingShared';
@@ -75,10 +75,30 @@ export function LandingBelowFold() {
           ))}
         </div>
       </section>
-      <div className="cv6-bottom-cta">
-        <Button action={{ label: 'Practice Quiz', href: '/practice' }} icon="target" />
-        <Button action={{ label: 'Explore internship examples', href: '/internships' }} icon="briefcase" kind="violet" />
-      </div>
+      <section className="max-w-7xl mx-auto my-8 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="space-y-1.5 max-w-xl">
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-on-surface">
+            Ready to test your understanding?
+          </h2>
+          <p className="text-sm text-on-surface-variant">
+            Jump into interactive checkpoints or explore sample internship tracks.
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+          <Link
+            to="/practice"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-lg bg-primary-container text-on-primary text-sm font-semibold hover:bg-primary transition-colors active:scale-[0.98]"
+          >
+            Practice Quiz
+          </Link>
+          <Link
+            to="/internships"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-lg border border-outline-variant bg-surface-container-low text-on-surface text-sm font-semibold hover:bg-surface-container transition-colors active:scale-[0.98]"
+          >
+            Explore Internships
+          </Link>
+        </div>
+      </section>
       <Footer chrome={chrome} />
     </div>
   );

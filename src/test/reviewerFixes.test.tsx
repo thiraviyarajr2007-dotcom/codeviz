@@ -63,7 +63,8 @@ describe('Reviewer Fixes & Consistency Verification', () => {
     );
     expect(screen.getByText(/Guest Demo Mode/i)).toBeInTheDocument();
     expect(within(screen.getByRole('banner')).queryByText(/Admin \(staff only\)/i)).not.toBeInTheDocument();
-    expect(within(screen.getByRole('contentinfo')).getByText(/Admin \(staff only\)/i)).toBeInTheDocument();
+    expect(within(screen.getByRole('contentinfo')).queryByText(/Admin \(staff only\)/i)).not.toBeInTheDocument();
+    expect(within(screen.getByRole('contentinfo')).getByText(/© 2026 CodeViz/i)).toBeInTheDocument();
     expect(screen.queryByText(/Six-track roadmap/i)).not.toBeInTheDocument();
     expect(screen.getByText(/Five-track roadmap/i)).toBeInTheDocument();
   });

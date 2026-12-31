@@ -98,6 +98,69 @@ export const GLOSSARY: GlossaryEntry[] = [
     tracks: ['python', 'dsa', 'c-pointers'],
     relatedLessonIds: ['python-add-07', 'python-add-09', 'dsa-linear-add-05'],
   },
+  {
+    term: 'Object Binding',
+    plainDefinition:
+      'In Python, a variable name does not hold a fixed box of bytes; it points (binds) to an object in memory, and reassigning moves the name to a new object.',
+    tracks: ['python'],
+    relatedLessonIds: ['py-1', 'py-3'],
+  },
+  {
+    term: 'Aliasing',
+    plainDefinition:
+      'When two variable names point to the exact same mutable object (like `b = a` on a list), mutating through one name is immediately visible through the other.',
+    tracks: ['python'],
+    relatedLessonIds: ['py-3'],
+  },
+  {
+    term: 'Mutability',
+    plainDefinition:
+      'Whether an object’s contents can change in place after creation: lists, dicts, and sets are mutable, whereas ints, floats, strings, and tuples are immutable.',
+    tracks: ['python'],
+    relatedLessonIds: ['py-15', 'py-16', 'py-3'],
+  },
+  {
+    term: 'Truthy / Falsy',
+    plainDefinition:
+      'How Python evaluates any value in an `if` or `while` check: empty collections (`[]`, `""`, `{}`), `0`, `0.0`, `None`, and `False` are falsy; nearly everything else is truthy.',
+    tracks: ['python'],
+    relatedLessonIds: ['py-13', 'py-8'],
+  },
+  {
+    term: 'List Comprehension',
+    plainDefinition:
+      'A concise expression `[expr for item in iterable if cond]` that builds a new list by transforming and optionally filtering each item.',
+    tracks: ['python'],
+    relatedLessonIds: ['py-22'],
+  },
+  {
+    term: 'Context Manager',
+    plainDefinition:
+      'An object used with `with ... as ...:` (such as `open(...)`) that guarantees cleanup runs automatically when the block exits, even if an error is raised.',
+    tracks: ['python'],
+    relatedLessonIds: ['py-21', 'python-add-03'],
+  },
+  {
+    term: 'Exception Propagation',
+    plainDefinition:
+      'When an error is not caught by a matching `except` block, it unwinds up the call stack to the caller until handled or the program stops.',
+    tracks: ['python'],
+    relatedLessonIds: ['py-20', 'python-add-06'],
+  },
+  {
+    term: 'Pure Function',
+    plainDefinition:
+      'A function whose output depends only on its arguments and which causes no side effects like mutating caller lists or modifying global state.',
+    tracks: ['python'],
+    relatedLessonIds: ['py-9', 'py-3'],
+  },
+  {
+    term: 'Recursion Base Case',
+    plainDefinition:
+      'The simplest stopping condition inside a recursive function (such as an empty list `not nums`) that returns directly without making another recursive call.',
+    tracks: ['python', 'dsa', 'dsa-nonlinear'],
+    relatedLessonIds: ['py-10'],
+  },
 
   // ================= C / SYSTEMS =================
   {
@@ -401,6 +464,195 @@ export const GLOSSARY: GlossaryEntry[] = [
     plainDefinition:
       'A PL/pgSQL statement that locks selected rows for the current transaction (like `SELECT ... FOR UPDATE`) when you do not need to return the queried columns to a caller.',
     tracks: ['sql-postgresql'],
+  },
+  {
+    term: 'INNER JOIN',
+    plainDefinition:
+      'A join that keeps only row pairs where the `ON` condition evaluates to `TRUE` in both tables; unmatched rows on either side are excluded.',
+    tracks: ['sql-postgresql'],
+    relatedLessonIds: ['sql-1'],
+  },
+  {
+    term: 'LEFT JOIN',
+    plainDefinition:
+      'A join that preserves every row from the left table and fills unmatched right-table columns with `NULL`.',
+    tracks: ['sql-postgresql'],
+    relatedLessonIds: ['sql-1'],
+  },
+  {
+    term: 'NULL Three-Valued Logic',
+    plainDefinition:
+      'SQL logic where comparisons against `NULL` (`= NULL`, `!= NULL`) evaluate to `UNKNOWN` rather than `TRUE` or `FALSE`, so you must use `IS NULL` or `IS NOT NULL`.',
+    tracks: ['sql-postgresql'],
+    relatedLessonIds: ['sql-4', 'sql-1'],
+  },
+  {
+    term: 'B-Tree Index',
+    plainDefinition:
+      'A balanced sorted tree structure that lets PostgreSQL jump directly to matching equality or range rows (`=`, `<`, `>=`) without scanning the entire table.',
+    tracks: ['sql-postgresql'],
+    relatedLessonIds: ['sql-2'],
+  },
+  {
+    term: 'Index-Only Scan',
+    plainDefinition:
+      'A PostgreSQL query plan that satisfies every requested column directly from the index and visibility map without reading heap table pages.',
+    tracks: ['sql-postgresql'],
+    relatedLessonIds: ['sql-2'],
+  },
+  {
+    term: 'Idempotent Upsert',
+    plainDefinition:
+      'An `INSERT ... ON CONFLICT DO UPDATE` statement that safely produces the exact same final table state even if retried multiple times.',
+    tracks: ['sql-postgresql'],
+    relatedLessonIds: ['sql-add-upsert'],
+  },
+  {
+    term: 'In-Place Algorithm',
+    plainDefinition:
+      'An algorithm (such as Dutch National Flag 3-way partition or iterative linked-list reversal) that rearranges data inside the original structure using only O(1) extra space.',
+    tracks: ['dsa'],
+    relatedLessonIds: ['dsa-2', 'dsa-7'],
+  },
+  {
+    term: 'Stable Sort',
+    plainDefinition:
+      'A sorting algorithm that preserves the original relative order of elements with equal keys (for example, Bubble Sort swapping only on strict `>`).',
+    tracks: ['dsa'],
+    relatedLessonIds: ['dsa-2'],
+  },
+  {
+    term: 'Two-Pointer Technique',
+    plainDefinition:
+      'Maintaining two indices that move toward each other or at different speeds across a sequence to replace nested O(n²) loops with a single O(n) pass.',
+    tracks: ['dsa'],
+    relatedLessonIds: ['dsa-6', 'dsa-1'],
+  },
+  {
+    term: 'Sliding Window',
+    plainDefinition:
+      'A contiguous range `[left, right]` that expands on the right and shrinks on the left as constraints change, solving subarray/substring problems in O(n) time.',
+    tracks: ['dsa'],
+    relatedLessonIds: ['dsa-linear-add-03', 'dsa-linear-add-04'],
+  },
+  {
+    term: 'Loop Invariant',
+    plainDefinition:
+      'A condition that stays true before and after every iteration of a loop (such as “the target, if present, lies within `[lo, hi]`”), helping prove correctness and avoid off-by-one bugs.',
+    tracks: ['dsa', 'dsa-nonlinear'],
+    relatedLessonIds: ['dsa-1', 'dsa-linear-add-04'],
+  },
+  {
+    term: 'Monotonic Stack',
+    plainDefinition:
+      'A stack kept in strictly increasing or decreasing order that resolves Next Greater Element and span problems in O(n) total time.',
+    tracks: ['dsa'],
+    relatedLessonIds: ['dsa-3'],
+  },
+  {
+    term: 'Sentinel / Dummy Node',
+    plainDefinition:
+      'A temporary placeholder node placed before the head of a linked list to simplify insertions, deletions, and edge cases on empty lists.',
+    tracks: ['dsa'],
+    relatedLessonIds: ['dsa-7'],
+  },
+  {
+    term: 'Fast & Slow Pointers',
+    plainDefinition:
+      'Using one pointer that advances 1 node per step and another that advances 2 nodes per step to find the middle node or detect a cycle in O(1) space.',
+    tracks: ['dsa'],
+    relatedLessonIds: ['dsa-7'],
+  },
+  {
+    term: 'Min-Heap / Max-Heap',
+    plainDefinition:
+      'A complete binary tree stored in an array where every parent is `<=` its children (min-heap) or `>=` its children (max-heap), giving O(1) peek and O(log n) push/pop.',
+    tracks: ['dsa-nonlinear'],
+    relatedLessonIds: ['dsa-5'],
+  },
+  {
+    term: 'Adjacency List vs Matrix',
+    plainDefinition:
+      'Two graph representations: an adjacency list uses O(V + E) space (best for sparse graphs), while a matrix uses O(V²) space with O(1) edge-existence lookup.',
+    tracks: ['dsa-nonlinear'],
+    relatedLessonIds: ['dsa-8'],
+  },
+  {
+    term: 'Breadth-First Search (BFS)',
+    plainDefinition:
+      'A level-by-level traversal using a FIFO queue that guarantees shortest paths in unweighted graphs when nodes are marked visited on enqueue.',
+    tracks: ['dsa-nonlinear'],
+    relatedLessonIds: ['dsa-4', 'dsa-8', 'dsa-10'],
+  },
+  {
+    term: 'Depth-First Search (DFS)',
+    plainDefinition:
+      'A branch-first traversal using recursion or a stack, ideal for cycle checks, connected components, and tree height/diameter.',
+    tracks: ['dsa-nonlinear'],
+    relatedLessonIds: ['dsa-4', 'dsa-8'],
+  },
+  {
+    term: 'Topological Sort',
+    plainDefinition:
+      'A linear ordering of nodes in a Directed Acyclic Graph (DAG) such that every prerequisite edge `u -> v` places `u` before `v`.',
+    tracks: ['dsa-nonlinear'],
+    relatedLessonIds: ['dsa-8'],
+  },
+  {
+    term: 'Dijkstra’s Algorithm',
+    plainDefinition:
+      'A greedy min-heap algorithm that finds shortest paths from a source in graphs with non-negative edge weights in O((V + E) log V) time.',
+    tracks: ['dsa-nonlinear'],
+    relatedLessonIds: ['dsa-5'],
+  },
+  {
+    term: 'Stack Frame',
+    plainDefinition:
+      'The temporary slice of stack memory created for a single function call; its local variables disappear the moment the function returns.',
+    tracks: ['c-pointers'],
+    relatedLessonIds: ['c-4', 'c-1'],
+  },
+  {
+    term: 'Use-After-Free',
+    plainDefinition:
+      'A serious Undefined Behavior bug where code reads or writes heap memory after `free()` has already released it.',
+    tracks: ['c-pointers'],
+    relatedLessonIds: ['c-8', 'c-add-01'],
+  },
+  {
+    term: 'Double Free',
+    plainDefinition:
+      'Calling `free()` twice on the same non-NULL heap address, corrupting allocator metadata and triggering Undefined Behavior.',
+    tracks: ['c-pointers'],
+    relatedLessonIds: ['c-8', 'c-add-01'],
+  },
+  {
+    term: 'Memory Leak',
+    plainDefinition:
+      'Heap memory allocated with `malloc`/`calloc`/`realloc` that is never freed and whose last pointer reference is lost (for example, overwriting `ptr = realloc(ptr, ...)` on failure).',
+    tracks: ['c-pointers'],
+    relatedLessonIds: ['c-add-02'],
+  },
+  {
+    term: 'Undefined Behavior (UB)',
+    plainDefinition:
+      'Operations the C standard places no requirements on—such as NULL dereference, signed overflow, out-of-bounds access, or overlapping `memcpy`—allowing crashes or silent miscompilation.',
+    tracks: ['c-pointers'],
+    relatedLessonIds: ['c-1', 'c-8'],
+  },
+  {
+    term: 'Null-Terminated String',
+    plainDefinition:
+      'A C `char` array that ends with the zero byte `\'\\0\'`; always allocate `length + 1` bytes so string functions know where to stop.',
+    tracks: ['c-pointers'],
+    relatedLessonIds: ['c-6'],
+  },
+  {
+    term: 'size_t Underflow',
+    plainDefinition:
+      'Subtracting from an unsigned `size_t` value of `0` (like `len - 1` when `len == 0`) wraps around to `SIZE_MAX` instead of `-1`.',
+    tracks: ['c-pointers'],
+    relatedLessonIds: ['c-foundations-03', 'c-add-02'],
   },
 ];
 

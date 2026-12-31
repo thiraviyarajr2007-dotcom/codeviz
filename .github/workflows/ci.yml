@@ -1,0 +1,83 @@
+name: CodeViz CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  typecheck-build-test:
+    name: Typecheck, Build & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Strict TypeScript Check
+        run: npx tsc --noEmit --noUnusedLocals --noUnusedParameters
+
+      - name: Production Build & Entry Bundle Budget (< 100 kB)
+        run: |
+          npm run build
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const assetsDir = path.resolve("dist/assets");
+            const entry = fs.readdirSync(assetsDir).find((f) => /^index-.*\.js$/.test(f));
+            if (!entry) throw new Error("Entry bundle dist/assets/index-*.js not found");
+            const bytes = fs.statSync(path.join(assetsDir, entry)).size;
+            const kb = (bytes / 1024).toFixed(2);
+            console.log(`Entry bundle ${entry}: ${kb} kB (${bytes} bytes)`);
+            if (bytes > 100 * 1024) {
+              throw new Error(`Entry bundle ${entry} (${kb} kB) exceeds 100 kB raw limit`);
+            }
+          '
+
+      - name: Unit & Integration Tests
+        run: npm test
+
+  playwright-e2e:
+    name: Headless Playwright E2E & Visual Smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E Smoke against Vite Preview
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill $PREVIEW_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173 >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          npm run e2e:smoke
+
+      - name: Upload Failure Artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-artifacts
+          path: |
+            preview.log
+            audit_reports/
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore

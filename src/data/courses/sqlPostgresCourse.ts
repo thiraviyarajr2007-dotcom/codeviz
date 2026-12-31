@@ -43,7 +43,7 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
     {
       id: 'sql-m1',
       sectionId: 'sql-sec-1',
-      problemIds: ['sql-prob-1', 'sql-prob-2'],
+      problemIds: ['sql-prob-1', 'sql-prob-2', 'sql-ex-01', 'sql-ex-02'],
       courseSlug: 'sql-postgresql',
       title: 'Module 1: Relational Tables, Filtering & Joins',
       objective: 'Read relational schemas, write SELECT/WHERE queries, and trace INNER, LEFT, and RIGHT joins.',
@@ -99,7 +99,7 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
         {
           id: 'sql-4',
           sectionId: 'sql-sec-1',
-          problemIds: ['sql-prob-1'],
+          problemIds: ['sql-prob-1', 'sql-ex-02'],
           courseSlug: 'sql-postgresql',
           moduleId: 'sql-m1',
           title: 'Basic SELECT & WHERE Filtering',
@@ -146,7 +146,7 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
         {
           id: 'sql-1',
           sectionId: 'sql-sec-1',
-          problemIds: ['sql-prob-2'],
+          problemIds: ['sql-prob-2', 'sql-ex-01'],
           courseSlug: 'sql-postgresql',
           moduleId: 'sql-m1',
           title: 'SQL Joins & Relational Tables (INNER, LEFT, RIGHT)',
@@ -198,7 +198,7 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
     {
       id: 'sql-m2',
       sectionId: 'sql-sec-2',
-      problemIds: ['sql-prob-3', 'sql-prob-4', 'sql-prob-5'],
+      problemIds: ['sql-prob-3', 'sql-prob-4', 'sql-prob-5', 'sql-ex-03', 'sql-ex-04', 'sql-ex-05', 'sql-ex-11', 'sql-ex-12'],
       courseSlug: 'sql-postgresql',
       title: 'Module 2: Transactions, MVCC & B-Tree Indexes',
       objective: 'Understand ACID transactions, PostgreSQL MVCC tuple visibility, and B-Tree index traversal.',
@@ -258,7 +258,7 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
         {
           id: 'sql-2',
           sectionId: 'sql-sec-2',
-          problemIds: ['sql-prob-4'],
+          problemIds: ['sql-prob-4', 'sql-ex-11'],
           courseSlug: 'sql-postgresql',
           moduleId: 'sql-m2',
           title: 'PostgreSQL MVCC & B-Tree Index Lookup',
@@ -358,7 +358,7 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
         {
           id: 'sql-8',
           sectionId: 'sql-sec-2',
-          problemIds: ['sql-prob-3', 'sql-prob-4'],
+          problemIds: ['sql-prob-3', 'sql-prob-4', 'sql-ex-03', 'sql-ex-04', 'sql-ex-05'],
           courseSlug: 'sql-postgresql',
           moduleId: 'sql-m2',
           title: 'GROUP BY, HAVING & Isolation Levels',
@@ -405,6 +405,7 @@ export const SQL_POSTGRES_COURSE: CourseInfo = {
         {
           id: 'sql-7',
           sectionId: 'sql-sec-2',
+          problemIds: ['sql-ex-12'],
           courseSlug: 'sql-postgresql',
           moduleId: 'sql-m2',
           title: 'SQL & PostgreSQL Checkpoint Quiz',

@@ -1,0 +1,107 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { BrandLogo } from './BrandLogo';
+import { useAppState } from '../state/AppContext';
+
+export const SiteFooter: React.FC = () => {
+  const { isFirebaseConfigured } = useAppState();
+
+  return (
+    <footer className="border-t border-outline-variant/60 bg-surface-container-lowest text-on-surface">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {/* Brand Column */}
+          <div className="space-y-3">
+            <BrandLogo to="/" size="md" />
+            <p className="text-xs leading-relaxed text-on-surface-variant max-w-[28ch]">
+              Interactive visual learning for Python, DSA, C Memory, and SQL.
+            </p>
+          </div>
+
+          {/* Learn Column */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold text-on-surface">Learn</h3>
+            <ul className="space-y-2 text-xs text-on-surface-variant">
+              <li>
+                <Link to="/courses" className="hover:text-primary-ink transition-colors">
+                  All Courses
+                </Link>
+              </li>
+              <li>
+                <Link to="/courses/python" className="hover:text-primary-ink transition-colors">
+                  Python Programming
+                </Link>
+              </li>
+              <li>
+                <Link to="/courses/dsa" className="hover:text-primary-ink transition-colors">
+                  DSA Tracks
+                </Link>
+              </li>
+              <li>
+                <Link to="/courses/c-pointers" className="hover:text-primary-ink transition-colors">
+                  C &amp; SQL
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Interactive Tools Column */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold text-on-surface">Interactive Tools</h3>
+            <ul className="space-y-2 text-xs text-on-surface-variant">
+              <li>
+                <Link to="/visualize/bubble-sort" className="hover:text-primary-ink transition-colors">
+                  Visualizers
+                </Link>
+              </li>
+              <li>
+                <Link to="/workspace" className="hover:text-primary-ink transition-colors">
+                  Workspace
+                </Link>
+              </li>
+              <li>
+                <Link to="/practice" className="hover:text-primary-ink transition-colors">
+                  Practice Quiz
+                </Link>
+              </li>
+              <li>
+                <Link to="/internships" className="hover:text-primary-ink transition-colors">
+                  Internships
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Support Column */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold text-on-surface">Support</h3>
+            <ul className="space-y-2 text-xs text-on-surface-variant">
+              <li>
+                <Link to="/support" className="hover:text-primary-ink transition-colors">
+                  FAQ &amp; Support
+                </Link>
+              </li>
+              <li>
+                <Link to="/profile" className="hover:text-primary-ink transition-colors">
+                  Progress &amp; Profile
+                </Link>
+              </li>
+              <li>
+                <Link to="/login" className="hover:text-primary-ink transition-colors">
+                  Local Demo Info
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-10 pt-6 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-3 text-xs text-on-surface-variant">
+          <span>© 2026 CodeViz</span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-outline-variant bg-surface-container-low text-[11px] font-medium text-on-surface-variant">
+            {isFirebaseConfigured ? 'Account Session' : 'Local Demo Session'}
+          </span>
+        </div>
+      </div>
+    </footer>
+  );
+};

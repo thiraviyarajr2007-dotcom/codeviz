@@ -15,6 +15,7 @@ async function renderRoute(initialRoute: string) {
   await waitFor(
     () => {
       expect(screen.queryByText('Loading workspace...')).not.toBeInTheDocument();
+      expect(document.body.textContent?.trim().length).toBeGreaterThan(20);
     },
     { timeout: 20000 }
   );

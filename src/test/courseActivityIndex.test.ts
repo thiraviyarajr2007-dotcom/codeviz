@@ -17,18 +17,20 @@ it('connects each added lesson to one registered exercise in the same module and
     for (const mod of course.modules) {
       for (const lesson of mod.lessons) {
         if (!/(-add-|^c-foundations-)/.test(lesson.id)) continue;
-        expect(lesson.problemIds, lesson.id).toHaveLength(1);
+        expect(lesson.problemIds!.length, lesson.id).toBeGreaterThanOrEqual(1);
         const id = lesson.problemIds![0];
-        expect(mod.problemIds).toContain(id);
-        expect(PROBLEM_IDS.has(id)).toBe(true);
-        expect(course.codingProblems?.filter(p => p.id === id)).toEqual([
-          expect.objectContaining({ moduleId: mod.id, sectionId: lesson.sectionId, courseSlug: course.slug }),
-        ]);
+        for (const pid of lesson.problemIds!) {
+          expect(mod.problemIds).toContain(pid);
+          expect(PROBLEM_IDS.has(pid)).toBe(true);
+          expect(course.codingProblems?.filter(p => p.id === pid)).toEqual([
+            expect.objectContaining({ moduleId: mod.id, sectionId: lesson.sectionId, courseSlug: course.slug }),
+          ]);
+        }
         linked.push(id);
       }
     }
   }
   expect(linked).toHaveLength(36);
   expect(new Set(linked).size).toBe(36);
-  expect(PROBLEM_IDS.size).toBe(92);
+  expect(PROBLEM_IDS.size).toBe(168);
 });

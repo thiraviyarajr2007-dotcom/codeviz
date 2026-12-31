@@ -30,7 +30,7 @@ export const DSA_COURSE: CourseInfo = {
     {
       id: 'dsa-m1',
       sectionId: 'dsa-search',
-      problemIds: ['dsa-first-slot', 'dsa-sort-pass', 'dsa-11-practice', 'dsa-12-practice'],
+      problemIds: ['dsa-first-slot', 'dsa-sort-pass', 'dsa-11-practice', 'dsa-12-practice', 'dsa-lin-ex-03', 'dsa-lin-ex-06', 'dsa-lin-ex-07', 'dsa-lin-ex-08', 'dsa-lin-ex-09', 'dsa-lin-ex-10'],
       courseSlug: 'dsa',
       title: 'Module 1: Complexity, Searching & Sorting Foundations',
       objective: 'Analyze algorithm growth rates and trace foundational array searching and sorting algorithms.',
@@ -38,7 +38,7 @@ export const DSA_COURSE: CourseInfo = {
         {
           id: 'dsa-6',
           sectionId: 'dsa-search',
-          problemIds: ['dsa-first-slot'],
+          problemIds: ['dsa-first-slot', 'dsa-lin-ex-03'],
           whyItMatters: 'A timetable scan can inspect every departure. Counting comparisons helps you predict what happens when a timetable doubles.',
           walkthroughSteps: ['Scan [5, 9, 12] for 12 from the left.', 'Reject 5 and 9. The third comparison succeeds.', 'An absent target forces a scan across all n entries.'],
           visualSpec: { mode: 'static', title: 'Scan cost for [5, 9, 12]', caption: 'Each check compares one departure against the requested minute.', headers: ['Target', 'Checked', 'Comparisons'], rows: [{ left: '5', middle: '5', right: '1' }, { left: '12', middle: '5 → 9 → 12', right: '3' }, { left: '20', middle: '5 → 9 → 12', right: '3' }] },
@@ -62,7 +62,7 @@ export const DSA_COURSE: CourseInfo = {
         {
           id: 'dsa-1',
           sectionId: 'dsa-search',
-          problemIds: ['dsa-first-slot'],
+          problemIds: ['dsa-first-slot', 'dsa-lin-ex-06', 'dsa-lin-ex-07', 'dsa-lin-ex-08'],
           whyItMatters: 'In a sorted timetable, one comparison can rule out every departure before the midpoint.',
           walkthroughSteps: ['Start with both endpoints included.', 'Compare the target with the midpoint value.', 'Discard the midpoint and the side that cannot contain the target. Stop when the interval is empty.'],
           commonMistake: { wrongCode: 'low = mid', fixedCode: 'low = mid + 1', explanation: 'With inclusive endpoints, keeping a rejected midpoint can leave a one-element interval unchanged.' },
@@ -86,7 +86,7 @@ export const DSA_COURSE: CourseInfo = {
         {
           id: 'dsa-2',
           sectionId: 'dsa-search',
-          problemIds: ['dsa-sort-pass'],
+          problemIds: ['dsa-sort-pass', 'dsa-lin-ex-09', 'dsa-lin-ex-10'],
           whyItMatters: 'A local comparison can establish a global fact. After a full pass, the largest remaining value is in its final position.',
           walkthroughSteps: ['Compare 6 and 3 in [6, 3, 7, 2]. Swap to get [3, 6, 7, 2].', 'Compare 6 and 7. Keep their order.', 'Swap 7 and 2. The last position now holds 7.'],
           commonMistake: { wrongCode: 'for j in range(len(a)):\n    compare(a[j], a[j + 1])', fixedCode: 'for j in range(len(a) - 1):\n    compare(a[j], a[j + 1])', explanation: 'The right neighbor of the final index lies outside the array.' },
@@ -113,7 +113,7 @@ export const DSA_COURSE: CourseInfo = {
     {
       id: 'dsa-m2',
       sectionId: 'dsa-structures',
-      problemIds: ['dsa-brackets'],
+      problemIds: ['dsa-brackets', 'dsa-lin-ex-11', 'dsa-lin-ex-12', 'dsa-lin-ex-13', 'dsa-lin-ex-14'],
       courseSlug: 'dsa',
       title: 'Module 2: Linear Data Structures',
       objective: 'Compare Stack (LIFO), Queue (FIFO), and Linked-List node pointer operations.',
@@ -121,7 +121,7 @@ export const DSA_COURSE: CourseInfo = {
         {
           id: 'dsa-3',
           sectionId: 'dsa-structures',
-          problemIds: ['dsa-brackets'],
+          problemIds: ['dsa-brackets', 'dsa-lin-ex-11', 'dsa-lin-ex-12'],
           whyItMatters: 'Undo histories must retrieve the newest change. A waiting line must serve its oldest arrival. The removal rule determines the behavior.',
           walkthroughSteps: ['Add 10 and then 24.', 'A stack removes 24 from its top. A queue removes 10 from its front.', 'A linked list can serve either policy if you maintain the corresponding ends.'],
           commonMistake: { wrongCode: 'oldest = q.pop()', fixedCode: 'oldest = q.popleft()', explanation: 'For a deque receiving arrivals on the right, the oldest item is on the left.' },
@@ -146,7 +146,7 @@ export const DSA_COURSE: CourseInfo = {
         {
           id: 'dsa-7',
           sectionId: 'dsa-structures',
-          problemIds: [],
+          problemIds: ['dsa-lin-ex-13', 'dsa-lin-ex-14'],
           whyItMatters: 'A playlist that frequently inserts at its head has different access costs from one that jumps directly to track 500.',
           walkthroughSteps: ['Insert X before A in [A, B, C]. An array shifts three items right.', 'For a linked list, set X.next to the previous head, then move head to X.', 'Finding an unknown insertion point can still require scanning the list.'],
           visualSpec: { mode: 'static', title: 'Insert X at the front', caption: 'Arrows represent next references in the list.', headers: ['Representation', 'Before', 'After'], rows: [{ left: 'Array', middle: '[A, B, C]', right: '[X, A, B, C]' }, { left: 'List', middle: 'head → A → B → C', right: 'head → X → A → B → C' }] },
@@ -223,7 +223,7 @@ export const DSA_COURSE: CourseInfo = {
     {
       id: 'dsa-m3',
       sectionId: 'dsa-networks',
-      problemIds: ['dsa-route-cost'],
+      problemIds: ['dsa-route-cost', 'dsa-nl-ex-01', 'dsa-nl-ex-02', 'dsa-nl-ex-03', 'dsa-nl-ex-04', 'dsa-nl-ex-08', 'dsa-nl-ex-09', 'dsa-nl-ex-10', 'dsa-nl-ex-11', 'dsa-nl-ex-12', 'dsa-nl-ex-13'],
       courseSlug: 'dsa',
       title: 'Module 3: Binary Trees, Graphs & Assessments',
       objective: 'Trace BFS and DFS traversals and verify algorithmic complexity intuition.',
@@ -231,7 +231,7 @@ export const DSA_COURSE: CourseInfo = {
         {
           id: 'dsa-4',
           sectionId: 'dsa-networks',
-          problemIds: [],
+          problemIds: ['dsa-nl-ex-01', 'dsa-nl-ex-02', 'dsa-nl-ex-03', 'dsa-nl-ex-04'],
           whyItMatters: 'A search by depth can find a nearby node before deeper ones. A recursive walk can finish a whole subtree before entering its sibling.',
           walkthroughSteps: ['Visit root 10. A breadth-first queue now has 5 ahead of 15.', 'After visiting 5, its children wait behind 15.', 'Switch to DFS. The call at 5 descends to 2 before the root visits 15.'],
           commonMistake: { wrongCode: 'node = queue.pop()', fixedCode: 'node = queue.popleft()', explanation: 'Appending new children on the right and removing on the right changes the frontier into a stack.' },
@@ -256,7 +256,7 @@ export const DSA_COURSE: CourseInfo = {
         {
           id: 'dsa-8',
           sectionId: 'dsa-networks',
-          problemIds: ['dsa-route-cost'],
+          problemIds: ['dsa-route-cost', 'dsa-nl-ex-10', 'dsa-nl-ex-11'],
           courseSlug: 'dsa',
           moduleId: 'dsa-m3',
           title: 'Weighted Graphs & Shortest Paths (Dijkstra)',
@@ -289,7 +289,7 @@ export const DSA_COURSE: CourseInfo = {
         {
           id: 'dsa-10',
           sectionId: 'dsa-networks',
-          problemIds: ['dsa-route-cost'],
+          problemIds: ['dsa-route-cost', 'dsa-nl-ex-12'],
           courseSlug: 'dsa',
           moduleId: 'dsa-m3',
           title: 'Min-Heaps & Priority Queues',
@@ -336,6 +336,7 @@ export const DSA_COURSE: CourseInfo = {
         {
           id: 'dsa-5',
           sectionId: 'dsa-networks',
+          problemIds: ['dsa-nl-ex-08', 'dsa-nl-ex-09', 'dsa-nl-ex-13'],
           courseSlug: 'dsa',
           moduleId: 'dsa-m3',
           title: 'DSA Complexity & Trace Quiz',

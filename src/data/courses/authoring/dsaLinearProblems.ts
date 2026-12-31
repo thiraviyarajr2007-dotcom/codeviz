@@ -1,4 +1,5 @@
 import type { CodingProblem } from '../../curriculumTypes';
+import { DSA_LINEAR_EXTRA_PROBLEMS } from './dsaLinearExtraMaterials';
 
 /**
  * Coding problems for src/data/courses/authoring/dsaLinearAdditions.ts (6 lessons).
@@ -301,4 +302,5 @@ export const DSA_LINEAR_ADDITION_PROBLEMS: CodingProblem[] = [
     ],
     completionCriteria: 'Validates timestamps, computes O(n) rolling peaks, and labels right-edge timestamps.',
   },
+  ...DSA_LINEAR_EXTRA_PROBLEMS,
 ];

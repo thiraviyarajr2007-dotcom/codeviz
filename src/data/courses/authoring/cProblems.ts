@@ -1,4 +1,5 @@
 import type { CodingProblem } from '../../curriculumTypes';
+import { C_EXTRA_PROBLEMS } from './cExtraMaterials';
 
 /**
  * Coding problems for C Foundations (cFoundations.ts) and C Additions (cAdditions.ts).
@@ -463,4 +464,5 @@ export const C_ADDITION_PROBLEMS: CodingProblem[] = [
     ],
     completionCriteria: 'Round-trips cleanly with `parse_record` across empty, 2-byte, and limit cases.',
   },
+  ...C_EXTRA_PROBLEMS,
 ];

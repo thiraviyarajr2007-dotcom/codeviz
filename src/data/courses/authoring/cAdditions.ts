@@ -9,7 +9,7 @@ export const C_ADDITIONS: CourseModule[] = [
     objective: 'Build a dynamically growing byte buffer with explicit ownership, overflow-safe capacity growth, and failure-atomic allocation updates.',
     lessons: [
       {
-        id: 'c-add-01', problemIds: ['c-prob-9'], courseSlug: 'c-pointers', moduleId: 'c-add-m1',
+        id: 'c-add-01', problemIds: ['c-prob-9', 'c-ex-09'], courseSlug: 'c-pointers', moduleId: 'c-add-m1',
         title: 'Model a Growable Buffer as an Invariant', durationMinutes: 17, duration: '17 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Represent a growable byte buffer with data, length, capacity, and a precise ownership invariant.',
@@ -35,7 +35,7 @@ export const C_ADDITIONS: CourseModule[] = [
         quickCheck: { prompt: 'If length is 3 and capacity is 8, which indices are part of the current payload?', options: ['0 through 7', '0 through 2', '3 through 7', 'Only index 3'], correctIndex: 1, explanation: 'The logical payload contains exactly length bytes, indexed from 0 through length - 1; remaining allocated capacity is not initialized content.' },
       },
       {
-        id: 'c-add-02', problemIds: ['c-prob-10'], courseSlug: 'c-pointers', moduleId: 'c-add-m1',
+        id: 'c-add-02', problemIds: ['c-prob-10', 'c-ex-08'], courseSlug: 'c-pointers', moduleId: 'c-add-m1',
         title: 'Grow Capacity Without Losing the Original Allocation', durationMinutes: 21, duration: '21 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Implement reserve with overflow checks and failure-atomic realloc handling.',
@@ -61,7 +61,7 @@ export const C_ADDITIONS: CourseModule[] = [
         quickCheck: { prompt: 'A nonzero-size realloc call returns NULL. What should this reserve function do?', options: ['Free the old allocation because realloc failed', 'Keep the original pointer and metadata and report failure', 'Set length to wanted and continue', 'Assume the original allocation moved anyway'], correctIndex: 1, explanation: 'For a nonzero request, failed realloc leaves the old block unchanged. Retain its pointer and metadata and report failure.' },
       },
       {
-        id: 'c-add-03', problemIds: ['c-prob-11'], courseSlug: 'c-pointers', moduleId: 'c-add-m1',
+        id: 'c-add-03', problemIds: ['c-prob-11', 'c-ex-10'], courseSlug: 'c-pointers', moduleId: 'c-add-m1',
         title: 'Append Bytes Safely: Aliasing, Overflow, and Failure', durationMinutes: 22, duration: '22 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Append external bytes and buffer-owned byte ranges safely, including self-append after realloc, with overflow checks and explicit failure behavior.',
@@ -95,7 +95,7 @@ export const C_ADDITIONS: CourseModule[] = [
     objective: 'Apply ownership and byte-buffer reasoning to parse and serialize a compact binary record without alignment, bounds, or host-endian assumptions.',
     lessons: [
       {
-        id: 'c-add-04', problemIds: ['c-prob-12'], courseSlug: 'c-pointers', moduleId: 'c-add-m2',
+        id: 'c-add-04', problemIds: ['c-prob-12', 'c-ex-11'], courseSlug: 'c-pointers', moduleId: 'c-add-m2',
         title: 'Decode Fields from Bytes, Not Struct Casts', durationMinutes: 18, duration: '18 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Decode a fixed-width little-endian integer from an untrusted byte slice using explicit bounds checks.',
@@ -120,7 +120,7 @@ export const C_ADDITIONS: CourseModule[] = [
         quickCheck: { prompt: 'What value does read_u16_le decode from bytes 0x34, 0x12?', options: ['0x3412', '0x1234', '0x0034', 'It depends on host endianness'], correctIndex: 1, explanation: 'The first byte is the low byte: 0x34 | (0x12 << 8) equals 0x1234, regardless of host byte order.' },
       },
       {
-        id: 'c-add-05', problemIds: ['c-prob-13'], courseSlug: 'c-pointers', moduleId: 'c-add-m2',
+        id: 'c-add-05', problemIds: ['c-prob-13', 'c-ex-12', 'c-ex-13'], courseSlug: 'c-pointers', moduleId: 'c-add-m2',
         title: 'Parse a Length-Prefixed Record Transactionally', durationMinutes: 21, duration: '21 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Parse a versioned binary record containing a length-prefixed payload while defending against truncation and oversized lengths.',
@@ -147,7 +147,7 @@ export const C_ADDITIONS: CourseModule[] = [
         quickCheck: { prompt: 'The header declares 4 payload bytes but only 2 remain. What should the parser do?', options: ['Return a view of the two available bytes', 'Reject and leave the caller output unchanged', 'Read 2 bytes and change declared length to 2', 'Allocate two zero bytes to complete the record'], correctIndex: 1, explanation: 'A mismatch means the input is truncated under this record contract. The parser rejects it and does not publish partial output.' },
       },
       {
-        id: 'c-add-06', problemIds: ['c-prob-14'], courseSlug: 'c-pointers', moduleId: 'c-add-m2',
+        id: 'c-add-06', problemIds: ['c-prob-14', 'c-ex-14'], courseSlug: 'c-pointers', moduleId: 'c-add-m2',
         title: 'Serialize, Round-Trip, and Test the Record Boundary', durationMinutes: 24, duration: '24 min',
         type: 'Guided Practice', availability: 'available',
         objective: 'Serialize a payload into an owned buffer and validate the complete binary format with round-trip and adversarial tests.',

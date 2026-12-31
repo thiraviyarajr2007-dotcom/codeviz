@@ -8,7 +8,7 @@ export const DSA_NONLINEAR_ADDITIONS: CourseModule[] = [
     objective: 'Build from binary-tree ordering and logarithmic search to understand balance invariants, rotations, and robust AVL updates.',
     lessons: [
       {
-        id: 'dsa-nonlinear-add-1', problemIds: ['dsa-prob-nonlinear-1'],
+        id: 'dsa-nonlinear-add-1', problemIds: ['dsa-prob-nonlinear-1', 'dsa-nl-ex-05', 'dsa-nl-ex-06'],
         courseSlug: 'dsa-nonlinear',
         moduleId: 'dsa-nonlinear-add-m1',
         title: 'From BST Ordering to Height and Balance',
@@ -51,7 +51,7 @@ export const DSA_NONLINEAR_ADDITIONS: CourseModule[] = [
         }
       },
       {
-        id: 'dsa-nonlinear-add-2', problemIds: ['dsa-prob-nonlinear-2'],
+        id: 'dsa-nonlinear-add-2', problemIds: ['dsa-prob-nonlinear-2', 'dsa-nl-ex-07'],
         courseSlug: 'dsa-nonlinear',
         moduleId: 'dsa-nonlinear-add-m1',
         title: 'AVL Balance Factors and Single Rotations',
@@ -145,7 +145,7 @@ export const DSA_NONLINEAR_ADDITIONS: CourseModule[] = [
     objective: 'Apply disjoint-set connectivity, then combine it with range-query structures in a tested offline connectivity mini-project.',
     lessons: [
       {
-        id: 'dsa-nonlinear-add-4', problemIds: ['dsa-prob-nonlinear-4'],
+        id: 'dsa-nonlinear-add-4', problemIds: ['dsa-prob-nonlinear-4', 'dsa-nl-ex-14'],
         courseSlug: 'dsa-nonlinear',
         moduleId: 'dsa-nonlinear-add-m2',
         title: 'Disjoint Sets: Find and Union',

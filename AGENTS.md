@@ -16,3 +16,19 @@ For every future task that creates, edits, renames, or deletes project files:
 5. **Never include the handoff file inside itself.**
 6. **Verify on-disk accuracy** so that every included file's content matches the final file on disk.
 7. **Report in the final response:** the handoff file path, included file count, exclusions, tests run and their actual results, and any limitations or remaining blockers.
+
+## Visual QA Gate (See -> Fix -> Verify)
+
+On EVERY future UI or feature prompt, you MUST execute this visual verification loop before finishing:
+
+1. **Build & Preview:** Run `npm run build` and launch `vite preview` locally (`127.0.0.1:4173`).
+2. **Inspect Desktop & Mobile in Light & Dark:** Capture and inspect Desktop (`1440x900`) and Mobile (`390x844`) views in both Light and Dark modes via Playwright, and run `npm run e2e:smoke` (and `npm run audit:ai:dry` or `npm run audit:ai` when auditing layout/UX).
+3. **Visual Defect Checklist:** Explicitly check for stretched buttons, wasted whitespace, prototype/staff leaks (`Admin (staff only)`, `Inactive`), navigation shell inconsistency, dark-mode contrast failures, and horizontal overflow.
+4. **Fix & Re-Verify:** Fix any visual flaw immediately, re-verify after the fix, and delete any temporary screenshots before finishing.
+5. **Mandatory Technical Gates:** Never skip `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`, `npm run build`, and `npm test`.
+
+## Autonomous Feature Delivery Protocol
+
+- Every feature or bugfix MUST ship with targeted Vitest regression tests, plus Playwright route/interaction coverage in `scripts/verify-8-viewports.mjs` when adding new routes or critical controls.
+- Before finishing ANY task, the agent MUST run `npm run verify:all` AND inspect affected routes at `1440x900` and `390x844` (Light + Dark) via Playwright, auto-fixing any visual, layout, contrast, or console flaw before reporting done.
+- Never leave temporary screenshots or `COMPLETE_CHANGED_FILES_*.txt` untracked.

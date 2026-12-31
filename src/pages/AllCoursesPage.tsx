@@ -18,30 +18,28 @@ export const AllCoursesPage: React.FC = () => {
     <Link to={`/courses/${track.courseSlug}`}>{track.title}</Link>: {getTrackLessons(track.id).filter(lesson => lesson.availability !== 'planned').length} available lessons
   </li>)}</ul>;
   const demoBanner = !isFirebaseConfigured && !bannerDismissed ? (
-    <div className="mb-4 px-4 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant flex flex-wrap items-center justify-between gap-3">
+    <div className="mb-3 inline-flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-1.5 rounded-full border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant">
       <span>
-        <strong className="text-on-surface">Guest Demo Mode:</strong> Sample progress is preloaded locally for {state.user.name}.
+        <strong className="text-on-surface font-medium">Guest Demo Mode</strong> · {state.user.name}
       </span>
-      <div className="flex flex-wrap items-center gap-2.5">
-        <Link to="/visualize/bubble-sort" className="font-semibold text-primary-ink hover:underline">
-          Try a 15s Live Trace →
-        </Link>
-        <button
-          type="button"
-          onClick={startFreshDemo}
-          className="px-2.5 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-semibold hover:bg-surface-container transition-colors"
-        >
-          Start Fresh (0%)
-        </button>
-        <button
-          type="button"
-          onClick={() => setBannerDismissed(true)}
-          aria-label="Dismiss demo notice"
-          className="text-on-surface-variant hover:text-on-surface px-1"
-        >
-          ✕
-        </button>
-      </div>
+      <Link to="/visualize/bubble-sort" className="font-semibold text-primary-ink hover:underline">
+        Try a 15s Live Trace →
+      </Link>
+      <button
+        type="button"
+        onClick={startFreshDemo}
+        className="px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface font-medium hover:bg-surface-container transition-colors"
+      >
+        Start Fresh (0%)
+      </button>
+      <button
+        type="button"
+        onClick={() => setBannerDismissed(true)}
+        aria-label="Dismiss demo notice"
+        className="text-on-surface-variant hover:text-on-surface px-1 leading-none"
+      >
+        ×
+      </button>
     </div>
   ) : undefined;
   return <CatalogView chrome={chrome} courses={courses} roadmap={roadmap} demoBanner={demoBanner}

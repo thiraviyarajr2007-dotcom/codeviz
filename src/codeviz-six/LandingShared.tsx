@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import React, { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { useOptionalTheme } from '../state/ThemeContext';
-import { openCommandPalette } from '../lib/commandPaletteEvents';
+import { UnifiedTopBar } from '../components/UnifiedNavShell';
+import { SiteFooter } from '../components/SiteFooter';
 import { useActiveLineGlide } from '../lib/useScrubGuard';
 import {
   LandingIntroStageRibbon,
@@ -95,9 +96,9 @@ export function Cv6ThemeButton({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function Header({chrome,active}:{chrome:Chrome;active?:string}){return <header className="cv6-header"><a className="cv6-skip-link" href="#main-content">Skip to content</a><Logo chrome={chrome}/><nav aria-label="Main navigation" className="cv6-nav">{chrome.nav.map(n=> <React.Fragment key={n.label}>{n.label==='Courses'&&chrome.courseMenu?chrome.courseMenu:<Button action={n} kind={n.label===active?'outline':'quiet'} current={n.label===active}/>}</React.Fragment>)}</nav><div className="cv6-header-actions"><button type="button" onClick={openCommandPalette} aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)" className="cv6-icon-button"><Icon name="search" size={16}/></button><Cv6ThemeButton compact/>{chrome.notifications&&<Button action={chrome.notifications} kind="quiet" icon="bell"/>}<Button action={chrome.dashboard} kind="primary"/>{chrome.admin&&<Button action={chrome.admin} kind="outline"/>}</div></header>}
+export function Header({chrome:_chrome,active:_active}:{chrome:Chrome;active?:string}){return <UnifiedTopBar />}
 
-export function Footer({chrome}:{chrome:Chrome}){return <footer className="cv6-footer"><Logo chrome={chrome}/><nav aria-label="Footer">{chrome.footer.map(a=><Button key={a.label} action={a} kind="quiet"/>)}</nav></footer>}
+export function Footer({chrome:_chrome}:{chrome:Chrome}){return <SiteFooter />}
 
 export function Crumbs({chrome,items,right}:{chrome:Chrome;items:Action[];right?:ReactNode}){return <header className="cv6-header cv6-crumb-header"><a className="cv6-skip-link" href="#main-content">Skip to content</a><Logo chrome={chrome}/><nav aria-label="Breadcrumb" className="cv6-crumbs">{items.map(a=><React.Fragment key={a.label}><span aria-hidden="true">/</span><Button action={a} kind="quiet"/></React.Fragment>)}</nav><div className="cv6-header-actions">{right}</div></header>}
 

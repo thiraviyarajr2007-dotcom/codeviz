@@ -101,7 +101,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
     sectionId: 'py-sec-1',
     title: 'Module 2: Values, Variables, and Data Types',
     objective: 'Distinguish int, float, str, and bool values and trace variable binding updates.',
-    problemIds: ['py-p03', 'py-p04'],
+    problemIds: ['py-p03', 'py-p04', 'py-ex-01'],
     lessons: [
       {
         id: 'py-1',
@@ -147,7 +147,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           correctIndex: 1,
           explanation: 'Any numeric literal with a decimal point is a float.',
         },
-        problemIds: ['py-p03', 'py-p04'],
+        problemIds: ['py-p03', 'py-p04', 'py-ex-01'],
         simulationNote: 'Curated step-by-step simulation.',
         route: '/workspace?course=python&lesson=py-1',
         visualizerRoute: '/visualize/python-tracing',
@@ -162,7 +162,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
     sectionId: 'py-sec-1',
     title: 'Module 3: Input, Output, and Type Conversion',
     objective: 'Convert text from input() using int(), float(), str() and format output with f-strings.',
-    problemIds: ['py-p05'],
+    problemIds: ['py-p05', 'py-ex-02'],
     lessons: [
       {
         id: 'py-11',
@@ -207,7 +207,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           correctIndex: 1,
           explanation: 'input() always returns a str regardless of what characters were typed.',
         },
-        problemIds: ['py-p05'],
+        problemIds: ['py-p05', 'py-ex-02'],
         route: '/workspace?course=python&lesson=py-11',
       },
     ],
@@ -220,7 +220,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
     sectionId: 'py-sec-2',
     title: 'Module 4: Arithmetic and Assignment Operators',
     objective: 'Apply +, -, *, /, //, %, ** and augmented assignments with proper precedence.',
-    problemIds: ['py-p06', 'py-p07'],
+    problemIds: ['py-p06', 'py-p07', 'py-ex-03'],
     lessons: [
       {
         id: 'py-12',
@@ -265,7 +265,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           correctIndex: 1,
           explanation: '// performs floor division, returning 3.',
         },
-        problemIds: ['py-p06', 'py-p07'],
+        problemIds: ['py-p06', 'py-p07', 'py-ex-03'],
         simulationNote: 'Curated step-by-step simulation.',
         route: '/workspace?course=python&lesson=py-12',
       },
@@ -337,7 +337,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
     sectionId: 'py-sec-2',
     title: 'Module 6: Conditional Statements',
     objective: 'Write mutually exclusive if/elif/else chains and trace indentation-based decision flow.',
-    problemIds: ['py-p10'],
+    problemIds: ['py-p10', 'py-ex-04'],
     lessons: [
       {
         id: 'py-8',
@@ -381,7 +381,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           correctIndex: 0,
           explanation: 'Only the first matching branch executes.',
         },
-        problemIds: ['py-p10'],
+        problemIds: ['py-p10', 'py-ex-04'],
         simulationNote: 'Curated decision-flow simulation.',
         route: '/workspace?course=python&lesson=py-8',
       },
@@ -395,7 +395,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
     sectionId: 'py-sec-3',
     title: 'Module 7: For Loops and range()',
     objective: 'Iterate with for-loops, understand range(start, stop, step), and trace accumulators.',
-    problemIds: ['py-p11', 'py-p12'],
+    problemIds: ['py-p11', 'py-p12', 'py-ex-05'],
     lessons: [
       {
         id: 'py-2',
@@ -441,7 +441,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           correctIndex: 1,
           explanation: 'The stop value 8 is exclusive, so stepping by 2 yields 2, 4, 6.',
         },
-        problemIds: ['py-p11', 'py-p12'],
+        problemIds: ['py-p11', 'py-p12', 'py-ex-05'],
         simulationNote: 'Curated loop simulation.',
         route: '/workspace?course=python&lesson=py-2',
         visualizerRoute: '/visualize/python-tracing',
@@ -472,7 +472,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           correctIndex: 1,
           explanation: '4 + 8 + 12 = 24.',
         },
-        problemIds: ['py-p11', 'py-p12'],
+        problemIds: ['py-p11', 'py-p12', 'py-ex-05'],
         route: '/practice?course=python',
       },
     ],
@@ -545,7 +545,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
     sectionId: 'py-sec-3',
     title: 'Module 9: Strings and String Operations',
     objective: 'Index and slice strings, iterate over characters, use common methods, and understand immutability.',
-    problemIds: ['py-p15'],
+    problemIds: ['py-p15', 'py-ex-06'],
     lessons: [
       {
         id: 'py-15',
@@ -593,7 +593,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           correctIndex: 1,
           explanation: 'Index 4 is "V", so [4:] slices from index 4 to the end: "Viz".',
         },
-        problemIds: ['py-p15'],
+        problemIds: ['py-p15', 'py-ex-06'],
         route: '/workspace?course=python&lesson=py-15',
       },
     ],
@@ -666,7 +666,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
     sectionId: 'py-sec-4',
     title: 'Module 11: Tuples and Sets',
     objective: 'Use immutable tuples for fixed records/unpacking and sets for uniqueness and fast membership.',
-    problemIds: ['py-p18', 'py-p19'],
+    problemIds: ['py-p18', 'py-p19', 'py-ex-07'],
     lessons: [
       {
         id: 'py-17',
@@ -711,7 +711,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           correctIndex: 1,
           explanation: 'Duplicates are removed, leaving {1, 2, 3} with length 3.',
         },
-        problemIds: ['py-p18', 'py-p19'],
+        problemIds: ['py-p18', 'py-p19', 'py-ex-07'],
         route: '/workspace?course=python&lesson=py-17',
       },
     ],
@@ -724,7 +724,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
     sectionId: 'py-sec-4',
     title: 'Module 12: Dictionaries',
     objective: 'Store, access, update, and iterate over key-value pairs safely using .get() and .items().',
-    problemIds: ['py-p20'],
+    problemIds: ['py-p20', 'py-ex-08'],
     lessons: [
       {
         id: 'py-18',
@@ -770,7 +770,7 @@ export const PYTHON_MODULES_1_TO_4: CourseModule[] = [
           correctIndex: 1,
           explanation: 'd.get(key, default) returns default instead of raising KeyError.',
         },
-        problemIds: ['py-p20'],
+        problemIds: ['py-p20', 'py-ex-08'],
         simulationNote: 'Curated dictionary simulation.',
         route: '/workspace?course=python&lesson=py-18',
       },

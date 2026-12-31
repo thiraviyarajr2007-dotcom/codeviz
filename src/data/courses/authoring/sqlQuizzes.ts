@@ -1,4 +1,5 @@
 import type { QuizQuestion } from '../../curriculumTypes';
+import { SQL_EXTRA_QUIZZES } from './sqlExtraMaterials';
 
 /**
  * Practice quiz questions for sqlAdditions.ts (6 lessons x 2 = 12 questions: sql-add-q1..sql-add-q12).
@@ -197,4 +198,5 @@ export const SQL_ADDITION_QUIZZES: QuizQuestion[] = [
     correctIndex: 1,
     explanation: 'REPEATABLE READ pins a single transaction snapshot across all statements in the transaction, keeping multi-query exports consistent.',
   },
+  ...SQL_EXTRA_QUIZZES,
 ];

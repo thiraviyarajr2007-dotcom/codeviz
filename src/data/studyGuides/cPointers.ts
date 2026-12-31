@@ -4,101 +4,76 @@ export const C_POINTERS_STUDY_GUIDE: StudyGuide = {
   trackSlug: 'c-pointers',
   title: 'C & Pointers Complete Study Guide',
   summary:
-    'Essential C memory model cheat-sheet covering pointers, stack vs. heap, array decay, safe realloc, ByteBuffer/ByteView ownership, and endianness.',
+    'Complete C memory-safety cheat sheet: const pointers, sizeof/array decay, stack vs. heap ownership, safe realloc, memmove vs. memcpy, UB red flags, and 3 interactive /visualize/c-pointers lab checkpoints.',
   sections: [
     {
-      heading: 'Pointers, Addresses & Dereferencing Cheat-Sheet',
+      heading: 'Pointer & Memory-Safety Cheat Sheet',
       bullets: [
-        'A **Pointer** stores a memory address (`int *p = &x;`), not the value itself.',
-        '`&x` takes the address of `x`; **Dereferencing** (`*p`) reads or writes the value living at that address.',
-        'Always initialize pointers—use `NULL` if no valid target exists yet, and check `if (ptr != NULL)` before dereferencing.',
-        'Because of **Array Decay**, passing an array `int a[]` to a function passes a pointer to `a[0]` and loses the length; always pass `size_t len` alongside it.',
+        '`const int *p`: pointer to read-only `int` (`p` can move, `*p` cannot be modified through `p`). `int *const p`: constant pointer to mutable `int` (`*p` can change, `p` cannot move).',
+        '`sizeof(arr)` returns total bytes only in the array’s own scope; once passed to a function, **array-to-pointer decay** turns it into a pointer (`sizeof` = pointer size). Always pass `size_t len` separately.',
+        'Ownership checklist: every `malloc`/`calloc`/`realloc` has one clear owner responsible for calling `free`, checking `NULL` first, and resetting the pointer to `NULL`.',
+        '`memcpy` is UB on overlapping memory regions—always use `memmove` when source and destination can overlap.',
+        '`size_t` underflow trap: write `i < len` (never `i <= len - 1`, which wraps to `SIZE_MAX` when `len == 0`).',
       ],
-      codeSnippet: `int x = 42;
-int *p = &x;
-if (p != NULL) {
-    *p = 99;  // updates x to 99
-}`,
+      codeSnippet: `if (arr == NULL || len < 2) return;
+memmove(arr + 1, arr, (len - 1) * sizeof(int));  // overlap-safe`,
       codeLanguage: 'c',
-      relatedLessonIds: ['c-foundations-01', 'c-foundations-02', 'c-foundations-03', 'c-4'],
+      relatedLessonIds: ['c-foundations-03', 'c-4', 'c-5', 'c-6'],
     },
     {
-      heading: 'Stack Memory vs. Heap Memory',
+      heading: 'Undefined Behavior (UB) Red-Flags Table',
       bullets: [
-        '**Stack Memory** holds local variables and is reclaimed automatically when a function returns—never return the address of a local stack variable.',
-        '**Heap Memory** is allocated manually (`malloc`, `calloc`, `realloc`) and survives across function calls until you call `free(ptr)`.',
-        'Every `malloc` can return `NULL` under memory pressure; check for `NULL` before touching the block.',
-        'After `free(ptr)`, set that pointer variable to `NULL` (and reset its metadata). Any other pointer that referred to the same allocation is still a **Dangling Pointer** and must not be used.',
+        'Dangling stack pointer: `return &local;` -> UB (stack frame destroyed). **Safe fix:** write into caller-owned `*out` buffer or heap-allocate.',
+        'Use-after-free: `free(p); *p = 1;` -> UB. **Safe fix:** set `p = NULL;` immediately and never dereference after `free`.',
+        'Double free: `free(p); free(p);` -> UB. **Safe fix:** use `safe_free((void **)&p)` clearing `*p = NULL`.',
+        'Signed overflow: `if (a + b < a)` -> UB. **Safe fix:** pre-check `if (b > 0 && a > INT_MAX - b)`.',
+        'Missing NUL terminator: `char s[3] = "abc";` -> UB in `printf("%s", s)`. **Safe fix:** reserve `dst_cap - 1` bytes and always write `dst[i] = \'\\0\'`.',
+        '`realloc` leak on failure: `p = realloc(p, n);` -> leaks old block if `NULL`. **Safe fix:** assign to `tmp` first.',
       ],
-      codeSnippet: `int *buf = malloc(n * sizeof(int));
-if (buf == NULL) {
-    return -1;
-}
-/* use buf ... */
-free(buf);
-buf = NULL;`,
+      codeSnippet: `int *tmp = realloc(v->data, next * sizeof(int));
+if (tmp == NULL) return -1;  // old v->data remains valid
+v->data = tmp;`,
       codeLanguage: 'c',
-      relatedLessonIds: ['c-4', 'c-1', 'c-add-01'],
+      relatedLessonIds: ['c-1', 'c-2', 'c-8', 'c-add-02'],
     },
     {
-      heading: 'Safe `realloc` & `size_t` Overflow Guards',
+      heading: 'Safe Allocation, calloc & Single-Exit cleanup:',
       steps: [
-        'Use `size_t` for all byte counts, sizes, and indices.',
-        'Before adding `length + extra`, check `if (extra > SIZE_MAX - length)` so unsigned wrap-around cannot produce a tiny allocation.',
-        'Grow capacity geometrically (for example, `2x`) to keep repeated appends fast in amortized time.',
-        'Store `realloc`’s result in a temporary pointer `tmp` first; if `tmp == NULL`, the old pointer is still valid and not leaked.',
+        'Check `rows == 0 || cols == 0 || rows > SIZE_MAX / cols` before allocating a matrix with `calloc(rows * cols, sizeof(int))`.',
+        'When allocating multiple heap buffers in one function, centralize error release behind a single `cleanup:` label so partial allocations are freed exactly once.',
+        'Use `const uint8_t *` borrowed views (`ByteView`) for read-only parsing and keep the owning `ByteBuffer` alive for the view’s entire lifetime.',
       ],
-      codeSnippet: `if (extra > SIZE_MAX - buf->length) return false;
-size_t needed = buf->length + extra;
-if (needed > buf->capacity) {
-    size_t next_cap = buf->capacity ? buf->capacity : 16;
-    while (next_cap < needed) {
-        if (next_cap > SIZE_MAX / 2) return false;
-        next_cap *= 2;
-    }
-    uint8_t *tmp = realloc(buf->data, next_cap);
-    if (tmp == NULL) return false;  // old buf->data is still intact
-    buf->data = tmp;
-    buf->capacity = next_cap;
-}`,
+      codeSnippet: `int *a = malloc(n * sizeof(int));
+if (a == NULL) return -1;
+int *b = malloc(n * sizeof(int));
+if (b == NULL) goto cleanup;
+/* success */
+cleanup:
+    free(a);
+    return -1;`,
       codeLanguage: 'c',
-      relatedLessonIds: ['c-add-02', 'c-add-03'],
+      relatedLessonIds: ['c-8', 'c-add-01', 'c-add-03'],
     },
     {
-      heading: 'Owned `ByteBuffer` vs. Borrowed `ByteView`',
+      heading: 'Portable Endianness, Strict Aliasing & TLV Bounds',
       bullets: [
-        'A **ByteBuffer** owns its heap block (`uint8_t *data`, `size_t length`, `size_t capacity`) and is responsible for freeing it.',
-        'A **Borrowed View (`ByteView`)** is a non-owning `(const uint8_t *data, size_t length)` slice pointing into an existing buffer.',
-        'Keep the owner alive for the entire lifetime of any `ByteView`—resizing or freeing the `ByteBuffer` invalidates views into it.',
-        'Update `length` only *after* overflow checks and capacity growth succeed so failed writes never expose out-of-bounds data.',
+        'Decode multi-byte integers byte-by-byte with explicit casts to `uint32_t` and shifts (`<< 24`, `<< 16`, `<< 8`) instead of casting `uint8_t *` to `uint32_t *`.',
+        'For raw bit inspection (`float` -> `uint32_t`), use `memcpy(&bits, &x, sizeof(bits))` to comply with strict aliasing.',
+        'Validate TLV headers with subtraction (`if (len < 2 || buf[1] > len - 2) return -1;`) to avoid unsigned addition overflow.',
       ],
-      relatedLessonIds: ['c-add-01', 'c-add-02', 'c-add-05'],
-    },
-    {
-      heading: 'Endianness & Portable Binary Decoding',
-      bullets: [
-        'Casting raw `uint8_t *` bytes directly to `uint32_t *` risks unaligned access, strict-aliasing violations, and wrong values on big-endian CPUs.',
-        'In **Little-Endian** format, byte `0` holds the least significant 8 bits (`bits 0..7`).',
-        'Decode multi-byte integers explicitly byte-by-byte with shifts and bitwise OR (`|`) after checking that enough bytes remain.',
-      ],
-      codeSnippet: `uint32_t read_u32_le(const uint8_t *p) {
-    return ((uint32_t)p[0])
-         | ((uint32_t)p[1] << 8)
-         | ((uint32_t)p[2] << 16)
-         | ((uint32_t)p[3] << 24);
-}`,
+      codeSnippet: `uint32_t bits = 0;
+memcpy(&bits, &x, sizeof(bits));  // strict-aliasing safe`,
       codeLanguage: 'c',
       relatedLessonIds: ['c-add-04', 'c-add-05', 'c-add-06'],
     },
     {
-      heading: 'Common C Memory & Pointer Pitfalls',
+      heading: '3 Hands-On Memory Lab Checkpoints',
       bullets: [
-        'Off-by-one indexing: for a 3-element array, valid indices are `0..2`, never `3`.',
-        'Use-after-free: never read or write through a pointer after `free()`, and reset `ByteBuffer` metadata on release.',
-        'Lost pointer on failed `realloc`: never write `ptr = realloc(ptr, new_size);` directly.',
-        'Forgetting `\\0` room: C strings need `length + 1` bytes for the null terminator.',
+        '1. **Stack vs. Heap & Aliasing** (`/visualize/c-pointers?scenario=stack-heap` & `?scenario=aliasing`): Trace `p -> x` on the stack vs. `arr -> heap` allocation blocks.',
+        '2. **NULL Guard & Dangling Pointer** (`/visualize/c-pointers?scenario=null-guard` & `?scenario=dangling`): Confirm why freed heap pointers must never be dereferenced.',
+        '3. **Array Pointer Arithmetic** (`/visualize/c-pointers?scenario=array-arith`): Step through `arr + i` scaled by `sizeof(int)`.',
       ],
-      relatedLessonIds: ['c-4', 'c-5', 'c-6', 'c-add-01', 'c-add-02', 'c-add-03'],
+      relatedLessonIds: ['c-4', 'c-1', 'c-5', 'c-6', 'c-8'],
     },
   ],
 };

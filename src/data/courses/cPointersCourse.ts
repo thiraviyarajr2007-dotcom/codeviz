@@ -50,7 +50,7 @@ export const C_POINTERS_COURSE: CourseInfo = {
     {
       id: 'c-m1',
       sectionId: 'c-sec-1',
-      problemIds: ['c-prob-1'],
+      problemIds: ['c-prob-1', 'c-ex-01'],
       courseSlug: 'c-pointers',
       title: 'Module 1: Stack Addresses & Indirection',
       objective: 'Understand how variables occupy memory addresses and how pointers store and dereference those addresses.',
@@ -58,7 +58,7 @@ export const C_POINTERS_COURSE: CourseInfo = {
         {
           id: 'c-4',
           sectionId: 'c-sec-1',
-          problemIds: ['c-prob-1'],
+          problemIds: ['c-prob-1', 'c-ex-01'],
           courseSlug: 'c-pointers',
           moduleId: 'c-m1',
           title: 'C Memory Model: Variables & Byte Addresses',
@@ -156,7 +156,7 @@ export const C_POINTERS_COURSE: CourseInfo = {
     {
       id: 'c-m2',
       sectionId: 'c-sec-2',
-      problemIds: ['c-prob-2', 'c-prob-3'],
+      problemIds: ['c-prob-2', 'c-prob-3', 'c-ex-02', 'c-ex-03'],
       courseSlug: 'c-pointers',
       title: 'Module 2: Pointers with Arrays & Functions',
       objective: 'Connect pointer arithmetic to array indexing and pass-by-pointer function arguments.',
@@ -164,7 +164,7 @@ export const C_POINTERS_COURSE: CourseInfo = {
         {
           id: 'c-5',
           sectionId: 'c-sec-2',
-          problemIds: ['c-prob-2'],
+          problemIds: ['c-prob-2', 'c-ex-02'],
           courseSlug: 'c-pointers',
           moduleId: 'c-m2',
           title: 'Pointers, Arrays & Pointer Arithmetic',
@@ -211,7 +211,7 @@ export const C_POINTERS_COURSE: CourseInfo = {
         {
           id: 'c-6',
           sectionId: 'c-sec-2',
-          problemIds: ['c-prob-3'],
+          problemIds: ['c-prob-3', 'c-ex-03'],
           courseSlug: 'c-pointers',
           moduleId: 'c-m2',
           title: 'Passing Pointers to Functions',
@@ -265,7 +265,7 @@ export const C_POINTERS_COURSE: CourseInfo = {
     {
       id: 'c-m3',
       sectionId: 'c-sec-3',
-      problemIds: ['c-prob-4', 'c-prob-5'],
+      problemIds: ['c-prob-4', 'c-prob-5', 'c-ex-05', 'c-ex-06', 'c-ex-07'],
       courseSlug: 'c-pointers',
       title: 'Module 3: Dynamic Heap & Memory Safety',
       objective: 'Allocate heap blocks with malloc(), release them with free(), and prevent pointer hazards.',
@@ -380,7 +380,7 @@ export const C_POINTERS_COURSE: CourseInfo = {
         {
           id: 'c-8',
           sectionId: 'c-sec-3',
-          problemIds: ['c-prob-4'],
+          problemIds: ['c-prob-4', 'c-ex-05', 'c-ex-06', 'c-ex-07'],
           courseSlug: 'c-pointers',
           moduleId: 'c-m3',
           title: 'Debugging Leaks with Valgrind & ASan',

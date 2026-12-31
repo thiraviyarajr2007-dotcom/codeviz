@@ -43,7 +43,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
     sectionId: 'py-sec-5',
     title: 'Module 13: Functions and Return Values',
     objective: 'Define reusable functions with parameters and return values (distinct from print).',
-    problemIds: ['py-p21', 'py-p22'],
+    problemIds: ['py-p21', 'py-p22', 'py-ex-09'],
     lessons: [
       {
         id: 'py-9',
@@ -88,7 +88,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           correctIndex: 1,
           explanation: 'Python functions without an explicit return statement return None.',
         },
-        problemIds: ['py-p21', 'py-p22'],
+        problemIds: ['py-p21', 'py-p22', 'py-ex-09'],
         simulationNote: 'Curated function call simulation.',
         route: '/workspace?course=python&lesson=py-9',
       },
@@ -102,7 +102,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
     sectionId: 'py-sec-5',
     title: 'Module 14: Scope, References, and Mutation',
     objective: 'Understand local vs global scope, shared object references, and mutation vs rebinding.',
-    problemIds: ['py-p23', 'py-p24'],
+    problemIds: ['py-p23', 'py-p24', 'py-ex-10'],
     lessons: [
       {
         id: 'py-3',
@@ -147,7 +147,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           correctIndex: 1,
           explanation: 'a and b reference the same list object, so appending via b is visible through a.',
         },
-        problemIds: ['py-p23', 'py-p24'],
+        problemIds: ['py-p23', 'py-p24', 'py-ex-10'],
         simulationNote: 'Curated object reference simulation.',
         route: '/workspace?course=python&lesson=py-3',
       },
@@ -218,7 +218,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
     sectionId: 'py-sec-6',
     title: 'Module 16: Exceptions and Error Handling',
     objective: 'Catch specific exceptions cleanly using try, except, else, and finally.',
-    problemIds: ['py-p26', 'py-p27'],
+    problemIds: ['py-p26', 'py-p27', 'py-ex-12'],
     lessons: [
       {
         id: 'py-20',
@@ -264,7 +264,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           correctIndex: 1,
           explanation: 'else runs only when try completes without raising an exception.',
         },
-        problemIds: ['py-p26', 'py-p27'],
+        problemIds: ['py-p26', 'py-p27', 'py-ex-12'],
         simulationNote: 'Curated exception-flow simulation.',
         route: '/workspace?course=python&lesson=py-20',
       },
@@ -336,7 +336,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
     sectionId: 'py-sec-6',
     title: 'Module 18: Comprehensions and Useful Built-ins',
     objective: 'Write readable list comprehensions and combine enumerate(), zip(), sum(), min(), and max().',
-    problemIds: ['py-p30'],
+    problemIds: ['py-p30', 'py-ex-11'],
     lessons: [
       {
         id: 'py-22',
@@ -382,7 +382,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           correctIndex: 1,
           explanation: 'Each element has 1 added, producing [11, 21].',
         },
-        problemIds: ['py-p30'],
+        problemIds: ['py-p30', 'py-ex-11'],
         route: '/workspace?course=python&lesson=py-22',
       },
     ],
@@ -454,7 +454,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
     sectionId: 'py-sec-7',
     title: 'Module 20: Constructors and Instance Methods',
     objective: 'Initialize instance state cleanly with __init__ and guard invariants in methods.',
-    problemIds: ['py-p33', 'py-p34'],
+    problemIds: ['py-p33', 'py-p34', 'py-ex-13'],
     lessons: [
       {
         id: 'py-24',
@@ -497,7 +497,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           correctIndex: 1,
           explanation: 'Python calls __init__ automatically during object instantiation.',
         },
-        problemIds: ['py-p33', 'py-p34'],
+        problemIds: ['py-p33', 'py-p34', 'py-ex-13'],
         simulationNote: 'Curated object state simulation.',
         route: '/workspace?course=python&lesson=py-24',
       },
@@ -511,7 +511,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
     sectionId: 'py-sec-7',
     title: 'Module 21: Inheritance and Encapsulation Basics',
     objective: 'Reuse parent behavior via inheritance/super() and follow Python’s _attribute conventions.',
-    problemIds: ['py-p35'],
+    problemIds: ['py-p35', 'py-ex-14'],
     lessons: [
       {
         id: 'py-25',
@@ -555,7 +555,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           correctIndex: 1,
           explanation: 'Python relies on naming conventions rather than strict private access keywords.',
         },
-        problemIds: ['py-p35'],
+        problemIds: ['py-p35', 'py-ex-14'],
         route: '/workspace?course=python&lesson=py-25',
       },
     ],
@@ -568,7 +568,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
     sectionId: 'py-sec-8',
     title: 'Module 22: Recursion Fundamentals',
     objective: 'Design recursive functions with a clear base case and trace a curated call-stack unwinding.',
-    problemIds: ['py-p36', 'py-p37'],
+    problemIds: ['py-p36', 'py-p37', 'py-ex-15'],
     lessons: [
       {
         id: 'py-10',
@@ -614,7 +614,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           correctIndex: 1,
           explanation: 'Exceeding Python’s maximum recursion depth raises RecursionError.',
         },
-        problemIds: ['py-p36', 'py-p37'],
+        problemIds: ['py-p36', 'py-p37', 'py-ex-15'],
         simulationNote: 'Curated call-stack trace for factorial(3) (the standalone Python Tracing page supports flat loops only).',
         route: '/workspace?course=python&lesson=py-10',
       },
@@ -628,7 +628,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
     sectionId: 'py-sec-8',
     title: 'Module 23: Searching and Sorting in Python',
     objective: 'Trace binary search and bubble sort in Python using CodeViz interactive visualizers.',
-    problemIds: ['py-p38'],
+    problemIds: ['py-p38', 'py-ex-16'],
     lessons: [
       {
         id: 'py-5',
@@ -662,7 +662,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           correctIndex: 0,
           explanation: 'Binary search only works on sorted sequences.',
         },
-        problemIds: ['py-p38'],
+        problemIds: ['py-p38', 'py-ex-16'],
         simulationNote: 'Curated Binary Search simulation with selectable preset targets.',
         route: '/workspace?course=python&lesson=py-5',
       },
@@ -698,7 +698,7 @@ export const PYTHON_MODULES_5_TO_8: CourseModule[] = [
           correctIndex: 0,
           explanation: 'The first pass bubbles the largest element to the final index.',
         },
-        problemIds: ['py-p38'],
+        problemIds: ['py-p38', 'py-ex-16'],
         simulationNote: 'Curated Bubble Sort simulation with preset arrays.',
         route: '/workspace?course=python&lesson=py-6',
         visualizerRoute: '/visualize/bubble-sort',
