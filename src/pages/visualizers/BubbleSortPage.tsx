@@ -315,6 +315,11 @@ export const BubbleSortPage: React.FC = () => {
   const [stepIndex, setStepIndex] = useState(Number.isInteger(sharedStep) && sharedStep > 0 ? sharedStep : 0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(sharedSpeed);
+  const [raceMode, setRaceMode] = useState(false);
+  const [raceAlgoB, setRaceAlgoB] = useState<SortAlgo>('insertion');
+  const [predictMode, setPredictMode] = useState(false);
+  const [predictionFeedback, setPredictionFeedback] = useState<{ correct: boolean; message: string; stepKey: number } | null>(null);
+  const [predScore, setPredScore] = useState({ correct: 0, total: 0 });
 
   const activeInput = customArray ?? PRESETS[presetKey];
   const steps = useMemo(() => {
@@ -322,9 +327,17 @@ export const BubbleSortPage: React.FC = () => {
     if (algo === 'insertion') return buildInsertionSortSteps(activeInput);
     return buildBubbleSortSteps(activeInput);
   }, [algo, activeInput]);
+  const stepsB = useMemo(() => {
+    if (raceAlgoB === 'selection') return buildSelectionSortSteps(activeInput);
+    if (raceAlgoB === 'insertion') return buildInsertionSortSteps(activeInput);
+    return buildBubbleSortSteps(activeInput);
+  }, [raceAlgoB, activeInput]);
+  const totalTimelineSteps = raceMode ? Math.max(steps.length, stepsB.length) : steps.length;
   const safeIdx = Math.min(stepIndex, steps.length - 1);
+  const safeIdxB = Math.min(stepIndex, stepsB.length - 1);
   const step = steps[safeIdx];
-  const maxVal = Math.max(...step.array, 1);
+  const stepB = stepsB[safeIdxB];
+  const maxVal = Math.max(...activeInput, 1);
 
   const barKeys = useMemo(() => {
     const counts = new Map<number, number>();
@@ -382,8 +395,8 @@ export const BubbleSortPage: React.FC = () => {
       title={algoMeta.title}
       trackLabel="DSA — Linear"
       filename={algoMeta.filename}
-      stepIndex={safeIdx}
-      totalSteps={steps.length}
+      stepIndex={Math.min(stepIndex, totalTimelineSteps - 1)}
+      totalSteps={totalTimelineSteps}
       playing={playing}
       speed={speed}
       onStepChange={handleStepChange}
@@ -391,6 +404,7 @@ export const BubbleSortPage: React.FC = () => {
       onReset={() => {
         setPlaying(false);
         setStepIndex(0);
+        setPredictionFeedback(null);
         writeShareParams(activeInput, 0);
       }}
       onSpeedChange={(nextSpeed) => {
@@ -461,15 +475,127 @@ export const BubbleSortPage: React.FC = () => {
             </button>
           </form>
           {inputError && <span id="array-error" role="alert" className="text-[11px] text-error font-medium">{inputError}</span>}
+          <button
+            type="button"
+            aria-pressed={raceMode}
+            onClick={() => {
+              setPlaying(false);
+              setRaceMode((r) => !r);
+              setPredictMode(false);
+              setPredictionFeedback(null);
+              setStepIndex(0);
+            }}
+            className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
+              raceMode
+                ? 'bg-primary-container text-on-primary border-primary-container'
+                : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'
+            }`}
+          >
+            Compare Race (2x)
+          </button>
+          {raceMode && (
+            <select
+              aria-label="Select race algorithm B"
+              value={raceAlgoB}
+              onChange={(e) => {
+                setPlaying(false);
+                setRaceAlgoB(parseAlgoParam(e.target.value));
+                setStepIndex(0);
+              }}
+              className="rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold py-1 px-2.5"
+            >
+              <option value="bubble">vs Bubble Sort</option>
+              <option value="selection">vs Selection Sort</option>
+              <option value="insertion">vs Insertion Sort</option>
+            </select>
+          )}
+          {!raceMode && (
+            <button
+              type="button"
+              aria-pressed={predictMode}
+              onClick={() => {
+                setPlaying(false);
+                setPredictMode((p) => !p);
+                setPredictionFeedback(null);
+              }}
+              className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
+                predictMode
+                  ? 'bg-secondary-container text-on-secondary border-secondary-container'
+                  : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'
+              }`}
+            >
+              Predict Mode
+            </button>
+          )}
         </div>
       }
     >
+      {raceMode ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {[
+            { label: ALGO_META[algo].title, cur: step, doneAt: steps.length - 1, finished: stepIndex >= steps.length - 1 },
+            { label: ALGO_META[raceAlgoB].title, cur: stepB, doneAt: stepsB.length - 1, finished: stepIndex >= stepsB.length - 1 },
+          ].map((lane, laneIdx) => (
+            <div key={laneIdx} className="min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-on-surface">{lane.label}</h3>
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono tabular-nums">
+                  <span className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary-ink font-semibold">
+                    Cmp: {lane.cur.comparisons}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-secondary-ink font-semibold">
+                    Swaps: {lane.cur.swaps}
+                  </span>
+                  {lane.finished && (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200 font-semibold">
+                      Finished at Step {lane.doneAt + 1}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="h-48 flex items-end justify-center gap-2 px-3 pt-5 pb-2 bg-surface-container-low rounded-xl border border-outline-variant">
+                {lane.cur.array.map((val, idx) => {
+                  const isComparing = lane.cur.comparing && (lane.cur.comparing[0] === idx || lane.cur.comparing[1] === idx);
+                  const isSorted =
+                    idx >= lane.cur.sortedFrom ||
+                    (lane.cur.sortedPrefixEnd !== undefined && idx < lane.cur.sortedPrefixEnd);
+                  const heightPct = Math.round((val / maxVal) * 100);
+                  return (
+                    <div key={`${laneIdx}-${idx}`} className="flex flex-col items-center gap-1 flex-1 max-w-[48px] h-full justify-end min-w-0">
+                      <span className="font-mono text-[11px] font-bold text-on-surface tabular-nums">{val}</span>
+                      <div
+                        className={`w-full rounded-t-md transition-[transform,background-color] duration-150 ${
+                          isSorted
+                            ? 'bg-emerald-500'
+                            : isComparing && lane.cur.swapped
+                            ? 'bg-secondary-container'
+                            : isComparing
+                            ? 'bg-primary-container'
+                            : 'bg-outline-variant'
+                        }`}
+                        style={{ height: `${Math.max(18, heightPct)}%` }}
+                      />
+                      <span className="font-mono text-[10px] text-on-surface-variant tabular-nums">[{idx}]</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-on-surface-variant">{lane.cur.note}</p>
+            </div>
+          ))}
+        </div>
+      ) : (
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs font-medium text-on-surface-variant">
             Bar visualization
           </span>
-          <div className="flex items-center gap-3 text-xs font-mono">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
+            {predictMode && (
+              <span className="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-semibold tabular-nums">
+                Prediction: {predScore.correct} / {predScore.total}
+              </span>
+            )}
             <span className="px-2.5 py-1 rounded-full bg-primary-fixed text-primary-ink font-semibold tabular-nums">
               Comparisons: {step.comparisons}
             </span>
@@ -478,6 +604,65 @@ export const BubbleSortPage: React.FC = () => {
             </span>
           </div>
         </div>
+
+        {predictMode && step.comparing && safeIdx + 1 < steps.length && (() => {
+          const nextStep = steps[safeIdx + 1];
+          const willSwap = Boolean(nextStep.swapped);
+          const alreadyAnswered = predictionFeedback?.stepKey === safeIdx;
+          const handleGuess = (guessSwap: boolean) => {
+            if (alreadyAnswered) return;
+            const correct = guessSwap === willSwap;
+            setPredScore((prev) => ({ correct: prev.correct + (correct ? 1 : 0), total: prev.total + 1 }));
+            setPredictionFeedback({
+              stepKey: safeIdx,
+              correct,
+              message: willSwap
+                ? `Yes — the highlighted pair swaps (${nextStep.note})`
+                : 'No — the pair stays in order on the next step.',
+            });
+          };
+          return (
+            <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 space-y-3">
+              <p className="text-xs font-semibold text-on-surface">
+                Predict Next Step: Will these highlighted elements swap on the next step?
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={alreadyAnswered}
+                  onClick={() => handleGuess(true)}
+                  className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-low text-xs font-semibold text-on-surface hover:bg-surface-container disabled:opacity-50"
+                >
+                  Yes — Swap
+                </button>
+                <button
+                  type="button"
+                  disabled={alreadyAnswered}
+                  onClick={() => handleGuess(false)}
+                  className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-low text-xs font-semibold text-on-surface hover:bg-surface-container disabled:opacity-50"
+                >
+                  No — Keep Order
+                </button>
+              </div>
+              {alreadyAnswered && predictionFeedback && (
+                <div className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
+                  predictionFeedback.correct
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+                    : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200'
+                }`}>
+                  <span><strong>{predictionFeedback.correct ? 'Correct!' : 'Not quite.'}</strong> {predictionFeedback.message}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleStepChange(Math.min(steps.length - 1, safeIdx + 1))}
+                    className="font-semibold underline"
+                  >
+                    Next Step →
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         <div className="h-60 flex items-end justify-center gap-3 sm:gap-5 px-4 pt-6 pb-2 bg-surface-container-low rounded-xl border border-outline-variant">
           {step.array.map((val, idx) => {
@@ -526,6 +711,7 @@ export const BubbleSortPage: React.FC = () => {
           </span>
         </div>
       </div>
+      )}
     </VisualizerShell>
   );
 };

@@ -247,6 +247,9 @@ export const BinaryTreesGraphPage: React.FC = () => {
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [predictMode, setPredictMode] = useState(false);
+  const [predFeedback, setPredFeedback] = useState<{ correct: boolean; message: string; stepKey: number } | null>(null);
+  const [predScore, setPredScore] = useState({ correct: 0, total: 0 });
 
   const isGraphMode = mode === 'graph_bfs' || mode === 'graph_dfs';
   const treeNodes = useMemo(() => buildTreeNodes(values, preset), [values, preset]);
@@ -429,10 +432,93 @@ export const BinaryTreesGraphPage: React.FC = () => {
               )}
             </>
           )}
+          <button
+            type="button"
+            aria-pressed={predictMode}
+            onClick={() => {
+              setPlaying(false);
+              setPredictMode((p) => !p);
+              setPredFeedback(null);
+            }}
+            className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
+              predictMode
+                ? 'bg-secondary-container text-on-secondary border-secondary-container'
+                : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'
+            }`}
+          >
+            Predict Mode
+          </button>
         </div>
       }
     >
       <div className="space-y-5">
+        {predictMode && (() => {
+          const nextStep = steps[safeIdx + 1];
+          const actual = nextStep?.activeId;
+          if (!nextStep || actual === null || actual === undefined) return null;
+          const pool = (isGraphMode ? GRAPH_NODES.map((n) => n.id) : treeNodes.map((n) => n.id)) as (string | number)[];
+          const distractors = pool.filter((id) => id !== actual && !step.visited.includes(id)).slice(0, 2);
+          const candidates = [actual, ...distractors];
+          if (candidates.length < 3) {
+            for (const id of pool) {
+              if (!candidates.includes(id)) candidates.push(id);
+              if (candidates.length >= 3) break;
+            }
+          }
+          candidates.sort((a, b) => String(a).localeCompare(String(b)));
+          const answered = predFeedback?.stepKey === safeIdx;
+          const handleGuess = (val: string | number) => {
+            if (answered) return;
+            const correct = val === actual;
+            setPredScore((prev) => ({ correct: prev.correct + (correct ? 1 : 0), total: prev.total + 1 }));
+            setPredFeedback({
+              stepKey: safeIdx,
+              correct,
+              message: `Next visited node is ${actual}. (${nextStep.note})`,
+            });
+          };
+          return (
+            <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-on-surface">
+                  Predict Next Step: Which node is visited next?
+                </p>
+                <span className="px-2 py-0.5 rounded-full bg-surface-container-low border border-outline-variant text-[11px] font-mono font-semibold text-on-surface tabular-nums">
+                  Prediction: {predScore.correct} / {predScore.total}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {candidates.map((cand) => (
+                  <button
+                    key={String(cand)}
+                    type="button"
+                    disabled={answered}
+                    onClick={() => handleGuess(cand)}
+                    className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-low font-mono text-xs font-semibold text-on-surface hover:bg-surface-container disabled:opacity-50"
+                  >
+                    Node {cand}
+                  </button>
+                ))}
+              </div>
+              {answered && predFeedback && (
+                <div className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
+                  predFeedback.correct
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+                    : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200'
+                }`}>
+                  <span><strong>{predFeedback.correct ? 'Correct!' : 'Not quite.'}</strong> {predFeedback.message}</span>
+                  <button
+                    type="button"
+                    onClick={() => setStepIndex((i) => Math.min(steps.length - 1, i + 1))}
+                    className="font-semibold underline"
+                  >
+                    Next Step →
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })()}
         <div className="bg-surface-container-low rounded-xl border border-outline-variant p-4 flex flex-col items-center gap-2">
           <div className="text-[11px] font-medium text-on-surface-variant">
             {isGraphMode

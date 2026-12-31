@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DashboardView, Icon, type NavItem } from '../codeviz-six/CodeVizViews';
 import { StudyStreakCard } from '../components/StudyStreakCard';
+import { getDailyChallenge, pickRandomChallenge } from '../lib/dailyChallenge';
 import { chrome, labs } from '../codeviz-six/adapters';
 import { COURSES, QUIZ_QUESTIONS, getContinueLesson, getCourseStats } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
@@ -23,6 +24,10 @@ const baseSecondary: NavItem[] = [
 export const StudentDashboardPage: React.FC = () => {
   const { state, isFirebaseConfigured, isAdminClaim, startFreshDemo } = useAppState();
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [challenge, setChallenge] = useState(() => getDailyChallenge());
+  const challengeDone = Boolean(
+    challenge && (state.completedProblems.includes(challenge.problem.id) || state.verifiedProblems.includes(challenge.problem.id))
+  );
   const secondary: NavItem[] = (state.user.role === 'admin' || isAdminClaim)
     ? [...baseSecondary, { label: 'Admin (staff only)', href: '/admin', icon: 'settings' }]
     : baseSecondary;
@@ -65,7 +70,49 @@ export const StudentDashboardPage: React.FC = () => {
     secondary={secondary} completed={completed} total={total} nextTitle={course.title} nextSymbol={course.icon}
     workspaceMenu={<Link to="/my-learning" aria-label="Open student workspace" className="cv6-icon-button"><Icon name="chevron" size={18} /></Link>}
     profileMenu={<Link to="/profile" aria-label="Open profile" className="cv6-icon-button"><Icon name="chevron" size={18} /></Link>}
-    streakSlot={<StudyStreakCard activityDates={state.activityDates} compact />}
+    streakSlot={
+      <div className="space-y-4">
+        <StudyStreakCard activityDates={state.activityDates} compact />
+        {challenge && (
+          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                <span className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary-ink uppercase tracking-wide">
+                  Today&apos;s Challenge
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant">
+                  {challenge.courseTitle}
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-secondary-ink">
+                  {challenge.problem.difficulty}
+                </span>
+                {challengeDone && (
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+                    Completed
+                  </span>
+                )}
+              </div>
+              <h3 className="text-sm font-semibold text-on-surface truncate">{challenge.problem.title}</h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setChallenge((prev) => pickRandomChallenge(prev?.problem.id))}
+                className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-low text-xs font-semibold text-on-surface hover:bg-surface-container"
+              >
+                Shuffle Practice
+              </button>
+              <Link
+                to={`/workspace?course=${challenge.courseSlug}&lesson=${challenge.lessonId}`}
+                className="px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+              >
+                Solve Now →
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    }
     continueAction={{ label: `Continue: ${lesson?.title || 'Pick a lesson'}`, href: lesson?.route || '/workspace' }}
     stats={[
       { label: 'Enrolled courses', value: state.enrolledCourses.length, icon: 'layers', action: { label: 'My Learning →', href: '/my-learning' } },

@@ -156,6 +156,70 @@ export const MyLearningPage: React.FC = () => {
             })}
           </div>
         )}
+
+        {/* Bookmarked Lessons & Personal Notes */}
+        <section className="space-y-4 pt-4 border-t border-outline-variant">
+          <div>
+            <h2 className="text-lg font-bold text-on-surface">Bookmarked Lessons &amp; Notes</h2>
+            <p className="text-xs text-on-surface-variant mt-0.5">
+              Quick revision list for lessons you bookmarked or annotated while studying.
+            </p>
+          </div>
+          {(() => {
+            const bookmarkedIds = state.bookmarkedLessons ?? [];
+            const notesMap = state.lessonNotes ?? {};
+            const savedIds = [...new Set([...bookmarkedIds, ...Object.keys(notesMap)])];
+            const items = savedIds
+              .map((lid) => {
+                for (const c of COURSES) {
+                  for (const m of c.modules) {
+                    const l = m.lessons.find((item) => item.id === lid);
+                    if (l) return { course: c, lesson: l, isBookmarked: bookmarkedIds.includes(lid), note: notesMap[lid] || '' };
+                  }
+                }
+                return null;
+              })
+              .filter(Boolean) as { course: (typeof COURSES)[number]; lesson: (typeof COURSES)[number]['modules'][number]['lessons'][number]; isBookmarked: boolean; note: string }[];
+
+            if (items.length === 0) {
+              return (
+                <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 text-center text-sm text-on-surface-variant">
+                  No bookmarked lessons or personal notes yet. Open any lesson in the Workspace to bookmark it or jot down study notes.
+                </div>
+              );
+            }
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {items.map(({ course, lesson, isBookmarked, note }) => (
+                  <div key={lesson.id} className="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 space-y-2.5 flex flex-col justify-between">
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                        <span className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary-ink">{course.title}</span>
+                        {isBookmarked && (
+                          <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-secondary-ink">Bookmarked</span>
+                        )}
+                      </div>
+                      <h3 className="text-sm font-semibold text-on-surface">{lesson.title}</h3>
+                      {note && (
+                        <p className="text-xs text-on-surface-variant bg-surface-container-low border border-outline-variant rounded-lg p-2.5 line-clamp-3 break-words">
+                          {note}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <Link
+                        to={`/workspace?course=${course.slug}&lesson=${lesson.id}`}
+                        className="text-xs font-semibold text-primary-ink underline hover:opacity-80"
+                      >
+                        Open Lesson →
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+        </section>
       </div>
       {certCourseSlug && (() => {
         const target = COURSES.find((c) => c.slug === certCourseSlug);

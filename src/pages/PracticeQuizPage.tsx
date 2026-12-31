@@ -38,6 +38,14 @@ export const PracticeQuizPage: React.FC = () => {
 
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
   const [retriedIds, setRetriedIds] = useState<Record<string, boolean>>({});
+  const [quizMode, setQuizMode] = useState<'practice' | 'sprint'>('practice');
+  const [sprintLength, setSprintLength] = useState<5 | 10>(5);
+  const [sprintPhase, setSprintPhase] = useState<'setup' | 'running' | 'done'>('setup');
+  const [sprintQuestions, setSprintQuestions] = useState<QuizQuestion[]>([]);
+  const [sprintIdx, setSprintIdx] = useState(0);
+  const [sprintAnswers, setSprintAnswers] = useState<Record<string, { selected: number; correct: boolean }>>({});
+  const [sprintSecondsLeft, setSprintSecondsLeft] = useState(180);
+  const [sprintDuration, setSprintDuration] = useState(180);
 
   const filteredQuestions = useMemo(() => {
     return QUIZ_QUESTIONS.filter((q) => {
@@ -93,6 +101,33 @@ export const PracticeQuizPage: React.FC = () => {
     window.addEventListener('keydown', handleOptionShortcut);
     return () => window.removeEventListener('keydown', handleOptionShortcut);
   }, [activeList, currentIdx, state.quizAnswers, retriedIds]);
+
+  useEffect(() => {
+    if (quizMode !== 'sprint' || sprintPhase !== 'running') return;
+    const timer = window.setInterval(() => {
+      setSprintSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setSprintPhase('done');
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [quizMode, sprintPhase]);
+
+  const startSprint = (pool?: QuizQuestion[]) => {
+    const source = pool && pool.length > 0 ? pool : filteredQuestions;
+    const count = Math.min(pool ? pool.length : sprintLength, source.length);
+    const chosen = source.slice(0, count);
+    const totalSec = count <= 5 ? 180 : 360;
+    setSprintQuestions(chosen);
+    setSprintIdx(0);
+    setSprintAnswers({});
+    setSprintDuration(totalSec);
+    setSprintSecondsLeft(totalSec);
+    setSprintPhase('running');
+  };
 
   if (!filteredQuestions.length) {
     const course = COURSES.find(item => item.slug === courseFilter);
@@ -194,6 +229,178 @@ export const PracticeQuizPage: React.FC = () => {
           </div>
         </header>
 
+        {/* Mode Toggle: Practice vs Timed Sprint */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-lg border border-outline-variant bg-surface-container-low p-0.5">
+            <button
+              type="button"
+              aria-pressed={quizMode === 'practice'}
+              onClick={() => setQuizMode('practice')}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                quizMode === 'practice' ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
+              }`}
+            >
+              Practice Mode
+            </button>
+            <button
+              type="button"
+              aria-pressed={quizMode === 'sprint'}
+              onClick={() => setQuizMode('sprint')}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                quizMode === 'sprint' ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
+              }`}
+            >
+              Timed Sprint
+            </button>
+          </div>
+        </div>
+
+        {quizMode === 'sprint' ? (
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-5 depth-card">
+            {sprintPhase === 'setup' && (
+              <div className="space-y-4">
+                <div>
+                  <h2 className="text-lg font-bold text-on-surface">Timed Interview Sprint</h2>
+                  <p className="text-sm text-on-surface-variant mt-1">
+                    Answer a rapid countdown set from the active track filter and get a weak-topic breakdown.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={sprintLength === 5}
+                    onClick={() => setSprintLength(5)}
+                    className={`px-3.5 py-2 rounded-lg border text-xs font-semibold ${
+                      sprintLength === 5 ? 'bg-primary-fixed text-primary-ink border-primary' : 'bg-surface-container-low border-outline-variant text-on-surface'
+                    }`}
+                  >
+                    5 Questions · 3 min
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={sprintLength === 10}
+                    onClick={() => setSprintLength(10)}
+                    className={`px-3.5 py-2 rounded-lg border text-xs font-semibold ${
+                      sprintLength === 10 ? 'bg-primary-fixed text-primary-ink border-primary' : 'bg-surface-container-low border-outline-variant text-on-surface'
+                    }`}
+                  >
+                    10 Questions · 6 min
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => startSprint()}
+                  className="px-5 py-2.5 rounded-lg bg-primary-container text-on-primary text-sm font-semibold hover:bg-primary"
+                >
+                  Start Sprint
+                </button>
+              </div>
+            )}
+
+            {sprintPhase === 'running' && sprintQuestions[sprintIdx] && (() => {
+              const sq = sprintQuestions[sprintIdx];
+              const mins = Math.floor(sprintSecondsLeft / 60);
+              const secs = String(sprintSecondsLeft % 60).padStart(2, '0');
+              return (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant pb-3">
+                    <span className="text-xs font-semibold text-on-surface-variant tabular-nums">
+                      Sprint Question {sprintIdx + 1} of {sprintQuestions.length}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-primary-fixed text-primary-ink font-mono text-xs font-bold tabular-nums">
+                      {mins}:{secs}
+                    </span>
+                  </div>
+                  <h2 className="text-base font-semibold text-on-surface">{sq.prompt}</h2>
+                  {sq.codeSnippet && (
+                    <pre className="p-3 rounded-lg bg-surface-container-low border border-outline-variant text-xs font-mono overflow-x-auto text-on-surface">
+                      {sq.codeSnippet}
+                    </pre>
+                  )}
+                  <div className="grid grid-cols-1 gap-2">
+                    {sq.options.map((opt, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          const correct = idx === sq.correctIndex;
+                          setSprintAnswers((prev) => ({ ...prev, [sq.id]: { selected: idx, correct } }));
+                          recordQuizAnswer(sq.id, idx, correct);
+                          if (sprintIdx + 1 < sprintQuestions.length) {
+                            setSprintIdx((i) => i + 1);
+                          } else {
+                            setSprintPhase('done');
+                          }
+                        }}
+                        className="w-full text-left px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low hover:bg-surface-container text-sm text-on-surface transition-colors"
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {sprintPhase === 'done' && (() => {
+              const total = sprintQuestions.length || 1;
+              const score = sprintQuestions.filter((sq) => sprintAnswers[sq.id]?.correct).length;
+              const pct = Math.round((score / total) * 100);
+              const elapsed = Math.max(0, sprintDuration - sprintSecondsLeft);
+              const missed = sprintQuestions.filter((sq) => !sprintAnswers[sq.id]?.correct);
+              const weakTopics = [...new Set(missed.map((m) => m.topic))];
+              return (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-lg font-bold text-on-surface">Interview Readiness Summary</h2>
+                      <p className="text-xs text-on-surface-variant mt-0.5 tabular-nums">
+                        Score: {score} / {total} ({pct}%) · Time taken: {elapsed}s
+                      </p>
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-primary-fixed text-primary-ink font-mono text-sm font-bold tabular-nums">
+                      {pct}%
+                    </span>
+                  </div>
+                  {weakTopics.length > 0 && (
+                    <div className="rounded-lg border border-outline-variant bg-surface-container-low p-3 space-y-2">
+                      <div className="text-xs font-semibold text-on-surface">Weakest Topics to Review</div>
+                      <ul className="space-y-1 text-xs">
+                        {missed.slice(0, 4).map((m) => (
+                          <li key={m.id} className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-on-surface-variant">{m.topic}</span>
+                            <Link to={getVisualizerForQuestion(m)} className="text-primary-ink font-semibold underline">
+                              Review in Visualizer →
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {missed.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => startSprint(missed)}
+                        className="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+                      >
+                        Retry Missed Questions ({missed.length})
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setSprintPhase('setup')}
+                      className="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container"
+                    >
+                      New Sprint
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        ) : (
+        <>
         {/* Course Filter Tabs */}
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -447,6 +654,8 @@ export const PracticeQuizPage: React.FC = () => {
               </div>
             </div>
           </>
+        )}
+        </>
         )}
       </div>
     </StudentSidebarLayout>

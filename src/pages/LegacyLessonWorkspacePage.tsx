@@ -69,7 +69,7 @@ interface LessonWorkspacePageProps {
 }
 
 export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ forceMobile = false }) => {
-  const { state, toggleLessonComplete, toggleProblemComplete, markProblemVerified, recordQuizAnswer, isFirebaseConfigured } = useAppState();
+  const { state, toggleLessonComplete, toggleProblemComplete, markProblemVerified, recordQuizAnswer, toggleBookmarkLesson, saveLessonNote, isFirebaseConfigured } = useAppState();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const courseParam = searchParams.get('course');
@@ -338,6 +338,21 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             <ThemeIconButton compact variant="outline" />
             <button
               type="button"
+              aria-pressed={(state.bookmarkedLessons ?? []).includes(lesson.id)}
+              aria-label={(state.bookmarkedLessons ?? []).includes(lesson.id) ? 'Remove lesson bookmark' : 'Bookmark lesson'}
+              onClick={() => toggleBookmarkLesson(lesson.id)}
+              className={`px-2.5 py-1.5 min-h-[40px] min-w-[40px] justify-center rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1 ${
+                (state.bookmarkedLessons ?? []).includes(lesson.id)
+                  ? 'bg-secondary-fixed border-secondary text-secondary-ink'
+                  : 'bg-surface-container-lowest border-outline-variant text-on-surface hover:bg-surface-container-low'
+              }`}
+            >
+              <span aria-hidden="true" className={`material-symbols-outlined text-[18px] ${(state.bookmarkedLessons ?? []).includes(lesson.id) ? 'fill-icon' : ''}`}>
+                bookmark
+              </span>
+            </button>
+            <button
+              type="button"
               aria-pressed={isCompleted}
               aria-label={isCompleted ? 'Mark lesson incomplete' : 'Mark lesson complete'}
               onClick={() => toggleLessonComplete(lesson.id)}
@@ -376,6 +391,32 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
           forceMobile ? 'max-w-3xl sm:px-6' : 'max-w-[1440px] sm:px-6'
         }`}
       >
+        <details className="rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-2.5">
+          <summary className="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-semibold text-on-surface">
+            <span className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-primary-ink">edit_note</span>
+              My Study Notes
+            </span>
+            <span className="text-[11px] font-medium text-on-surface-variant">
+              {(state.lessonNotes ?? {})[lesson.id] ? 'Saved locally' : 'Empty'}
+            </span>
+          </summary>
+          <div className="pt-2.5 space-y-1.5">
+            <textarea
+              aria-label="Personal study notes for this lesson"
+              value={(state.lessonNotes ?? {})[lesson.id] ?? ''}
+              onChange={(e) => saveLessonNote(lesson.id, e.target.value)}
+              rows={3}
+              maxLength={4000}
+              placeholder="Write your own summary, edge cases, or interview takeaways..."
+              className="w-full rounded-lg border border-outline-variant bg-surface-container-low text-on-surface text-xs p-2.5 placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary/40"
+            />
+            <div className="flex items-center justify-between text-[11px] text-on-surface-variant tabular-nums">
+              <span>Auto-saved locally in your browser</span>
+              <span>{((state.lessonNotes ?? {})[lesson.id] ?? '').length} / 4000</span>
+            </div>
+          </div>
+        </details>
         {forceMobile && (
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-xs">
             <span className="font-semibold text-primary-ink">Focused Single-Column View</span>

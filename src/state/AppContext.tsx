@@ -86,6 +86,8 @@ export interface AppState {
   verifiedProblems: string[];
   activityDates: string[];
   bookmarkedCourses: string[];
+  bookmarkedLessons?: string[];
+  lessonNotes?: Record<string, string>;
   quizAnswers: Record<string, { selectedIndex: number; isCorrect: boolean }>;
   notifications: NotificationItem[];
   applications: InternshipApplication[];
@@ -114,6 +116,8 @@ const DEFAULT_STATE: AppState = {
   verifiedProblems: [],
   activityDates: [],
   bookmarkedCourses: ['dsa', 'c-pointers'],
+  bookmarkedLessons: [],
+  lessonNotes: {},
   quizAnswers: {},
   notifications: [
     {
@@ -280,6 +284,8 @@ interface AppContextValue {
   markProblemVerified: (problemId: string) => void;
   enrollCourse: (courseSlug: string) => void;
   toggleBookmarkCourse: (courseSlug: string) => void;
+  toggleBookmarkLesson: (lessonId: string) => void;
+  saveLessonNote: (lessonId: string, note: string) => void;
   recordQuizAnswer: (questionId: string, selectedIndex: number, isCorrect: boolean) => void;
   resetQuizAnswers: () => void;
   markNotificationRead: (id: string) => void;
@@ -298,7 +304,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 const EMPTY_ACCOUNT_STATE: AppState = {
   ...DEFAULT_STATE,
   user: { name: 'Guest', email: '', handle: '@guest', role: 'student', signedIn: false },
-  enrolledCourses: [], completedLessons: [], completedProblems: [], verifiedProblems: [], activityDates: [], bookmarkedCourses: [],
+  enrolledCourses: [], completedLessons: [], completedProblems: [], verifiedProblems: [], activityDates: [], bookmarkedCourses: [], bookmarkedLessons: [], lessonNotes: {},
   quizAnswers: {}, notifications: [], applications: [],
 };
 
@@ -639,6 +645,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
+  const toggleBookmarkLesson = (lessonId: string) => {
+    if (!lessonId.trim()) return;
+    setState((prev) => {
+      const current = prev.bookmarkedLessons ?? [];
+      const exists = current.includes(lessonId);
+      const bookmarkedLessons = exists
+        ? current.filter((id) => id !== lessonId)
+        : [...current, lessonId];
+      return { ...prev, bookmarkedLessons };
+    });
+  };
+
+  const saveLessonNote = (lessonId: string, note: string) => {
+    if (!lessonId.trim()) return;
+    const sanitized = note.slice(0, 4000);
+    setState((prev) => {
+      const nextNotes = { ...(prev.lessonNotes ?? {}) };
+      if (sanitized.trim() === '') {
+        delete nextNotes[lessonId];
+      } else {
+        nextNotes[lessonId] = sanitized;
+      }
+      return { ...prev, lessonNotes: nextNotes };
+    });
+  };
+
   const recordQuizAnswer = (questionId: string, selectedIndex: number, isCorrect: boolean) => {
     setState((prev) => {
       const quizAnswers = {
@@ -854,6 +886,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         markProblemVerified,
         enrollCourse,
         toggleBookmarkCourse,
+        toggleBookmarkLesson,
+        saveLessonNote,
         recordQuizAnswer,
         resetQuizAnswers,
         markNotificationRead,

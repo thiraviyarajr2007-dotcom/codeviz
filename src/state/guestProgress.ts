@@ -1,6 +1,6 @@
 import type { AppState } from './AppContext'
 
-const lists = ['completedLessons', 'completedProblems', 'verifiedProblems', 'activityDates', 'bookmarkedCourses', 'enrolledCourses'] as const
+const lists = ['completedLessons', 'completedProblems', 'verifiedProblems', 'activityDates', 'bookmarkedCourses', 'bookmarkedLessons', 'enrolledCourses'] as const
 
 export function readGuest(raw: string | null, defaults: AppState) {
   if (raw === null) return { state: defaults, repaired: false }
@@ -30,6 +30,18 @@ export function readGuest(raw: string | null, defaults: AppState) {
       } else repaired = true
     }
   }
+  const notes = state.lessonNotes
+  if (!notes || typeof notes !== 'object' || Array.isArray(notes)) {
+    state.lessonNotes = {}
+    repaired = true
+  } else {
+    state.lessonNotes = {}
+    for (const [id, text] of Object.entries(notes)) {
+      if (typeof text === 'string' && id.trim()) {
+        state.lessonNotes[id] = text.slice(0, 4000)
+      } else repaired = true
+    }
+  }
   return { state, repaired }
 }
 
@@ -54,6 +66,13 @@ export function mergeGuest(base: AppState, local: AppState, latest: AppState): A
   }
   for (const [id, value] of Object.entries(local.quizAnswers)) {
     if (JSON.stringify(value) !== JSON.stringify(base.quizAnswers[id])) next.quizAnswers[id] = value
+  }
+  next.lessonNotes = { ...(latest.lessonNotes ?? {}) }
+  for (const id of Object.keys(base.lessonNotes ?? {})) {
+    if (!Object.prototype.hasOwnProperty.call(local.lessonNotes ?? {}, id)) delete next.lessonNotes[id]
+  }
+  for (const [id, value] of Object.entries(local.lessonNotes ?? {})) {
+    if (value !== (base.lessonNotes ?? {})[id]) next.lessonNotes[id] = value
   }
   return next
 }
