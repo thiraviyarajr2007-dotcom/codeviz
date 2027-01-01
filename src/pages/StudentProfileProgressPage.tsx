@@ -138,7 +138,7 @@ export const StudentProfileProgressPage: React.FC = () => {
                 void signOutDemo();
                 navigate('/login');
               }}
-              className="cv-tactile inline-flex items-center min-h-[36px] px-3.5 py-2 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+              className="cv-tactile inline-flex items-center min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
             >
               Sign Out
             </button>
@@ -146,7 +146,7 @@ export const StudentProfileProgressPage: React.FC = () => {
               <button
                 type="button"
                 onClick={resetDemoState}
-                className="cv-tactile inline-flex items-center min-h-[36px] px-3.5 py-2 rounded-lg border border-error/40 text-xs font-semibold text-error hover:bg-error-container/40"
+                className="cv-tactile inline-flex items-center min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-lg border border-error/40 text-xs font-semibold text-error hover:bg-error-container/40"
               >
                 Reset Local Demo Data
               </button>
@@ -236,11 +236,11 @@ export const StudentProfileProgressPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleExportProgress}
-                className="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+                className="inline-flex items-center min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
               >
                 Export Progress (JSON)
               </button>
-              <label className="px-3.5 py-2 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface text-xs font-semibold hover:bg-surface-container cursor-pointer">
+              <label className="inline-flex items-center min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface text-xs font-semibold hover:bg-surface-container cursor-pointer">
                 <span>Import Progress (JSON)</span>
                 <input
                   type="file"

@@ -277,7 +277,7 @@ export const ArenaPage: React.FC = () => {
                       key={t}
                       type="button"
                       onClick={() => setTrackFilter(t)}
-                      className={`min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                      className={`min-h-[40px] sm:min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition ${
                         trackFilter === t
                           ? 'border-primary bg-primary/10 text-primary'
                           : 'border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface'

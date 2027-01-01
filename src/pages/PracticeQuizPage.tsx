@@ -222,7 +222,7 @@ export const PracticeQuizPage: React.FC = () => {
                 setPendingChoice(null);
                 setCurrentIdx(0);
               }}
-              className="cv-tactile inline-flex items-center min-h-[36px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low"
+              className="cv-tactile inline-flex items-center min-h-[40px] sm:min-h-[36px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low"
             >
               Reset Quiz
             </button>
@@ -236,7 +236,7 @@ export const PracticeQuizPage: React.FC = () => {
               type="button"
               aria-pressed={quizMode === 'practice'}
               onClick={() => setQuizMode('practice')}
-              className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+              className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                 quizMode === 'practice' ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
               }`}
             >
@@ -246,7 +246,7 @@ export const PracticeQuizPage: React.FC = () => {
               type="button"
               aria-pressed={quizMode === 'sprint'}
               onClick={() => setQuizMode('sprint')}
-              className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+              className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                 quizMode === 'sprint' ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
               }`}
             >
@@ -270,7 +270,7 @@ export const PracticeQuizPage: React.FC = () => {
                     type="button"
                     aria-pressed={sprintLength === 5}
                     onClick={() => setSprintLength(5)}
-                    className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-3.5 py-2 rounded-lg border text-xs font-semibold ${
+                    className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-lg border text-xs font-semibold ${
                       sprintLength === 5 ? 'bg-primary-fixed text-primary-ink border-primary' : 'bg-surface-container-low border-outline-variant text-on-surface'
                     }`}
                   >
@@ -280,7 +280,7 @@ export const PracticeQuizPage: React.FC = () => {
                     type="button"
                     aria-pressed={sprintLength === 10}
                     onClick={() => setSprintLength(10)}
-                    className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-3.5 py-2 rounded-lg border text-xs font-semibold ${
+                    className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-lg border text-xs font-semibold ${
                       sprintLength === 10 ? 'bg-primary-fixed text-primary-ink border-primary' : 'bg-surface-container-low border-outline-variant text-on-surface'
                     }`}
                   >
@@ -382,7 +382,7 @@ export const PracticeQuizPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => startSprint(missed)}
-                        className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+                        className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
                       >
                         Retry Missed Questions ({missed.length})
                       </button>
@@ -390,7 +390,7 @@ export const PracticeQuizPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setSprintPhase('setup')}
-                      className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container"
+                      className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container"
                     >
                       New Sprint
                     </button>
@@ -407,7 +407,7 @@ export const PracticeQuizPage: React.FC = () => {
             type="button"
             aria-pressed={courseFilter === 'all'}
             onClick={() => handleCourseChange('all')}
-            className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+            className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
               courseFilter === 'all'
                 ? 'bg-primary-container text-on-primary'
                 : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
@@ -423,7 +423,7 @@ export const PracticeQuizPage: React.FC = () => {
                 type="button"
                 aria-pressed={courseFilter === c.slug}
                 onClick={() => handleCourseChange(c.slug)}
-                className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                   courseFilter === c.slug
                     ? 'bg-primary-container text-on-primary'
                     : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
@@ -449,7 +449,7 @@ export const PracticeQuizPage: React.FC = () => {
               type="button"
               aria-pressed={reviewFilter === id}
               onClick={() => setReviewFilter(id)}
-              className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+              className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                 reviewFilter === id
                   ? 'bg-secondary-fixed text-on-secondary-fixed-variant border-secondary/40'
                   : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:bg-surface-container-low'
@@ -470,7 +470,7 @@ export const PracticeQuizPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setReviewFilter('all')}
-              className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+              className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
             >
               Show all questions
             </button>
@@ -487,7 +487,7 @@ export const PracticeQuizPage: React.FC = () => {
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectQuestion(idx)}
-                    className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                    className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                       active
                         ? 'bg-primary-container text-on-primary border-primary-container'
                         : ans
@@ -569,8 +569,8 @@ export const PracticeQuizPage: React.FC = () => {
                 <div
                   className={`cv-panel-swap p-4 rounded-lg border text-sm space-y-2 ${
                     recorded.isCorrect
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                      : 'bg-amber-50 border-amber-200 text-amber-900'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200'
+                      : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-700 text-amber-900 dark:text-amber-200'
                   }`}
                 >
                   <div>
@@ -591,7 +591,7 @@ export const PracticeQuizPage: React.FC = () => {
                   <div className="pt-1 flex flex-wrap items-center gap-3">
                     <Link
                       to={getVisualizerForQuestion(q)}
-                      className="text-xs font-semibold text-primary-ink underline hover:opacity-80"
+                      className="inline-flex items-center min-h-[40px] sm:min-h-[36px] text-xs font-semibold text-primary-ink underline hover:opacity-80"
                     >
                       Explore in Visualizer →
                     </Link>
@@ -604,7 +604,7 @@ export const PracticeQuizPage: React.FC = () => {
                   type="button"
                   disabled={safeIdx === 0}
                   onClick={() => handleSelectQuestion(safeIdx - 1)}
-                  className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-4 py-2 rounded-lg border border-outline-variant text-sm font-medium text-on-surface disabled:opacity-40 hover:bg-surface-container-low"
+                  className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-4 py-2 rounded-lg border border-outline-variant text-sm font-medium text-on-surface disabled:opacity-40 hover:bg-surface-container-low"
                 >
                   Previous
                 </button>
@@ -613,7 +613,7 @@ export const PracticeQuizPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleRetryQuestion}
-                      className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-semibold text-on-surface hover:bg-surface-container-low"
+                      className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-semibold text-on-surface hover:bg-surface-container-low"
                     >
                       Try Again
                     </button>
@@ -628,7 +628,7 @@ export const PracticeQuizPage: React.FC = () => {
                         type="button"
                         disabled={pendingChoice === null}
                         onClick={handleCheck}
-                        className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-5 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold disabled:opacity-40 hover:bg-primary transition-colors"
+                        className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-5 py-2 rounded-lg bg-primary-container text-on-primary text-sm font-semibold disabled:opacity-40 hover:bg-primary transition-colors"
                       >
                         Check Answer
                       </button>
@@ -638,14 +638,14 @@ export const PracticeQuizPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleSelectQuestion(safeIdx + 1)}
-                      className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-4 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm font-semibold text-on-surface hover:bg-surface-container"
+                      className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-4 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm font-semibold text-on-surface hover:bg-surface-container"
                     >
                       Next Question →
                     </button>
                   ) : (
                     <Link
                       to="/profile"
-                      className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-4 py-2 rounded-lg bg-secondary-ink text-on-secondary text-sm font-semibold"
+                      className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-4 py-2 rounded-lg bg-secondary-ink text-on-secondary text-sm font-semibold"
                     >
                       View Progress
                     </Link>

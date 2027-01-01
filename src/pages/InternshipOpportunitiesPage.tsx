@@ -187,9 +187,9 @@ export const InternshipOpportunitiesPage: React.FC = () => {
                     type="button"
                     disabled={alreadyApplied || isFirebaseConfigured}
                     onClick={() => handleApply(item)}
-                    className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                    className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
                       alreadyApplied
-                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 cursor-default'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-700 cursor-default'
                         : 'bg-primary-container text-on-primary hover:bg-primary'
                     }`}
                   >
