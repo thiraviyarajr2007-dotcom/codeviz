@@ -422,7 +422,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             <span className="font-semibold text-primary-ink">Focused Single-Column View</span>
             <Link
               to={`/workspace?course=${course.slug}&lesson=${lesson.id}`}
-              className="font-semibold text-on-surface hover:underline"
+              className="inline-flex items-center min-h-[40px] sm:min-h-[36px] font-semibold text-on-surface hover:underline"
             >
               Switch to Split Desktop View →
             </Link>
@@ -545,7 +545,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             }}>
               <label htmlFor="search-array" className="text-xs font-semibold">Sorted array</label>
               <input id="search-array" className="min-w-0 flex-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-sm" value={arrayInput} onChange={event => setArrayInput(event.target.value)} aria-describedby="search-array-help" />
-              <button className="px-3 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold">Apply array</button>
+              <button className="inline-flex items-center min-h-[40px] sm:min-h-[36px] px-3 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold">Apply array</button>
               <p id="search-array-help" className="w-full text-xs text-on-surface-variant">0–20 sorted integers, 0–99. Duplicates and empty arrays are supported.</p>
               {arrayError && <p role="alert" className="text-xs text-error">{arrayError}</p>}
             </form>
@@ -612,7 +612,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 onClick={() => setStepIdx((s) => Math.min(steps.length - 1, s + 1))}
                 disabled={safeIdx >= steps.length - 1}
                 aria-label="Next Step"
-                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg bg-primary-container text-on-primary disabled:opacity-40 hover:bg-primary"
+                className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] p-2 rounded-lg bg-primary-container text-on-primary disabled:opacity-40 hover:bg-primary"
               >
                 <Icon name="next"/>
               </button>
