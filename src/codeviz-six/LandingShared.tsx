@@ -134,7 +134,7 @@ export function Diagram({kind}:{kind:DiagramKind}){
 
  case 'pointer':body=<>{label(18,12,60,'int *p')}{label(15,61,48,'p')}{arrow(64,73,109,73)}<text x="151" y="53" fontSize="10" textAnchor="middle" fontWeight="600" fill="rgb(var(--color-on-surface))">Heap (Memory)</text>{label(111,61,72,'10',true)}<text x="146" y="99" fontSize="10" textAnchor="middle" fill="rgb(var(--color-on-surface-variant))">0x7ffde3c0</text></>;break;
 
- case 'sql':body=<>{[0,1].map(i=><g key={i} transform={`translate(${12+i*96},10)`}><rect width="80" height="53" rx="4" fill="white" stroke={i?violet:blue}/><rect width="80" height="19" rx="4" fill={i?violet:blue}/><text x="40" y="13" fontSize="10" textAnchor="middle" fill="white">{i?'marks':'students'}</text><text x="40" y="33" textAnchor="middle" fontSize="11">{i?'1  95':'1  Arul'}</text><text x="40" y="47" textAnchor="middle" fontSize="11">{i?'2  88':'2  Bala'}</text></g>)}<circle cx="79" cy="95" r="29" fill="#93C5FD" fillOpacity=".7" stroke={blue}/><circle cx="119" cy="95" r="29" fill="#C4B5FD" fillOpacity=".7" stroke={violet}/><text x="99" y="99" textAnchor="middle" fontSize="9" fontWeight="700" fill="#312E81">INNER JOIN</text></>;break;
+ case 'sql':body=<>{[0,1].map(i=><g key={i} transform={`translate(${12+i*96},10)`}><rect width="80" height="53" rx="4" fill="white" stroke={i?violet:blue}/><rect width="80" height="19" rx="4" fill={i?violet:blue}/><text x="40" y="13" fontSize="10" textAnchor="middle" fill="white">{i?'marks':'students'}</text><text x="40" y="33" textAnchor="middle" fontSize="11" fill="#111827">{i?'1  95':'1  Arul'}</text><text x="40" y="47" textAnchor="middle" fontSize="11" fill="#111827">{i?'2  88':'2  Bala'}</text></g>)}<circle cx="79" cy="95" r="29" fill="#93C5FD" fillOpacity=".7" stroke={blue}/><circle cx="119" cy="95" r="29" fill="#C4B5FD" fillOpacity=".7" stroke={violet}/><text x="99" y="99" textAnchor="middle" fontSize="9" fontWeight="700" fill="rgb(var(--color-on-surface))">INNER JOIN</text></>;break;
 
  case 'postgres':body=<><g fill={pale} stroke={blue}><path d="M24 35v55c0 20 65 20 65 0V35"/><ellipse cx="56" cy="35" rx="32" ry="12"/><path d="M24 62c0 17 65 17 65 0" fill="none"/></g>{label(107,24,70,'ACID',true)}{label(107,65,70,'INDEX')}</>;break;
 
@@ -152,7 +152,7 @@ export function Diagram({kind}:{kind:DiagramKind}){
 
 function PythonMark(){return <svg className="cv6-python-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="#3476AB" d="M16 2c-7 0-7 3-7 7v3h8v2H6c-4 0-5 3-5 7s2 7 6 7h3v-5c0-4 3-6 7-6h7c3 0 5-3 5-6V9c0-4-3-7-8-7z"/><circle cx="13" cy="7" r="1.3" fill="#fff"/><path fill="#FFD343" d="M16 30c7 0 7-3 7-7v-3h-8v-2h11c4 0 5-3 5-7s-2-7-6-7h-3v5c0 4-3 6-7 6H8c-3 0-5 3-5 6v2c0 4 3 7 8 7z"/><circle cx="19" cy="25" r="1.3" fill="#fff"/></svg>}
 
-export function CourseIcon({course}:{course:Course}){return course.icon?<img className="cv6-course-icon" src={course.icon} alt=""/>:course.id==='python'?<PythonMark/>:<span className="cv6-iconbox"><Icon name={course.diagram==='sql'?'layers':course.diagram==='tree'?'layers':'code'} size={25}/></span>}
+export function CourseIcon({course}:{course:Course}){const iconName=course.diagram==='sql'?'layers':course.diagram==='tree'?'chart':course.diagram==='pointer'?'target':'code';return course.icon?<img className="cv6-course-icon" src={course.icon} alt=""/>:course.id==='python'?<PythonMark/>:<span className="cv6-iconbox"><Icon name={iconName} size={25}/></span>}
 
 function Metadata({course,showDuration=false}:{course:Course;showDuration?:boolean}){return <div className="cv6-meta">{showDuration&&<span><Icon name="clock"/>{course.duration}</span>}<span><Icon name="book"/>{course.modules} modules</span><span><Icon name="play"/>{course.lessons} lessons</span><span><Icon name="target"/>{course.problems} problems</span></div>}
 
@@ -201,7 +201,7 @@ export function CodeLines({lines,active,highlight=true}:{lines:string[];active:n
 
 export const BINARY_VALUES=[2,5,8,12,16,23,38,56,72,91];
 
-export function binaryFrames(values:number[],target:number){const frames:{low:number;mid:number;high:number;line:number;message:string;found:boolean}[]=[];let low=0,high=values.length-1;while(low<=high){const mid=Math.floor((low+high)/2);frames.push({low,mid,high,line:5,message:`mid = (${low} + ${high}) // 2 = ${mid}; arr[${mid}] = ${values[mid]}`,found:values[mid]===target});if(values[mid]===target){frames.push({low,mid,high,line:7,message:`Found ${target} at index ${mid}. Return ${mid}.`,found:true});break;}if(values[mid]<target)low=mid+1;else high=mid-1;}
+export function binaryFrames(values:number[],target:number){const frames:{low:number;mid:number;high:number;line:number;message:string;found:boolean}[]=[];let low=0,high=values.length-1;while(low<=high){const mid=Math.floor((low+high)/2);frames.push({low,mid,high,line:5,message:`mid = (${low} + ${high}) // 2 = ${mid}; arr[${mid}] = ${values[mid]}`,found:values[mid]===target});if(values[mid]===target){frames.push({low,mid,high,line:7,message:`Found ${target} at index ${mid}. Return ${mid}.`,found:true});break;}if(values[mid]<target){low=mid+1;frames.push({low,mid,high,line:9,message:`${values[mid]} < ${target}, so move low = ${mid} + 1 = ${low}.`,found:false});}else{high=mid-1;}}
   if (low > high) {
     frames.push({ low, high, mid: -1, line: 12, found: false,
       message: 'Target ' + target + ' not found. Return -1.' });
@@ -214,12 +214,17 @@ const binaryCode=['def binary_search(arr, target):','    low = 0','    high = le
 function BinaryDemo({
   pythonIcon,
   introPhase = 'settled',
+  introCycle = 0,
 }: {
   pythonIcon?: string;
   introPhase?: 'idle' | 'igniting' | 'settled';
+  introCycle?: number;
 }) {
   const frames = useMemo(() => binaryFrames(BINARY_VALUES, 23), []);
   const playback = usePlayback(frames.length);
+  React.useEffect(() => {
+    if (introCycle > 0) playback.reset?.();
+  }, [introCycle]);
   const frame = frames[playback.index];
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     const t = e.target;
@@ -359,7 +364,7 @@ export function LandingView({
             style={{ '--cv6-delay': '190ms' } as React.CSSProperties}
           >
             <LandingIntroStageRibbon phase={intro.phase} cycle={intro.cycle} onReplay={intro.replay} />
-            <BinaryDemo introPhase={intro.phase} />
+            <BinaryDemo introPhase={intro.phase} introCycle={intro.cycle} />
           </div>
         </section>
         {belowFold}

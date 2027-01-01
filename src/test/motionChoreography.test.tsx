@@ -90,9 +90,9 @@ describe('CodeViz Motion & Choreography System', () => {
     );
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Read the code/i);
-    expect(screen.getByText('Step 1 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next Step' }));
-    expect(screen.getByText('Step 2 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
 
     const replayBtn = screen.getByRole('button', { name: /Replay intro/i });
     expect(replayBtn).toBeInTheDocument();

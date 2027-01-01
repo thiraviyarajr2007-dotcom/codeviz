@@ -712,6 +712,8 @@ html.cv-intro .cv6.cv6-landing .cv6-proof-strip li {
   .cv6 .cv6-button, .cv6 .cv6-icon-button { min-height: 40px; min-width: 40px; }
 }
 
+.cv6 .cv6-array-pointer { gap: 6px; flex-wrap: wrap; justify-content: center; }
+
 .cv6 .cv6-code:focus-visible,
 .cv6 .cv6-array:focus-visible,
 .cv6 .cv6-binary:focus-visible {

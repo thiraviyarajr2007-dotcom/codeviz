@@ -44,9 +44,9 @@ describe('LandingIntroHero & Hero Choreography', () => {
     expect(sessionStorage.getItem('codeviz.landing.intro.seen.v1')).toBe('1');
 
     // Interactive binary search stepper must work immediately from frame 0
-    expect(screen.getByText('Step 1 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next Step' }));
-    expect(screen.getByText('Step 2 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
 
     // Proof strip and accurate 5-course copy
     expect(screen.getByText('Free tracks')).toBeInTheDocument();

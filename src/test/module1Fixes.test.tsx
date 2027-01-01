@@ -31,13 +31,13 @@ describe('Module 1 Fixes (Landing, UnifiedNavShell, SiteFooter)', () => {
 
     const stepper = screen.getByLabelText(/Interactive binary search stepper/i);
     expect(stepper).toHaveAttribute('tabindex', '0');
-    expect(screen.getByText('Step 1 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
 
     fireEvent.keyDown(stepper, { key: 'ArrowRight' });
-    expect(screen.getByText('Step 2 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
 
     fireEvent.keyDown(stepper, { key: 'ArrowLeft' });
-    expect(screen.getByText('Step 1 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
 
     fireEvent.keyDown(stepper, { key: ' ' });
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();

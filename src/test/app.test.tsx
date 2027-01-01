@@ -66,9 +66,9 @@ describe('CodeViz Functional Prototype', () => {
 
   it('steps through the Landing Page Binary Search preview', async () => {
     await renderRoute('/');
-    expect(screen.getByText('Step 1 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next Step' }));
-    expect(screen.getByText('Step 2 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
   });
 
   it('filters courses in the catalog', async () => {

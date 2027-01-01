@@ -31,6 +31,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ controlledOpen, 
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     if (isControlled) {
@@ -62,9 +63,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ controlledOpen, 
     if (open) {
       setQuery('');
       setActiveIndex(0);
-      requestAnimationFrame(() => inputRef.current?.focus());
+      requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!open || !listRef.current) return;
+    const activeEl = listRef.current.children[activeIndex] as HTMLElement | undefined;
+    activeEl?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, activeIndex]);
 
   const allItems = useMemo<PaletteItem[]>(() => {
     const items: PaletteItem[] = [
@@ -158,6 +165,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ controlledOpen, 
         (item) => item.category === 'Action' || item.category === 'Visualizer' || item.category === 'Course'
       );
     }
+    const rank = (item: PaletteItem) => {
+      const titleLower = item.title.toLowerCase();
+      const catWeight =
+        item.category === 'Course' ? 0 : item.category === 'Visualizer' ? 1 : item.category === 'Lesson' ? 2 : item.category === 'Action' ? 3 : 4;
+      const matchWeight = titleLower.startsWith(q) ? 0 : titleLower.includes(q) ? 1 : 2;
+      return matchWeight * 10 + catWeight;
+    };
     return allItems
       .filter(
         (item) =>
@@ -165,6 +179,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ controlledOpen, 
           item.subtitle.toLowerCase().includes(q) ||
           item.category.toLowerCase().includes(q),
       )
+      .sort((a, b) => rank(a) - rank(b))
       .slice(0, 15);
   }, [allItems, query]);
 
@@ -229,7 +244,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ controlledOpen, 
           </button>
         </div>
 
-        <ul role="listbox" aria-label="Command results" className="max-h-80 overflow-y-auto divide-y divide-outline-variant/50">
+        <ul ref={listRef} role="listbox" aria-label="Command results" className="max-h-80 overflow-y-auto pb-2 divide-y divide-outline-variant/50">
           {filtered.length === 0 ? (
             <li className="px-4 py-6 text-center text-xs text-on-surface-variant">
               No matching courses, lessons, or actions found.
