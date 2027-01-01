@@ -223,9 +223,21 @@ async function makeContext(browser, theme, viewport, { deviceScaleFactor = 1, fr
         /* storage restrictions */
       }
       window.__cls = 0;
+      window.__shifts = [];
       try {
         new PerformanceObserver((list) => {
-          for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__cls += entry.value;
+          for (const entry of list.getEntries()) {
+            if (entry.hadRecentInput) continue;
+            window.__cls += entry.value;
+            window.__shifts.push({
+              value: entry.value,
+              sources: (entry.sources || []).map((s) => ({
+                node: s.node ? `${s.node.tagName}.${String(s.node.className || '').slice(0, 60)}` : '?',
+                prev: s.previousRect ? [s.previousRect.x, s.previousRect.y, s.previousRect.width, s.previousRect.height] : null,
+                cur: s.currentRect ? [s.currentRect.x, s.currentRect.y, s.currentRect.width, s.currentRect.height] : null,
+              })),
+            });
+          }
         }).observe({ type: 'layout-shift', buffered: true });
       } catch {
         /* unsupported */
@@ -285,11 +297,17 @@ async function runCombo(browser, theme, vp) {
     // --- 2. CLS + overflow ---------------------------------------------------------------
     const metrics = await page.evaluate(() => ({
       cls: window.__cls,
+      shifts: (window.__shifts || []).sort((a, b) => b.value - a.value).slice(0, 3),
       scrollWidth: document.documentElement.scrollWidth,
       bodyScrollWidth: document.body.scrollWidth,
       innerWidth: window.innerWidth,
     }));
-    record('cls', scope, metrics.cls < 0.1 ? 'PASS' : 'FAIL', `CLS=${metrics.cls.toFixed(4)}`);
+    record(
+      'cls',
+      scope,
+      metrics.cls < 0.1 ? 'PASS' : 'FAIL',
+      `CLS=${metrics.cls.toFixed(4)}${metrics.cls >= 0.1 ? ` top shifts: ${metrics.shifts.map((s) => `${round(s.value, 3)} <- ${s.sources.map((x) => `${x.node} ${JSON.stringify(x.prev)}->${JSON.stringify(x.cur)}`).join(' + ') || 'no source'}`).join(' | ')}` : ''}`
+    );
     record('overflow', scope, metrics.scrollWidth <= metrics.innerWidth && metrics.bodyScrollWidth <= metrics.innerWidth ? 'PASS' : 'FAIL', `scrollWidth=${metrics.scrollWidth} innerWidth=${metrics.innerWidth}`);
 
     // --- 3. tap targets -----------------------------------------------------------------
@@ -425,20 +443,23 @@ async function runCombo(browser, theme, vp) {
     setScope('logo');
     const logo = page.locator('header a[aria-label="CodeViz Home"] img');
     const logoBox = await logo.boundingBox();
-    // Sample the header surface directly above the logo (inside the sticky bar, outside the image box).
-    const headerBox = await page.locator('header').first().boundingBox();
-    const headerBg = await regionHistogram(page, { x: logoBox.x + logoBox.width / 2 - 3, y: headerBox.y + 2, width: 6, height: 4 });
-    const bgColor = headerBg.hist[0].color;
+    // Sample the header surface at the same vertical positions as the logo corners (the glass
+    // header is translucent, so the backdrop varies vertically — same-row samples cancel it out).
     const corners = [];
+    let bgColor = [255, 255, 255];
     for (const [dx, dy] of [
       [0, 0],
       [1, 0],
       [0, 1],
       [1, 1],
     ]) {
-      const h = await regionHistogram(page, { x: logoBox.x + dx * (logoBox.width - 6), y: logoBox.y + dy * (logoBox.height - 6), width: 6, height: 6 });
+      const cornerY = logoBox.y + dy * (logoBox.height - 6);
+      const h = await regionHistogram(page, { x: logoBox.x + dx * (logoBox.width - 6), y: cornerY, width: 6, height: 6 });
       if (!h) continue;
-      corners.push(ratio(h.hist[0].color, bgColor));
+      const bgRow = await regionHistogram(page, { x: Math.min(page.viewportSize().width - 8, logoBox.x + logoBox.width + 6), y: cornerY, width: 6, height: 4 });
+      if (!bgRow) continue;
+      if (dy === 0) bgColor = bgRow.hist[0].color;
+      corners.push(ratio(h.hist[0].color, bgRow.hist[0].color));
     }
     const ink = await regionHistogram(page, logoBox);
     const inkRatios = ink.hist.map((h) => ({ r: ratio(h.color, bgColor), n: h.n }));
@@ -502,9 +523,9 @@ async function runCombo(browser, theme, vp) {
     await page.keyboard.press('ArrowLeft');
     const s3 = await stepChip(page);
     await page.keyboard.press('Space');
-    const playing = await page.getByRole('button', { name: 'Pause' }).count();
+    const playing = await page.getByRole('button', { name: 'Pause', exact: true }).count();
     await page.keyboard.press('Space');
-    const paused = await page.getByRole('button', { name: 'Play' }).count();
+    const paused = await page.getByRole('button', { name: 'Play', exact: true }).count();
     const keysOk = tabindex === '0' && s0 === `Step 1 of ${total}` && s1 === `Step 2 of ${total}` && s2 === `Step 3 of ${total}` && s3 === `Step 2 of ${total}` && playing === 1 && paused === 1;
     record('keyboard', scope, keysOk ? 'PASS' : 'FAIL', `tabindex=${tabindex}; ${s0} -> ${s1} -> ${s2} -> ${s3}; Space pause=${playing} play=${paused}`);
     const focusOutline = await stepper.evaluate((el) => {
@@ -557,9 +578,9 @@ async function runCombo(browser, theme, vp) {
     const chipValues = await page.evaluate(() => Array.from(document.querySelectorAll('section.cv6-binary .cv6-variable-row .cv6-chip')).map((c) => c.textContent.trim()));
     const callout = await page.locator('section.cv6-binary .cv6-callout').innerText();
     const pillText = await page.locator('.cv6-intro-status-pill').innerText();
-    const playBtn = await page.getByRole('button', { name: 'Play' }).count();
+    const playAfterReplay = await page.getByRole('button', { name: 'Play', exact: true }).count();
     const replayOk =
-      justAfter === `Step 1 of ${total}` && (await stepChip(page)) === `Step 1 of ${total}` && chipValues.join(' | ') === 'target = 23 | low = 0 | mid = 4 | high = 9' && /mid = \(0 \+ 9\) \/\/ 2 = 4; arr\[4\] = 16/.test(callout) && playBtn === 1 && pillText === 'Live execution stage';
+      justAfter === `Step 1 of ${total}` && (await stepChip(page)) === `Step 1 of ${total}` && chipValues.join(' | ') === 'target = 23 | low = 0 | mid = 4 | high = 9' && /mid = \(0 \+ 9\) \/\/ 2 = 4; arr\[4\] = 16/.test(callout) && playAfterReplay === 1 && pillText === 'Live execution stage';
     record('replay', scope, replayOk ? 'PASS' : 'FAIL', `from "${atEnd}" -> "${justAfter}" (phase ${phaseAfter}); chips ${chipValues.join(' | ')}; callout "${callout.slice(0, 48)}"; status "${pillText}"`);
 
     // --- 14. Command palette --------------------------------------------------------------
@@ -588,12 +609,14 @@ async function runCombo(browser, theme, vp) {
     await page.keyboard.press('ArrowUp');
     await page.waitForTimeout(80);
     const a2 = await active();
-    // Arrow keys must still work when focus is not inside the input.
+    // Arrow keys must still work when focus is not inside the input, and must not scroll the page.
+    const scrollAtArrows = await page.evaluate(() => window.scrollY);
     await page.evaluate(() => document.activeElement?.blur?.());
     await page.keyboard.press('ArrowDown');
     await page.waitForTimeout(80);
     const a3 = await active();
-    record('palette-arrows', scope, a1 === 1 && a2 === 0 && a3 === 1 ? 'PASS' : 'FAIL', `ArrowDown=${a1} ArrowUp=${a2} ArrowDown(blurred)=${a3}`);
+    const scrollAfterArrows = await page.evaluate(() => window.scrollY);
+    record('palette-arrows', scope, a1 === 1 && a2 === 0 && a3 === 1 && Math.abs(scrollAfterArrows - scrollAtArrows) <= 1 ? 'PASS' : 'FAIL', `ArrowDown=${a1} ArrowUp=${a2} ArrowDown(blurred)=${a3}; page scroll during blurred ArrowDown: ${scrollAtArrows}->${scrollAfterArrows}`);
     // The hero stepper must not react while the palette is open.
     const stepBeforePalette = await stepChip(page);
     await page.keyboard.press('ArrowRight');
@@ -633,7 +656,12 @@ async function runCombo(browser, theme, vp) {
     await page.keyboard.press('Enter');
     await page.waitForURL(/\/visualize\/sql-joins/, { timeout: 10000 });
     await dialog.waitFor({ state: 'detached' });
-    record('palette-nav', scope, stepAfterPalette === stepBeforePalette && lockClosed === 'visible' && Math.abs(scrollClosed - scrollBefore) <= 1 ? 'PASS' : 'FAIL', `Escape restores overflow=${lockClosed}, scrollY ${scrollClosed}; stepper guarded (${stepBeforePalette}->${stepAfterPalette}); ArrowDown+Enter -> ${new URL(page.url()).pathname}`);
+    record(
+      'palette-nav',
+      scope,
+      stepAfterPalette === stepBeforePalette && lockClosed === 'visible' && Math.abs(scrollClosed - scrollOpened) <= 1 ? 'PASS' : 'FAIL',
+      `Escape restores overflow=${lockClosed}, scrollY ${scrollClosed} (kept vs ${scrollOpened} at open); stepper guarded (${stepBeforePalette}->${stepAfterPalette}); ArrowDown+Enter -> ${new URL(page.url()).pathname}`
+    );
   } catch (err) {
     record('exception', scope, 'FAIL', String(err && err.message ? err.message : err).split('\n')[0].slice(0, 300));
   } finally {

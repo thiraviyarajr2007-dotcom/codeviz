@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const INTRO_STORAGE_KEY = 'codeviz.landing.intro.seen.v1';
-const INTRO_DURATION_MS = 1400;
+// Snappy opening: staged reveals finish within ~310ms; the beam settles by 900ms.
+const INTRO_DURATION_MS = 900;
 
 export type IntroPhase = 'idle' | 'igniting' | 'settled';
 

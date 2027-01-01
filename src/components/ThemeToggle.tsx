@@ -62,7 +62,7 @@ export const ThemeIconButton: React.FC<ThemeIconButtonProps> = ({
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-pressed={isDark}
       title={isDark ? 'Light mode' : 'Dark mode'}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg transition-colors shrink-0 ${
+      className={`inline-flex items-center gap-2 rounded-lg transition-colors shrink-0 ${compact ? 'justify-center' : ''} ${
         compact ? 'min-h-[40px] min-w-[40px] p-2' : 'min-h-[40px] px-3 py-2 text-xs font-semibold'
       } ${baseClasses} ${className}`}
     >

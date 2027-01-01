@@ -108,33 +108,33 @@ export function Crumbs({chrome,items,right}:{chrome:Chrome;items:Action[];right?
 
 export function Diagram({kind}:{kind:DiagramKind}){
 
- const blue='#2563EB', violet='#8B5CF6', pale='#E8EFFF';
+ const blue='#2563EB', inkBlue='#1D4ED8', violet='#8B5CF6', inkViolet='#6D28D9', pale='#E8EFFF';
 
- const cell=(x:number,y:number,w:number,t:string|number,active=false)=> <g key={`${x}-${y}`}><rect x={x} y={y} width={w} height="24" rx="4" fill={active?blue:'#fff'} stroke={blue} strokeWidth="1"/><text x={x+w/2} y={y+16} textAnchor="middle" fill={active?'#fff':'#111827'} fontSize="12" fontWeight="600">{t}</text></g>;
+ const cell=(x:number,y:number,w:number,t:string|number,active=false)=> <g key={`${x}-${y}`}><rect x={x} y={y} width={w} height="24" rx="4" fill={active?inkBlue:'#fff'} stroke={blue} strokeWidth="1"/><text x={x+w/2} y={y+16} textAnchor="middle" fill={active?'#fff':'#111827'} fontSize="12" fontWeight="600">{t}</text></g>;
 
- const label=(x:number,y:number,w:number,t:string,purple=false)=> <g><rect x={x} y={y} width={w} height="24" rx="5" fill={purple?'#F0E9FF':pale} stroke={purple?violet:blue}/><text x={x+w/2} y={y+16} fontSize="12" fontWeight="600" textAnchor="middle" fill={purple?'#6D28D9':blue}>{t}</text></g>;
+ const label=(x:number,y:number,w:number,t:string,purple=false)=> <g><rect x={x} y={y} width={w} height="24" rx="5" fill={purple?'#F0E9FF':pale} stroke={purple?violet:blue}/><text x={x+w/2} y={y+16} fontSize="12" fontWeight="600" textAnchor="middle" fill={purple?inkViolet:inkBlue}>{t}</text></g>;
 
  const arrow=(x1:number,y1:number,x2:number,y2:number,c=blue)=><g stroke={c} fill="none" strokeWidth="1.5"><path d={`M${x1} ${y1}L${x2} ${y2}`}/><path d={`M${x2-6} ${y2-4}l6 4-6 4`}/></g>;
 
- const tree=<g stroke={blue} strokeWidth="1.4"><path d="M100 25L65 58M100 25l35 33M65 58L45 87M65 58L85 87M135 58l-20 29M135 58l20 29"/>{[[100,25,8],[65,58,3],[135,58,12],[45,87,1],[85,87,6],[115,87,10],[155,87,14]].map(([x,y,v],i)=><g key={i}><circle cx={x} cy={y} r={12} fill={i===0?blue:i<3?'#CBB7FF':'white'}/><text x={x} y={y+4} textAnchor="middle" fontSize="11" fill={i===0?'white':'#111827'} stroke="none" fontWeight="600">{v}</text></g>)}</g>;
+ const tree=<g stroke={blue} strokeWidth="1.4"><path d="M100 25L65 58M100 25l35 33M65 58L45 87M65 58L85 87M135 58l-20 29M135 58l20 29"/>{[[100,25,8],[65,58,3],[135,58,12],[45,87,1],[85,87,6],[115,87,10],[155,87,14]].map(([x,y,v],i)=><g key={i}><circle cx={x} cy={y} r={12} fill={i===0?inkBlue:i<3?'#CBB7FF':'white'}/><text x={x} y={y+4} textAnchor="middle" fontSize="11" fill={i===0?'white':'#111827'} stroke="none" fontWeight="600">{v}</text></g>)}</g>;
 
  let body:ReactNode;
 
  switch(kind){
 
- case 'python':body=<>{label(31,9,62,'x = 10')}{label(31,40,138,'arr = [2, 5, 8, 12]')}{[2,5,8,12].map((v,i)=>cell(24+i*38,78,37,v,i===2))}{[0,1,2,3].map(i=><text key={i} x={42+i*38} y="116" textAnchor="middle" fontSize="10" fill="#64748b">{i}</text>)}</>;break;
+ case 'python':body=<>{label(31,9,62,'x = 10')}{label(31,40,138,'arr = [2, 5, 8, 12]')}{[2,5,8,12].map((v,i)=>cell(24+i*38,78,37,v,i===2))}{[0,1,2,3].map(i=><text key={i} x={42+i*38} y="116" textAnchor="middle" fontSize="10" fill="rgb(var(--color-on-surface-variant))">{i}</text>)}</>;break;
 
  case 'search':case 'sort':body=<>{(kind==='search'?[2,5,8,16]:[5,3,8,4]).map((v,i)=>cell(24+i*33,48,33,v,i===(kind==='search'?3:1)))}{kind==='search'?<g fill="none" stroke={violet} strokeWidth="2"><circle cx="174" cy="43" r="13"/><path d="M184 53l14 14"/></g>:<g fill="none" stroke={violet} strokeWidth="2"><path d="M56 35Q91 3 122 35l-9-2m9 2-2-9M122 84Q91 116 56 84l9 2m-9-2 2 9"/></g>}</>;break;
 
  case 'tree':body=<>{tree}{[12,18,25,36,46,56].map((h,i)=><rect key={i} x={47+i*19} y={126-h*.4} width="14" height={h*.4} rx="2" fill={i>2?'#C4B5FD':'#93C5FD'} stroke={i>2?violet:blue}/>)}</>;break;
 
- case 'traces':body=<>{[0,1,2,3].map(i=><g key={i}><rect x={18+i*42} y="16" width="36" height="24" rx="4" fill={i===1||i===2?pale:'#fff'} stroke={i===1||i===2?blue:'#94a3b8'}/><text x={36+i*42} y="32" textAnchor="middle" fontSize="11" fontWeight="700" fill="#111827">{[4,7,2,9][i]}</text></g>)}<rect x="58" y="13" width="80" height="30" rx="6" fill="none" stroke={violet} strokeWidth="2" strokeDasharray="4 2"/><path d="M100 52L64 78M100 52l36 26" stroke={blue} strokeWidth="1.5"/>{[[100,56,'Σ=13'],[64,84,'L'],[136,84,'R']].map(([x,y,t],i)=><g key={i}><rect x={Number(x)-24} y={Number(y)} width="48" height="24" rx="5" fill={i===0?blue:'#F0E9FF'} stroke={i===0?blue:violet}/><text x={Number(x)} y={Number(y)+16} textAnchor="middle" fontSize="11" fontWeight="700" fill={i===0?'#fff':'#6D28D9'}>{t}</text></g>)}</>;break;
+ case 'traces':body=<>{[0,1,2,3].map(i=><g key={i}><rect x={18+i*42} y="16" width="36" height="24" rx="4" fill={i===1||i===2?pale:'#fff'} stroke={i===1||i===2?blue:'#94a3b8'}/><text x={36+i*42} y="32" textAnchor="middle" fontSize="11" fontWeight="700" fill="#111827">{[4,7,2,9][i]}</text></g>)}<rect x="58" y="13" width="80" height="30" rx="6" fill="none" stroke={violet} strokeWidth="2" strokeDasharray="4 2"/><path d="M100 52L64 78M100 52l36 26" stroke={blue} strokeWidth="1.5"/>{[[100,56,'Σ=13'],[64,84,'L'],[136,84,'R']].map(([x,y,t],i)=><g key={i}><rect x={Number(x)-24} y={Number(y)} width="48" height="24" rx="5" fill={i===0?inkBlue:'#F0E9FF'} stroke={i===0?inkBlue:violet}/><text x={Number(x)} y={Number(y)+16} textAnchor="middle" fontSize="11" fontWeight="700" fill={i===0?'#fff':inkViolet}>{t}</text></g>)}</>;break;
 
  case 'linear':body=<>{[0,1,2].map(i=><rect key={i} x="23" y={24+i*23} width="40" height="23" rx="3" fill={pale} stroke={blue}/>)}{arrow(67,58,105,58)}{[0,1,2].map(i=><rect key={i} x={111+i*23} y="46" width="23" height="24" rx="3" fill={pale} stroke={blue}/>)}</>;break;
 
  case 'pointer':body=<>{label(18,12,60,'int *p')}{label(15,61,48,'p')}{arrow(64,73,109,73)}<text x="151" y="53" fontSize="10" textAnchor="middle" fontWeight="600" fill="rgb(var(--color-on-surface))">Heap (Memory)</text>{label(111,61,72,'10',true)}<text x="146" y="99" fontSize="10" textAnchor="middle" fill="rgb(var(--color-on-surface-variant))">0x7ffde3c0</text></>;break;
 
- case 'sql':body=<>{[0,1].map(i=><g key={i} transform={`translate(${12+i*96},10)`}><rect width="80" height="53" rx="4" fill="white" stroke={i?violet:blue}/><rect width="80" height="19" rx="4" fill={i?violet:blue}/><text x="40" y="13" fontSize="10" textAnchor="middle" fill="white">{i?'marks':'students'}</text><text x="40" y="33" textAnchor="middle" fontSize="11" fill="#111827">{i?'1  95':'1  Arul'}</text><text x="40" y="47" textAnchor="middle" fontSize="11" fill="#111827">{i?'2  88':'2  Bala'}</text></g>)}<circle cx="79" cy="95" r="29" fill="#93C5FD" fillOpacity=".7" stroke={blue}/><circle cx="119" cy="95" r="29" fill="#C4B5FD" fillOpacity=".7" stroke={violet}/><text x="99" y="99" textAnchor="middle" fontSize="9" fontWeight="700" fill="rgb(var(--color-on-surface))">INNER JOIN</text></>;break;
+ case 'sql':body=<>{[0,1].map(i=><g key={i} transform={`translate(${12+i*96},10)`}><rect width="80" height="53" rx="4" fill="white" stroke={i?violet:blue}/><rect width="80" height="19" rx="4" fill={i?inkViolet:inkBlue}/><text x="40" y="13" fontSize="10" textAnchor="middle" fill="white">{i?'marks':'students'}</text><text x="40" y="33" textAnchor="middle" fontSize="11" fill="#111827">{i?'1  95':'1  Arul'}</text><text x="40" y="47" textAnchor="middle" fontSize="11" fill="#111827">{i?'2  88':'2  Bala'}</text></g>)}<circle cx="79" cy="95" r="29" fill="#93C5FD" fillOpacity=".7" stroke={blue}/><circle cx="119" cy="95" r="29" fill="#C4B5FD" fillOpacity=".7" stroke={violet}/><text x="99" y="99" textAnchor="middle" fontSize="9" fontWeight="700" fill="#1E1B4B">INNER JOIN</text></>;break;
 
  case 'postgres':body=<><g fill={pale} stroke={blue}><path d="M24 35v55c0 20 65 20 65 0V35"/><ellipse cx="56" cy="35" rx="32" ry="12"/><path d="M24 62c0 17 65 17 65 0" fill="none"/></g>{label(107,24,70,'ACID',true)}{label(107,65,70,'INDEX')}</>;break;
 
@@ -342,18 +342,18 @@ export function LandingView({
         >
           <div className="cv6-hero-ambient" aria-hidden="true" />
           <div className="cv6-hero-copy">
-            <p className="cv6-hero-chip cv6-reveal" style={{ '--cv6-delay': '40ms' } as React.CSSProperties}>
+            <p className="cv6-hero-chip cv6-reveal" style={{ '--cv6-delay': '0ms' } as React.CSSProperties}>
               {freeCourseCount} free courses · {labLabel}
             </p>
-            <h1 className="cv6-reveal" style={{ '--cv6-delay': '130ms' } as React.CSSProperties}>
+            <h1 className="cv6-reveal" style={{ '--cv6-delay': '40ms' } as React.CSSProperties}>
               Read the code.
               <br />
               <span>See what changes.</span>
             </h1>
-            <p className="cv6-reveal" style={{ '--cv6-delay': '220ms' } as React.CSSProperties}>
+            <p className="cv6-reveal" style={{ '--cv6-delay': '80ms' } as React.CSSProperties}>
               Move through binary search one line at a time here, or explore pointers and SQL joins in the labs below.
             </p>
-            <div className="cv6-actions cv6-reveal" style={{ '--cv6-delay': '310ms' } as React.CSSProperties}>
+            <div className="cv6-actions cv6-reveal" style={{ '--cv6-delay': '120ms' } as React.CSSProperties}>
               <Button action={start} icon="play" />
               <Button action={workspace} kind="outline" icon="code" />
             </div>
@@ -361,7 +361,7 @@ export function LandingView({
           </div>
           <div
             className="cv6-hero-visual cv6-reveal"
-            style={{ '--cv6-delay': '190ms' } as React.CSSProperties}
+            style={{ '--cv6-delay': '80ms' } as React.CSSProperties}
           >
             <LandingIntroStageRibbon phase={intro.phase} cycle={intro.cycle} onReplay={intro.replay} />
             <BinaryDemo introPhase={intro.phase} introCycle={intro.cycle} />

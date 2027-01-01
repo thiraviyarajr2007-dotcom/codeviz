@@ -67,6 +67,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ controlledOpen, 
     }
   }, [open]);
 
+  // Lock page scroll while open without moving the viewport (restored verbatim on close).
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') return;
+    const html = document.documentElement;
+    const prevOverflow = html.style.overflow;
+    html.style.overflow = 'hidden';
+    return () => {
+      html.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open || !listRef.current) return;
     const activeEl = listRef.current.children[activeIndex] as HTMLElement | undefined;
@@ -190,18 +201,30 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ controlledOpen, 
     item.run();
   };
 
-  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (filtered.length > 0) setActiveIndex((i) => (i + 1) % filtered.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (filtered.length > 0) setActiveIndex((i) => (i - 1 + filtered.length) % filtered.length);
-    } else if (e.key === 'Enter' && filtered[safeActive]) {
-      e.preventDefault();
-      executeItem(filtered[safeActive]);
-    }
-  };
+  // Keyboard handling lives on the window while the palette is open so ArrowUp/ArrowDown/Enter
+  // work no matter what holds focus (input, result button, or body). preventDefault stops the
+  // page from scrolling under Arrow keys and suppresses double-activation of result buttons.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (filtered.length > 0) setActiveIndex((i) => (Math.min(i, filtered.length - 1) + 1) % filtered.length);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (filtered.length > 0) setActiveIndex((i) => (Math.max(0, Math.min(i, filtered.length - 1)) - 1 + filtered.length) % filtered.length);
+      } else if (e.key === 'Enter') {
+        const item = filtered[safeActive];
+        if (item) {
+          e.preventDefault();
+          executeItem(item);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, filtered, safeActive]);
 
   if (!open) return null;
 
@@ -231,14 +254,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ controlledOpen, 
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            onKeyDown={handleInputKeyDown}
             placeholder="Search courses, lessons, visualizers, glossary, or actions..."
             className="w-full bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none"
           />
           <button
             type="button"
             onClick={closePalette}
-            className="px-2 py-0.5 rounded border border-outline-variant text-[11px] font-mono text-on-surface-variant hover:bg-surface-container-low"
+            className="inline-flex items-center justify-center min-h-[32px] min-w-[40px] px-3 rounded border border-outline-variant text-[11px] font-mono text-on-surface-variant hover:bg-surface-container-low"
           >
             Esc
           </button>

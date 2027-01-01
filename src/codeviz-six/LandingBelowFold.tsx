@@ -62,7 +62,7 @@ export function LandingBelowFold() {
           title={`${labs.length} interactive labs`}
           sub="Explore interactive visual labs, run code and build a deeper understanding."
         />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {labs.map((lab) => (
             <Panel key={lab.title} className="cv6-lab min-w-0">
               <Diagram kind={lab.diagram} />
