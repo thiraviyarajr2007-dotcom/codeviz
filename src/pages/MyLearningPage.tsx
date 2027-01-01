@@ -159,11 +159,44 @@ export const MyLearningPage: React.FC = () => {
 
         {/* Bookmarked Lessons & Personal Notes */}
         <section className="space-y-4 pt-4 border-t border-outline-variant">
-          <div>
-            <h2 className="text-lg font-bold text-on-surface">Bookmarked Lessons &amp; Notes</h2>
-            <p className="text-xs text-on-surface-variant mt-0.5">
-              Quick revision list for lessons you bookmarked or annotated while studying.
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold text-on-surface">Bookmarked Lessons &amp; Notes</h2>
+              <p className="text-xs text-on-surface-variant mt-0.5">
+                Quick revision list for lessons you bookmarked or annotated while studying.
+              </p>
+            </div>
+            {Object.keys(state.lessonNotes ?? {}).length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const notesMap = state.lessonNotes ?? {};
+                  const lines = ['# CodeViz Study Notes', ''];
+                  for (const [lid, text] of Object.entries(notesMap)) {
+                    if (!text?.trim()) continue;
+                    let title = lid;
+                    for (const c of COURSES) {
+                      for (const m of c.modules) {
+                        const found = m.lessons.find((l) => l.id === lid);
+                        if (found) title = `${c.title} — ${found.title}`;
+                      }
+                    }
+                    lines.push(`## ${title}`, '', text.trim(), '');
+                  }
+                  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'codeviz-study-notes.md';
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+              >
+                <span aria-hidden="true" className="material-symbols-outlined text-[16px]">download</span>
+                Export Notes (.md)
+              </button>
+            )}
           </div>
           {(() => {
             const bookmarkedIds = state.bookmarkedLessons ?? [];
