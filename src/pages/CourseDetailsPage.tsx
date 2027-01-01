@@ -43,16 +43,31 @@ export const CourseDetailsPage: React.FC = () => {
       }),
     };
   });
-  const demoBanner = !isFirebaseConfigured ? (
+  const completedSections = sections.filter((s) =>
+    s.modules.length > 0 && s.modules.every((m) => m.lessons.length > 0 && m.lessons.every((l) => l.completed))
+  ).length;
+  const demoBanner = (
     <div className="mb-4 px-4 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant flex flex-wrap items-center justify-between gap-2">
       <span>
-        <strong className="text-on-surface">Guest Demo Mode:</strong> Progress saves locally in this browser for {state.user.name}.
+        {!isFirebaseConfigured ? (
+          <>
+            <strong className="text-on-surface">Guest Demo Mode:</strong> Progress saves locally for {state.user.name} ·{' '}
+          </>
+        ) : null}
+        <strong className="text-on-surface">Section Milestones:</strong> {completedSections}/{sections.length} completed
       </span>
-      <Link to="/profile" className="cv-tactile inline-flex items-center min-h-[36px] font-semibold text-primary-ink hover:underline">
-        Profile &amp; Backup →
-      </Link>
+      <div className="flex items-center gap-3">
+        <Link to="/courses/dsa" className="cv-tactile inline-flex items-center min-h-[36px] font-semibold text-primary-ink hover:underline">
+          Next Track: Linear DSA →
+        </Link>
+        {!isFirebaseConfigured && (
+          <Link to="/profile" className="cv-tactile inline-flex items-center min-h-[36px] font-semibold text-on-surface-variant hover:text-on-surface hover:underline">
+            Profile &amp; Backup
+          </Link>
+        )}
+      </div>
     </div>
-  ) : undefined;
+  );
   return <PythonOverview chrome={chrome} course={course} sections={sections} demoBanner={demoBanner}
     prerequisites={<ul>{source.prerequisites.map(item => <li key={item}>{item}</li>)}</ul>}
     outcomes={<ul>{source.learningOutcomes.map(item => <li key={item}>{item}</li>)}</ul>}
