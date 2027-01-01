@@ -4,6 +4,7 @@ import { GlossaryPanel } from '../components/GlossaryPanel';
 import { StudyGuideView } from '../components/StudyGuideView';
 import { PythonCodeRunnerPanel } from '../components/PythonCodeRunnerPanel';
 import { SqlCodeRunnerPanel } from '../components/SqlCodeRunnerPanel';
+import { AiHintAssistant } from '../components/AiHintAssistant';
 import { Icon } from '../codeviz-six/CodeVizViews';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -1123,6 +1124,13 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                         {activeProblem.hints.map((h, i) => <li key={i}>{h}</li>)}
                       </ul>
                     )}
+
+                    <AiHintAssistant
+                      topicTitle={activeProblem.title}
+                      problemStatement={activeProblem.statement}
+                      starterCode={activeProblem.starterCode}
+                      deterministicHints={activeProblem.hints}
+                    />
 
                     {showWalkthrough && (
                       <div className="p-3 rounded-lg bg-surface-container-low border border-outline-variant text-xs space-y-1">
