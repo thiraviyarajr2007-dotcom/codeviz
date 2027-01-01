@@ -13,6 +13,9 @@ import { LandingPage } from './pages/LandingPage';
 const LazyCommandPalette = lazy(() =>
   import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette }))
 );
+const LazyPilotFeedbackWidget = lazy(() =>
+  import('./components/PilotFeedbackWidget').then((m) => ({ default: m.PilotFeedbackWidget }))
+);
 
 function CommandPaletteHost() {
   const [open, setOpen] = useState(false);
@@ -326,6 +329,7 @@ export const App: React.FC = () => {
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <ScrollToTop />
           <CommandPaletteHost />
+          <Suspense fallback={null}><LazyPilotFeedbackWidget /></Suspense>
           <PageBoundary><AppRoutes /></PageBoundary>
         </BrowserRouter>
       </AppProvider>
