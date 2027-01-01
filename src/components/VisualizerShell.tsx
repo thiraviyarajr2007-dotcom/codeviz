@@ -173,7 +173,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
             </select>
             <Link
               to="/courses"
-              className="cv-tactile inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+              className="cv-tactile inline-flex items-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low"
             >
               Courses
             </Link>
@@ -181,7 +181,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
             <button
               type="button"
               onClick={handleCopyLink}
-              className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low min-w-[88px] text-center"
+              className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low min-w-[88px] text-center"
             >
               {copiedLink ? 'Link copied' : 'Copy Link'}
             </button>
@@ -190,7 +190,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
             </span>
             <Link
               to="/dashboard"
-              className="cv-tactile inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+              className="cv-tactile inline-flex items-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
             >
               Dashboard
             </Link>

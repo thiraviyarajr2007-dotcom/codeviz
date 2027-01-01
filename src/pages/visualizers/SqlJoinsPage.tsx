@@ -332,7 +332,7 @@ export const SqlJoinsPage: React.FC = () => {
                 type="button"
                 aria-expanded={showEditor}
                 onClick={() => setShowEditor((v) => !v)}
-                className="px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container-low"
+                className="inline-flex items-center min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container-low"
               >
                 Edit Sandbox Rows
               </button>

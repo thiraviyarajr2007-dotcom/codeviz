@@ -420,7 +420,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+                  className="inline-flex items-center min-h-[40px] sm:min-h-[36px] px-3 py-1 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
                 >
                   Apply
                 </button>
