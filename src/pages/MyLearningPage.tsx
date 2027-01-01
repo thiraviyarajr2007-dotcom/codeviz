@@ -127,13 +127,13 @@ export const MyLearningPage: React.FC = () => {
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/60">
                       <div className="flex items-center gap-3">
-                        <Link to={`/courses/${course.slug}`} className="text-xs font-semibold text-secondary-ink hover:underline">
+                        <Link to={`/courses/${course.slug}`} className="cv-tactile inline-flex items-center min-h-[36px] text-xs font-semibold text-secondary-ink hover:underline">
                           View Syllabus
                         </Link>
                         <button
                           type="button"
                           onClick={() => setCertCourseSlug(course.slug)}
-                          className="text-xs font-semibold text-primary-ink hover:underline"
+                          className="cv-tactile inline-flex items-center min-h-[36px] text-xs font-semibold text-primary-ink hover:underline"
                         >
                           Certificate
                         </button>
@@ -145,7 +145,7 @@ export const MyLearningPage: React.FC = () => {
                       </div>
                       <Link
                         to={nextLesson?.route || `/courses/${course.slug}`}
-                        className="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+                        className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-4 py-2 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
                       >
                         Continue Learning
                       </Link>

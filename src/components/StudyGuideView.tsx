@@ -112,7 +112,7 @@ export const StudyGuideView: React.FC<StudyGuideViewProps> = ({
                       key={lessonId}
                       type="button"
                       onClick={() => onSelectLesson(lessonId)}
-                      className="min-h-[28px] px-2.5 py-0.5 rounded-md bg-primary-fixed text-primary-ink text-xs font-mono font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                      className="min-h-[36px] px-2.5 py-1 rounded-md bg-primary-fixed text-primary-ink text-xs font-mono font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                     >
                       {lessonId}
                     </button>

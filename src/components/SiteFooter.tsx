@@ -21,24 +21,24 @@ export const SiteFooter: React.FC = () => {
           {/* Learn Column */}
           <div className="space-y-3">
             <h3 className="text-xs font-semibold text-on-surface">Learn</h3>
-            <ul className="space-y-2 text-xs text-on-surface-variant">
+            <ul className="space-y-0.5 text-xs text-on-surface-variant">
               <li>
-                <Link to="/courses" className="hover:text-primary-ink transition-colors">
+                <Link to="/courses" className="inline-flex items-center min-h-[36px] hover:text-primary-ink transition-colors">
                   All Courses
                 </Link>
               </li>
               <li>
-                <Link to="/courses/python" className="hover:text-primary-ink transition-colors">
+                <Link to="/courses/python" className="inline-flex items-center min-h-[36px] hover:text-primary-ink transition-colors">
                   Python Programming
                 </Link>
               </li>
               <li>
-                <Link to="/courses/dsa" className="hover:text-primary-ink transition-colors">
+                <Link to="/courses/dsa" className="inline-flex items-center min-h-[36px] hover:text-primary-ink transition-colors">
                   DSA Tracks
                 </Link>
               </li>
               <li>
-                <Link to="/courses/c-pointers" className="hover:text-primary-ink transition-colors">
+                <Link to="/courses/c-pointers" className="inline-flex items-center min-h-[36px] hover:text-primary-ink transition-colors">
                   C &amp; SQL
                 </Link>
               </li>
@@ -48,24 +48,24 @@ export const SiteFooter: React.FC = () => {
           {/* Interactive Tools Column */}
           <div className="space-y-3">
             <h3 className="text-xs font-semibold text-on-surface">Interactive Tools</h3>
-            <ul className="space-y-2 text-xs text-on-surface-variant">
+            <ul className="space-y-0.5 text-xs text-on-surface-variant">
               <li>
-                <Link to="/visualize/bubble-sort" className="hover:text-primary-ink transition-colors">
+                <Link to="/visualize/bubble-sort" className="inline-flex items-center min-h-[36px] hover:text-primary-ink transition-colors">
                   Visualizers
                 </Link>
               </li>
               <li>
-                <Link to="/workspace" className="hover:text-primary-ink transition-colors">
+                <Link to="/workspace" className="inline-flex items-center min-h-[36px] hover:text-primary-ink transition-colors">
                   Workspace
                 </Link>
               </li>
               <li>
-                <Link to="/practice" className="hover:text-primary-ink transition-colors">
+                <Link to="/practice" className="inline-flex items-center min-h-[36px] hover:text-primary-ink transition-colors">
                   Practice Quiz
                 </Link>
               </li>
               <li>
-                <Link to="/internships" className="hover:text-primary-ink transition-colors">
+                <Link to="/internships" className="inline-flex items-center min-h-[36px] hover:text-primary-ink transition-colors">
                   Internships
                 </Link>
               </li>
@@ -75,19 +75,19 @@ export const SiteFooter: React.FC = () => {
           {/* Support Column */}
           <div className="space-y-3">
             <h3 className="text-xs font-semibold text-on-surface">Support</h3>
-            <ul className="space-y-2 text-xs text-on-surface-variant">
+            <ul className="space-y-0.5 text-xs text-on-surface-variant">
               <li>
-                <Link to="/support" className="hover:text-primary-ink transition-colors">
+                <Link to="/support" className="inline-flex items-center min-h-[36px] hover:text-primary-ink transition-colors">
                   FAQ &amp; Support
                 </Link>
               </li>
               <li>
-                <Link to="/profile" className="hover:text-primary-ink transition-colors">
+                <Link to="/profile" className="inline-flex items-center min-h-[36px] hover:text-primary-ink transition-colors">
                   Progress &amp; Profile
                 </Link>
               </li>
               <li>
-                <Link to="/login" className="hover:text-primary-ink transition-colors">
+                <Link to="/login" className="inline-flex items-center min-h-[36px] hover:text-primary-ink transition-colors">
                   Local Demo Info
                 </Link>
               </li>

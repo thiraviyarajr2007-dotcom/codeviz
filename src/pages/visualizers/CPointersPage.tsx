@@ -478,11 +478,11 @@ export const CPointersPage: React.FC = () => {
               aria-invalid={!!valError}
               value={valInput}
               onChange={(e) => setValInput(e.target.value)}
-              className="w-16 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-mono py-1.5 px-2 text-center"
+              className="min-h-[36px] w-16 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-mono py-1.5 px-2 text-center"
             />
             <button
               type="submit"
-              className="px-2.5 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold hover:bg-secondary-fixed-dim/70"
+              className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold hover:bg-secondary-fixed-dim/70"
             >
               Apply
             </button>

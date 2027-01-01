@@ -48,7 +48,7 @@ export const StudentDashboardPage: React.FC = () => {
         <button
           type="button"
           onClick={startFreshDemo}
-          className="px-2.5 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-semibold hover:bg-surface-container transition-colors"
+          className="cv-tactile inline-flex items-center min-h-[36px] px-2.5 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-semibold hover:bg-surface-container transition-colors"
         >
           Start Fresh (0%)
         </button>
@@ -56,7 +56,7 @@ export const StudentDashboardPage: React.FC = () => {
           type="button"
           onClick={() => setBannerDismissed(true)}
           aria-label="Dismiss demo notice"
-          className="text-on-surface-variant hover:text-on-surface px-1"
+          className="cv-tactile inline-flex items-center justify-center min-h-[36px] min-w-[36px] text-on-surface-variant hover:text-on-surface px-1"
         >
           ✕
         </button>
@@ -98,13 +98,13 @@ export const StudentDashboardPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setChallenge((prev) => pickRandomChallenge(prev?.problem.id))}
-                className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-low text-xs font-semibold text-on-surface hover:bg-surface-container"
+                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-low text-xs font-semibold text-on-surface hover:bg-surface-container"
               >
                 Shuffle Practice
               </button>
               <Link
                 to={`/workspace?course=${challenge.courseSlug}&lesson=${challenge.lessonId}`}
-                className="px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
               >
                 Solve Now →
               </Link>

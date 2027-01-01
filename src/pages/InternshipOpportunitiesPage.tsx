@@ -162,7 +162,7 @@ export const InternshipOpportunitiesPage: React.FC = () => {
                       <div className="h-full bg-primary-container rounded-full transition-[width]" style={{ width: `${readinessPct}%` }} />
                     </div>
                     {courses.length > 0 && readinessPct < 100 && (
-                      <Link to={`/courses/${courses[0].slug}`} className="inline-block text-xs font-semibold text-primary-ink hover:underline">
+                      <Link to={`/courses/${courses[0].slug}`} className="cv-tactile inline-flex items-center min-h-[36px] text-xs font-semibold text-primary-ink hover:underline">
                         Continue Track →
                       </Link>
                     )}
@@ -175,7 +175,7 @@ export const InternshipOpportunitiesPage: React.FC = () => {
                       <p>{correctQuizzesCount}/{checks.length} quiz questions answered correctly.</p>
                       <p>{completedProblemsCount}/{practice.length} practice problems marked complete ({verifiedProblemsCount} auto-verified).</p>
                       <p>Project requirement: build and explain an original project using these skills. Project review is unavailable.</p>
-                      {courses.map(course => <Link key={course.slug} className="block text-primary-ink underline" to={`/courses/${course.slug}`}>Review {course.title} prerequisites</Link>)}
+                      {courses.map(course => <Link key={course.slug} className="inline-flex items-center min-h-[36px] text-primary-ink underline" to={`/courses/${course.slug}`}>Review {course.title} prerequisites</Link>)}
                     </> : <p>React and TypeScript prerequisites are not covered by the current curriculum.</p>}
                     <p>This evidence is not a verified credential, employer assessment, or guarantee of readiness.</p>
                   </div>
@@ -187,7 +187,7 @@ export const InternshipOpportunitiesPage: React.FC = () => {
                     type="button"
                     disabled={alreadyApplied || isFirebaseConfigured}
                     onClick={() => handleApply(item)}
-                    className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                    className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
                       alreadyApplied
                         ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 cursor-default'
                         : 'bg-primary-container text-on-primary hover:bg-primary'

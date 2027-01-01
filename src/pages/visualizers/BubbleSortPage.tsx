@@ -428,7 +428,7 @@ export const BubbleSortPage: React.FC = () => {
               setStepIndex(0);
               writeShareParams(activeInput, 0, speed, nextAlgo);
             }}
-            className="rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold py-1 px-2.5"
+            className="min-h-[36px] rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold py-1 px-2.5"
           >
             <option value="bubble">Bubble Sort</option>
             <option value="selection">Selection Sort</option>
@@ -447,7 +447,7 @@ export const BubbleSortPage: React.FC = () => {
               setStepIndex(0);
               writeShareParams(PRESETS[e.target.value], 0);
             }}
-            className="rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-medium py-1 px-2.5"
+            className="min-h-[36px] rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-medium py-1 px-2.5"
           >
             {Object.keys(PRESETS).map((k) => (
               <option key={k} value={k}>
@@ -465,11 +465,11 @@ export const BubbleSortPage: React.FC = () => {
               value={customInput}
               onChange={(e) => setCustomInput(e.target.value)}
               placeholder="e.g. 8, 3, 5, 1"
-              className="w-32 sm:w-36 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-mono py-1 px-2"
+              className="min-h-[36px] w-32 sm:w-36 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-mono py-1 px-2"
             />
             <button
               type="submit"
-              className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container active:scale-[0.97] transition-[background-color,transform] duration-100"
+              className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container"
             >
               Apply
             </button>
@@ -485,7 +485,7 @@ export const BubbleSortPage: React.FC = () => {
               setPredictionFeedback(null);
               setStepIndex(0);
             }}
-            className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
+            className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
               raceMode
                 ? 'bg-primary-container text-on-primary border-primary-container'
                 : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'
@@ -502,7 +502,7 @@ export const BubbleSortPage: React.FC = () => {
                 setRaceAlgoB(parseAlgoParam(e.target.value));
                 setStepIndex(0);
               }}
-              className="rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold py-1 px-2.5"
+              className="min-h-[36px] rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-semibold py-1 px-2.5"
             >
               <option value="bubble">vs Bubble Sort</option>
               <option value="selection">vs Selection Sort</option>
@@ -518,7 +518,7 @@ export const BubbleSortPage: React.FC = () => {
                 setPredictMode((p) => !p);
                 setPredictionFeedback(null);
               }}
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
+              className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
                 predictMode
                   ? 'bg-secondary-container text-on-secondary border-secondary-container'
                   : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'

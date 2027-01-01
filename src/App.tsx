@@ -95,7 +95,7 @@ function InfoPage({ title, children }: React.PropsWithChildren<{ title: string }
       <main className="mx-auto max-w-2xl px-5 py-12 space-y-5">
         <h1 className="text-3xl font-bold">{title}</h1>
         <div className="space-y-4 leading-relaxed text-on-surface-variant">{children}</div>
-        <Link className="inline-block text-primary-ink underline" to="/support">Visit support</Link>
+        <Link className="inline-flex items-center min-h-[36px] text-primary-ink underline" to="/support">Visit support</Link>
       </main>
     </div>
   );
@@ -105,7 +105,7 @@ function AboutPage() {
   return (
     <InfoPage title="About CodeViz">
       <p>CodeViz helps you follow a program one step at a time. Watch values change, try a quiz, then use what you learned in a coding problem.</p>
-      <Link className="text-primary-ink underline" to="/courses">Explore courses</Link>
+      <Link className="inline-flex items-center min-h-[36px] text-primary-ink underline" to="/courses">Explore courses</Link>
     </InfoPage>
   );
 }

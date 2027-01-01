@@ -328,7 +328,7 @@ export const ComputedTracesPage: React.FC = () => {
               key={s.id}
               type="button"
               onClick={() => selectSim(s.id)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+              className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
                 s.id === simId
                   ? 'bg-primary-container text-on-primary'
                   : 'border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low'
@@ -354,7 +354,7 @@ export const ComputedTracesPage: React.FC = () => {
                   aria-label="AVL custom keys"
                   value={avlText}
                   onChange={(e) => setAvlText(e.target.value)}
-                  className="w-56 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2.5 py-1.5"
+                  className="min-h-[36px] w-56 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2.5 py-1.5"
                 />
               </label>
             )}
@@ -368,7 +368,7 @@ export const ComputedTracesPage: React.FC = () => {
                     aria-label="Deque array values"
                     value={dequeArrText}
                     onChange={(e) => setDequeArrText(e.target.value)}
-                    className="w-56 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2.5 py-1.5"
+                    className="min-h-[36px] w-56 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2.5 py-1.5"
                   />
                 </label>
                 <label className="flex flex-col gap-1">
@@ -378,7 +378,7 @@ export const ComputedTracesPage: React.FC = () => {
                     aria-label="Window size k"
                     value={dequeKText}
                     onChange={(e) => setDequeKText(e.target.value)}
-                    className="w-16 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2.5 py-1.5 text-center"
+                    className="min-h-[36px] w-16 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2.5 py-1.5 text-center"
                   />
                 </label>
               </>
@@ -393,7 +393,7 @@ export const ComputedTracesPage: React.FC = () => {
                     aria-label="Segment tree array"
                     value={segArrText}
                     onChange={(e) => setSegArrText(e.target.value)}
-                    className="w-48 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2.5 py-1.5"
+                    className="min-h-[36px] w-48 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-mono px-2.5 py-1.5"
                   />
                 </label>
                 <label className="flex flex-col gap-1">
@@ -422,14 +422,14 @@ export const ComputedTracesPage: React.FC = () => {
             <div className="flex items-center gap-2">
               <button
                 type="submit"
-                className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-semibold hover:bg-primary"
+                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-semibold hover:bg-primary"
               >
                 Apply Input
               </button>
               <button
                 type="button"
                 onClick={resetCustomInput}
-                className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-semibold hover:bg-surface-container"
+                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-semibold hover:bg-surface-container"
               >
                 Reset Input
               </button>

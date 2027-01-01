@@ -133,7 +133,7 @@ export const PythonTracingPage: React.FC = () => {
                 setCustomMode(false);
                 setStepIndex(0);
               }}
-              className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+              className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold ${
                 !customMode ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
               }`}
             >
@@ -146,7 +146,7 @@ export const PythonTracingPage: React.FC = () => {
                 setCustomMode(true);
                 setStepIndex(0);
               }}
-              className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+              className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold ${
                 customMode ? 'bg-surface-container-lowest text-secondary-ink shadow-sm' : 'text-on-surface-variant'
               }`}
             >

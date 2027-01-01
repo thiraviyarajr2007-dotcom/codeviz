@@ -159,7 +159,7 @@ export const LegacyCourseDetailsPage: React.FC = () => {
                     ) : (
                       <Link
                         to={lesson.route || `/workspace?course=${course.slug}&lesson=${lesson.id}`}
-                        className="px-3 py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold hover:bg-primary-fixed-dim/60 transition-colors"
+                        className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold hover:bg-primary-fixed-dim/60 transition-colors"
                       >
                         Open
                       </Link>
@@ -184,16 +184,16 @@ export const LegacyCourseDetailsPage: React.FC = () => {
             <span>
               <strong className="text-on-surface">Guest Demo Mode:</strong> Exploring as {state.user.name} — progress saves locally in this browser.
             </span>
-            <Link to="/profile" className="font-semibold text-primary-ink hover:underline">
+            <Link to="/profile" className="cv-tactile inline-flex items-center min-h-[36px] font-semibold text-primary-ink hover:underline">
               Profile &amp; Backup →
             </Link>
           </div>
         )}
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-on-surface-variant">
-          <Link to="/" className="hover:text-on-surface">Home</Link>
+          <Link to="/" className="inline-flex items-center min-h-[36px] hover:text-on-surface">Home</Link>
           <span>/</span>
-          <Link to="/courses" className="hover:text-on-surface">Courses</Link>
+          <Link to="/courses" className="inline-flex items-center min-h-[36px] hover:text-on-surface">Courses</Link>
           <span>/</span>
           <span className="text-on-surface font-medium">{course.title}</span>
         </nav>
@@ -290,7 +290,7 @@ export const LegacyCourseDetailsPage: React.FC = () => {
             <h2 className="font-headline-md text-headline-md text-on-surface">Curriculum &amp; Visual Labs</h2>
             <Link
               to={`/practice?course=${course.slug}`}
-              className="text-sm font-semibold text-primary-ink hover:underline"
+              className="cv-tactile inline-flex items-center min-h-[36px] text-sm font-semibold text-primary-ink hover:underline"
             >
               Course Practice Quiz →
             </Link>

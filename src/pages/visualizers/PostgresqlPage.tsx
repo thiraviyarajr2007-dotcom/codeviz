@@ -334,7 +334,7 @@ export const PostgresqlPage: React.FC = () => {
                 key={id}
                 type="button"
                 onClick={() => selectMode(id)}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold ${
                   mode === id
                     ? 'bg-surface-container-lowest text-primary-ink shadow-sm'
                     : 'text-on-surface-variant'
@@ -371,7 +371,7 @@ export const PostgresqlPage: React.FC = () => {
                   setPlanStrategy('seq');
                   setStepIndex(0);
                 }}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold ${
                   planStrategy === 'seq' ? 'bg-surface-container-lowest text-error shadow-sm' : 'text-on-surface-variant'
                 }`}
               >
@@ -384,7 +384,7 @@ export const PostgresqlPage: React.FC = () => {
                   setPlanStrategy('composite');
                   setStepIndex(0);
                 }}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold ${
                   planStrategy === 'composite' ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
                 }`}
               >

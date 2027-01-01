@@ -386,7 +386,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
                   setMode(m);
                   setStepIndex(0);
                 }}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold ${
                   mode === m ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
                 }`}
               >
@@ -401,7 +401,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
                 aria-label="Tree Preset"
                 value={preset}
                 onChange={(e) => handlePresetChange(e.target.value as TreePresetKey)}
-                className="rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-medium py-1 px-2.5"
+                className="min-h-[36px] rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-medium py-1 px-2.5"
               >
                 {Object.entries(PRESET_VALUES).map(([key, item]) => (
                   <option key={key} value={key}>{item.label}</option>
@@ -416,7 +416,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
                   aria-invalid={!!valuesError}
                   value={valuesInput}
                   onChange={(e) => setValuesInput(e.target.value)}
-                  className="w-52 sm:w-64 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-mono py-1 px-2"
+                  className="min-h-[36px] w-52 sm:w-64 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-mono py-1 px-2"
                 />
                 <button
                   type="submit"
@@ -440,7 +440,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
               setPredictMode((p) => !p);
               setPredFeedback(null);
             }}
-            className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
+            className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-lg border text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
               predictMode
                 ? 'bg-secondary-container text-on-secondary border-secondary-container'
                 : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'

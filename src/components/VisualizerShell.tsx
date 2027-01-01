@@ -163,7 +163,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 location.pathname
               }
               onChange={(e) => navigate(e.target.value)}
-              className="hidden sm:block rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface py-1.5 pl-2.5 pr-8 w-[17rem]"
+              className="hidden sm:block min-h-[36px] rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface py-1.5 pl-2.5 pr-8 w-[17rem]"
             >
               {VISUALIZER_LINKS.map((v) => (
                 <option key={v.path} value={v.path}>
@@ -173,7 +173,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
             </select>
             <Link
               to="/courses"
-              className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low active:scale-[0.97] transition-transform duration-100"
+              className="cv-tactile inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low"
             >
               Courses
             </Link>
@@ -181,7 +181,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
             <button
               type="button"
               onClick={handleCopyLink}
-              className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low active:scale-[0.97] transition-transform duration-100 min-w-[88px] text-center"
+              className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low min-w-[88px] text-center"
             >
               {copiedLink ? 'Link copied' : 'Copy Link'}
             </button>
@@ -190,7 +190,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
             </span>
             <Link
               to="/dashboard"
-              className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary active:scale-[0.97] transition-transform duration-100"
+              className="cv-tactile inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
             >
               Dashboard
             </Link>
@@ -292,7 +292,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 value={stepIndex}
                 onChange={(e) => seek(Number(e.target.value))}
                 {...rangeScrubProps}
-                className="w-24 sm:w-32 accent-primary-container min-h-[32px] [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5"
+                className="w-24 sm:w-32 accent-primary-container min-h-[36px] [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5"
               />
               <span className="font-mono text-xs font-semibold text-primary-ink tabular-nums min-w-[78px] text-right">
                 Step {stepIndex + 1} / {totalSteps}

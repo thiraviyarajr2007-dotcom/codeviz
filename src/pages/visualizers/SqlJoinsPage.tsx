@@ -287,7 +287,7 @@ export const SqlJoinsPage: React.FC = () => {
               type="button"
               aria-pressed={viewTab === 'visual'}
               onClick={() => switchViewTab('visual')}
-              className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+              className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold ${
                 viewTab === 'visual' ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
               }`}
             >
@@ -297,7 +297,7 @@ export const SqlJoinsPage: React.FC = () => {
               type="button"
               aria-pressed={viewTab === 'playground'}
               onClick={() => switchViewTab('playground')}
-              className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+              className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold ${
                 viewTab === 'playground' ? 'bg-surface-container-lowest text-secondary-ink shadow-sm' : 'text-on-surface-variant'
               }`}
             >
@@ -320,7 +320,7 @@ export const SqlJoinsPage: React.FC = () => {
                       else next.set('join', jt);
                       setSearchParams(next, { replace: true });
                     }}
-                    className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                    className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold ${
                       joinType === jt ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
                     }`}
                   >

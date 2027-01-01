@@ -163,7 +163,7 @@ export const TraceEngineViewer: React.FC<TraceEngineViewerProps> = ({
               value={safeSimIdx}
               onChange={(e) => onStepChange(Number(e.target.value))}
               {...rangeScrubProps}
-              className="flex-1 accent-primary-container"
+              className="flex-1 min-h-[36px] accent-primary-container"
             />
             <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">
               {Math.round(((safeSimIdx + 1) / simSteps.length) * 100)}%

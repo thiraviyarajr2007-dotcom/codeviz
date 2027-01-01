@@ -138,7 +138,7 @@ export const StudentProfileProgressPage: React.FC = () => {
                 void signOutDemo();
                 navigate('/login');
               }}
-              className="px-3.5 py-2 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+              className="cv-tactile inline-flex items-center min-h-[36px] px-3.5 py-2 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
             >
               Sign Out
             </button>
@@ -146,7 +146,7 @@ export const StudentProfileProgressPage: React.FC = () => {
               <button
                 type="button"
                 onClick={resetDemoState}
-                className="px-3.5 py-2 rounded-lg border border-error/40 text-xs font-semibold text-error hover:bg-error-container/40"
+                className="cv-tactile inline-flex items-center min-h-[36px] px-3.5 py-2 rounded-lg border border-error/40 text-xs font-semibold text-error hover:bg-error-container/40"
               >
                 Reset Local Demo Data
               </button>
@@ -176,7 +176,7 @@ export const StudentProfileProgressPage: React.FC = () => {
             <p className="text-xs text-on-surface-variant mt-1">
               {state.completedProblems.length} total practiced · {state.applications.length} demo apps
             </p>
-            <Link to="/internships/applications" className="text-xs text-primary-ink font-semibold hover:underline mt-1 inline-block">
+            <Link to="/internships/applications" className="cv-tactile inline-flex items-center min-h-[36px] text-xs text-primary-ink font-semibold hover:underline mt-1">
               View Application Status →
             </Link>
           </div>
@@ -193,7 +193,7 @@ export const StudentProfileProgressPage: React.FC = () => {
               return (
                 <div key={course.slug} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-sm">
-                    <Link to={`/courses/${course.slug}`} className="font-medium text-on-surface hover:text-primary-ink">
+                    <Link to={`/courses/${course.slug}`} className="inline-flex items-center min-h-[36px] font-medium text-on-surface hover:text-primary-ink">
                       {course.title}
                     </Link>
                     <div className="flex items-center gap-3 shrink-0">
@@ -204,7 +204,7 @@ export const StudentProfileProgressPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setCertCourseSlug(course.slug)}
-                          className="text-xs font-semibold text-primary-ink hover:underline"
+                          className="cv-tactile inline-flex items-center min-h-[36px] text-xs font-semibold text-primary-ink hover:underline"
                         >
                           Certificate
                         </button>

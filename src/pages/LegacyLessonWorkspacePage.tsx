@@ -264,7 +264,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
               </Link>
               <Link
                 to="/dashboard"
-                className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
               >
                 Dashboard
               </Link>
@@ -315,7 +315,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             <span className="text-outline-variant hidden sm:inline">/</span>
             <Link
               to={`/courses/${course.slug}`}
-              className="text-xs font-semibold text-primary-ink hover:underline hidden sm:inline truncate"
+              className="inline-flex items-center min-h-[36px] text-xs font-semibold text-primary-ink hover:underline hidden sm:inline truncate"
             >
               {course.title}
             </Link>
@@ -460,7 +460,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             {prevLesson ? (
               <Link
                 to={`/workspace?course=${course.slug}&lesson=${prevLesson.id}`}
-                className="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
               >
                 ← Prev Lesson
               </Link>
@@ -472,14 +472,14 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             {nextLesson ? (
               <Link
                 to={`/workspace?course=${course.slug}&lesson=${nextLesson.id}`}
-                className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
               >
                 Next Lesson →
               </Link>
             ) : (
               <Link
                 to={`/practice?course=${course.slug}`}
-                className="px-3 py-1.5 rounded-lg bg-secondary-ink text-on-secondary text-xs font-semibold"
+                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg bg-secondary-ink text-on-secondary text-xs font-semibold"
               >
                 Course Quiz →
               </Link>
@@ -549,7 +549,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
               <p id="search-array-help" className="w-full text-xs text-on-surface-variant">0–20 sorted integers, 0–99. Duplicates and empty arrays are supported.</p>
               {arrayError && <p role="alert" className="text-xs text-error">{arrayError}</p>}
             </form>
-            <a className="text-xs font-semibold text-primary-ink underline" href={`/workspace?${new URLSearchParams({ course: course.slug, lesson: lesson.id, values: searchArray.join(','), target: String(target), step: String(safeIdx) })}`}>Share this search state</a>
+            <a className="inline-flex items-center min-h-[36px] text-xs font-semibold text-primary-ink underline" href={`/workspace?${new URLSearchParams({ course: course.slug, lesson: lesson.id, values: searchArray.join(','), target: String(target), step: String(safeIdx) })}`}>Share this search state</a>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-on-surface-variant">Target:</span>
               {[23, 12, 56, 40].map((val) => (
@@ -557,7 +557,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                   key={val}
                   type="button"
                   onClick={() => handleTargetChange(val)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border transition-colors ${
+                  className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border transition-colors ${
                     target === val
                       ? 'bg-primary-fixed border-primary text-primary-ink'
                       : 'bg-surface-container-low border-outline-variant text-on-surface-variant'
@@ -695,7 +695,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                       type="button"
                       onClick={openWalkthrough}
                       aria-pressed={detailTab === 'walkthrough'}
-                      className={`flex-1 py-1.5 px-2 rounded-md text-xs font-semibold transition-colors ${
+                      className={`cv-tactile flex-1 inline-flex items-center justify-center min-h-[36px] py-1.5 px-2 rounded-md text-xs font-semibold transition-colors ${
                         detailTab === 'walkthrough'
                           ? 'bg-surface-container-lowest text-primary-ink shadow-sm'
                           : 'text-on-surface-variant'
@@ -710,7 +710,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                     <button
                       type="button"
                       onClick={() => setDetailTab('mistake')}
-                      className={`flex-1 py-1.5 px-2 rounded-md text-xs font-semibold transition-colors ${
+                      className={`cv-tactile flex-1 inline-flex items-center justify-center min-h-[36px] py-1.5 px-2 rounded-md text-xs font-semibold transition-colors ${
                         detailTab === 'mistake'
                           ? 'bg-surface-container-lowest text-amber-800 shadow-sm'
                           : 'text-on-surface-variant'
@@ -723,7 +723,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                     <button
                       type="button"
                       onClick={() => setDetailTab('check')}
-                      className={`flex-1 py-1.5 px-2 rounded-md text-xs font-semibold transition-colors ${
+                      className={`cv-tactile flex-1 inline-flex items-center justify-center min-h-[36px] py-1.5 px-2 rounded-md text-xs font-semibold transition-colors ${
                         detailTab === 'check'
                           ? 'bg-surface-container-lowest text-secondary-ink shadow-sm'
                           : 'text-on-surface-variant'
@@ -738,7 +738,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                   <p className="text-xs text-on-surface-variant">This lesson has a written walkthrough.</p>
                 )}
                 {detailTab === 'walkthrough' && Boolean(lesson.walkthroughSteps?.length) && (
-                  <ol ref={walkthroughRef} tabIndex={-1} className="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-on-surface-variant p-3 rounded-lg bg-surface-container-low/60 border border-outline-variant/60">
+                  <ol ref={walkthroughRef} tabIndex={-1} className="cv-panel-swap list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-on-surface-variant p-3 rounded-lg bg-surface-container-low/60 border border-outline-variant/60">
                     {lesson.walkthroughSteps?.map((ws, i) => (
                       <li key={i}>{ws}</li>
                     ))}
@@ -746,7 +746,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 )}
 
                 {detailTab === 'mistake' && lesson.commonMistake && (
-                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                  <div className="cv-panel-swap p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
                     <div className="grid grid-cols-1 gap-1.5 font-mono text-xs">
                       <div className="p-2 rounded bg-error-container/50 text-on-error-container">
                         <span className="font-bold">Avoid:</span> {lesson.commonMistake.wrongCode}
@@ -760,7 +760,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 )}
 
                 {detailTab === 'check' && lesson.quickCheck && (
-                  <div className="border border-outline-variant rounded-xl p-3.5 space-y-3">
+                  <div className="cv-panel-swap border border-outline-variant rounded-xl p-3.5 space-y-3">
                     {savedCheck && !qcChecked && (
                       <div className="text-[11px] text-on-surface-variant flex flex-wrap items-center justify-between gap-2 bg-surface-container-low px-2.5 py-1.5 rounded-lg">
                         <span>Previously answered in Practice — pick an option to test recall.</span>
@@ -770,7 +770,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                             setQcChoice(savedCheck.selectedIndex);
                             setQcChecked(true);
                           }}
-                          className="font-semibold text-primary-ink underline"
+                          className="cv-tactile inline-flex items-center min-h-[36px] font-semibold text-primary-ink underline"
                         >
                           Show saved answer
                         </button>
@@ -788,7 +788,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                             setQcChoice(idx);
                             setQcChecked(false);
                           }}
-                          className={`w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors ${
+                          className={`cv-tactile w-full text-left min-h-[36px] px-3 py-2 rounded-lg border text-xs transition-colors ${
                             qcChoice === idx
                               ? 'border-primary bg-primary-fixed/50 font-medium'
                               : 'border-outline-variant hover:bg-surface-container-low'
@@ -803,7 +803,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                         type="button"
                         disabled={qcChoice === null}
                         onClick={() => { setQcChecked(true); if (qcChoice !== null && lesson.quickCheck) recordQuizAnswer(`checkpoint-${lesson.id}`, qcChoice, qcChoice === lesson.quickCheck.correctIndex); }}
-                        className="px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold disabled:opacity-40"
+                        className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold disabled:opacity-40"
                       >
                         Check Quick Answer
                       </button>
@@ -814,7 +814,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                             setQcChoice(null);
                             setQcChecked(false);
                           }}
-                          className="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+                          className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
                         >
                           Try Again
                         </button>
@@ -943,7 +943,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                   <div>
                     <Link
                       to={lesson.visualizerRoute}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary-ink text-on-secondary text-xs font-semibold hover:opacity-95 transition-opacity"
+                      className="cv-tactile inline-flex items-center gap-2 min-h-[36px] px-4 py-2 rounded-lg bg-secondary-ink text-on-secondary text-xs font-semibold hover:opacity-95 transition-opacity"
                     >
                       <span aria-hidden="true" className="material-symbols-outlined text-[16px]">play_circle</span>
                       Open Standalone Interactive Visualizer
@@ -978,7 +978,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                           aria-pressed={idx === activeProbIdx}
                           type="button"
                           onClick={() => setActiveProbIdx(idx)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                          className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold border ${
                             idx === activeProbIdx
                               ? 'bg-primary-container text-on-primary border-primary-container'
                               : 'bg-surface-container-low border-outline-variant text-on-surface-variant'
@@ -1048,12 +1048,12 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                       <button
                         type="button"
                         onClick={pad.reset}
-                        className="px-2.5 py-1 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
+                        className="cv-tactile inline-flex items-center min-h-[36px] px-2.5 py-1 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
                       >
                         Reset to Starter Code
                       </button>
                     </div>
-                    {pad.undo && <button type="button" className="text-sm underline" onClick={pad.undo}>Undo reset</button>}
+                    {pad.undo && <button type="button" className="cv-tactile inline-flex items-center min-h-[36px] text-sm underline" onClick={pad.undo}>Undo reset</button>}
                     {pad.failed && <p role="alert">Draft storage unavailable. Copy your work before leaving.</p>}
                     <CodeEditor
                       id="problem-editor"
@@ -1097,21 +1097,21 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                         <button
                           type="button"
                           onClick={() => setShowHint((v) => !v)}
-                          className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold hover:bg-surface-container-low"
+                          className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold hover:bg-surface-container-low"
                         >
                           {showHint ? 'Hide Hints' : 'Show Hints'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowWalkthrough((v) => !v)}
-                          className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold hover:bg-surface-container-low"
+                          className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold hover:bg-surface-container-low"
                         >
                           {showWalkthrough ? 'Hide guided walkthrough' : 'Show guided walkthrough'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowSolution((v) => !v)}
-                          className="px-3 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold"
+                          className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold"
                         >
                           {showSolution ? 'Hide Reference Solution' : 'Reveal Reference Solution'}
                         </button>
@@ -1160,21 +1160,21 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
               <div className="flex items-center gap-2 shrink-0">
                 <Link
                   to={`/courses/${course.slug}`}
-                  className="px-3.5 py-2 rounded-lg border border-outline-variant text-xs font-semibold hover:bg-surface-container-low"
+                  className="cv-tactile inline-flex items-center min-h-[36px] px-3.5 py-2 rounded-lg border border-outline-variant text-xs font-semibold hover:bg-surface-container-low"
                 >
                   Course Syllabus
                 </Link>
                 {!forceMobile ? (
                   <Link
                     to={`/workspace/mobile?course=${course.slug}&lesson=${lesson.id}`}
-                    className="px-3.5 py-2 rounded-lg bg-surface-container-low text-xs font-medium text-on-surface-variant hover:text-on-surface"
+                    className="cv-tactile inline-flex items-center min-h-[36px] px-3.5 py-2 rounded-lg bg-surface-container-low text-xs font-medium text-on-surface-variant hover:text-on-surface"
                   >
                     Mobile View
                   </Link>
                 ) : (
                   <Link
                     to={`/workspace?course=${course.slug}&lesson=${lesson.id}`}
-                    className="px-3.5 py-2 rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold hover:bg-primary-fixed-dim/60"
+                    className="cv-tactile inline-flex items-center min-h-[36px] px-3.5 py-2 rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold hover:bg-primary-fixed-dim/60"
                   >
                     Desktop View
                   </Link>

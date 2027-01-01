@@ -25,7 +25,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   return (
     <Link
       to={to}
-      className={`inline-flex items-center gap-2 focus-visible:outline-primary rounded-lg shrink-0 active:scale-[0.97] transition-transform duration-100 ${className}`}
+      className={`inline-flex items-center gap-2 min-h-[36px] focus-visible:outline-primary rounded-lg shrink-0 active:scale-[0.97] transition-transform duration-100 ${className}`}
       aria-label={ariaLabel}
     >
       <img

@@ -314,6 +314,10 @@ async function run() {
         const oversizedButtons = [];
 
         for (const el of interactive) {
+          // Skip visually-hidden skip links (full-size on focus) and native checkboxes/radios whose label provides the tap area.
+          if (el.classList.contains('sr-only') || el.matches('input[type="checkbox"], input[type="radio"]')) {
+            continue;
+          }
           const rect = el.getBoundingClientRect();
           const style = window.getComputedStyle(el);
           if (style.display === 'none' || style.visibility === 'hidden' || rect.width === 0 || rect.height === 0) {

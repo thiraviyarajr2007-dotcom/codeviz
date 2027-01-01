@@ -15,20 +15,20 @@ export const AllCoursesPage: React.FC = () => {
     return { ...view, open: { label: 'Continue', href: next?.route || `/courses/${view.id}` } };
   });
   const roadmap = <ul>{LEARNING_TRACKS.map(track => <li key={track.id}>
-    <Link to={`/courses/${track.courseSlug}`}>{track.title}</Link>: {getTrackLessons(track.id).filter(lesson => lesson.availability !== 'planned').length} available lessons
+    <Link to={`/courses/${track.courseSlug}`} className="inline-flex items-center min-h-[36px] underline-offset-2 hover:underline">{track.title}</Link>: {getTrackLessons(track.id).filter(lesson => lesson.availability !== 'planned').length} available lessons
   </li>)}</ul>;
   const demoBanner = !isFirebaseConfigured && !bannerDismissed ? (
     <div className="mb-3 inline-flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-1.5 rounded-full border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant">
       <span>
         <strong className="text-on-surface font-medium">Guest Demo Mode</strong> · {state.user.name}
       </span>
-      <Link to="/visualize/bubble-sort" className="font-semibold text-primary-ink hover:underline">
+      <Link to="/visualize/bubble-sort" className="inline-flex items-center min-h-[36px] font-semibold text-primary-ink hover:underline">
         Try a 15s Live Trace →
       </Link>
       <button
         type="button"
         onClick={startFreshDemo}
-        className="px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface font-medium hover:bg-surface-container transition-colors"
+        className="cv-tactile inline-flex items-center min-h-[36px] px-2.5 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface font-medium hover:bg-surface-container transition-colors"
       >
         Start Fresh (0%)
       </button>
@@ -36,7 +36,7 @@ export const AllCoursesPage: React.FC = () => {
         type="button"
         onClick={() => setBannerDismissed(true)}
         aria-label="Dismiss demo notice"
-        className="text-on-surface-variant hover:text-on-surface px-1 leading-none"
+        className="cv-tactile inline-flex items-center justify-center min-h-[36px] min-w-[36px] text-on-surface-variant hover:text-on-surface px-1 leading-none"
       >
         ×
       </button>

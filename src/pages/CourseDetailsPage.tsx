@@ -48,7 +48,7 @@ export const CourseDetailsPage: React.FC = () => {
       <span>
         <strong className="text-on-surface">Guest Demo Mode:</strong> Progress saves locally in this browser for {state.user.name}.
       </span>
-      <Link to="/profile" className="font-semibold text-primary-ink hover:underline">
+      <Link to="/profile" className="cv-tactile inline-flex items-center min-h-[36px] font-semibold text-primary-ink hover:underline">
         Profile &amp; Backup →
       </Link>
     </div>
