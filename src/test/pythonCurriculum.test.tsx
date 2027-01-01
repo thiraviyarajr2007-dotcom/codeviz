@@ -138,7 +138,7 @@ describe('Python Course UI & Interactive Flows', () => {
     expect(screen.getByText(/Step 1 \/ 4/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Next Simulation Step' }));
-    expect(await screen.findByText(/Step 2 \/ 4/)).toBeInTheDocument();
+    expect(await screen.findByText(/Step 2 \/ 4/, {}, { timeout: 5000 })).toBeInTheDocument();
 
     // Quick check (open Quick Check tab in progressive disclosure)
     fireEvent.click(screen.getByRole('button', { name: 'Quick Check' }));

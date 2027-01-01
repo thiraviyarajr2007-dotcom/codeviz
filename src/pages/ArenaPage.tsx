@@ -10,6 +10,8 @@ import type {
   ArenaSessionResult,
   ArenaTrack,
   BugHuntPayload,
+  DsaEscapePayload,
+  GraphBossPayload,
   SqlDetectivePayload,
 } from '../types/arena';
 import {
@@ -20,6 +22,8 @@ import {
 } from '../engine/arenaEngine';
 import { BugHuntGame } from '../components/arena/BugHuntGame';
 import { SqlDetectiveGame } from '../components/arena/SqlDetectiveGame';
+import { DsaEscapeGame } from '../components/arena/DsaEscapeGame';
+import { GraphBossGame } from '../components/arena/GraphBossGame';
 import { ArenaResultCard } from '../components/arena/ArenaResultCard';
 
 const TRACK_LABELS: Record<'all' | ArenaTrack, string> = {
@@ -268,7 +272,7 @@ export const ArenaPage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Track Filter">
-                  {(['all', 'python', 'sql', 'c'] as const).map((t) => (
+                  {(['all', 'python', 'sql', 'c', 'linear-dsa', 'nonlinear-dsa'] as const).map((t) => (
                     <button
                       key={t}
                       type="button"
@@ -425,7 +429,7 @@ export const ArenaPage: React.FC = () => {
               </div>
             )}
 
-            {activeChallenge.gameType === 'bug-hunt' ? (
+            {activeChallenge.gameType === 'bug-hunt' && (
               <BugHuntGame
                 key={`${activeChallenge.id}-${sessionKey}`}
                 payload={activeChallenge.payload as BugHuntPayload}
@@ -433,10 +437,29 @@ export const ArenaPage: React.FC = () => {
                 onActionWrong={handleActionWrong}
                 onWin={handleWin}
               />
-            ) : (
+            )}
+            {activeChallenge.gameType === 'sql-detective' && (
               <SqlDetectiveGame
                 key={`${activeChallenge.id}-${sessionKey}`}
                 payload={activeChallenge.payload as SqlDetectivePayload}
+                onActionCorrect={handleActionCorrect}
+                onActionWrong={handleActionWrong}
+                onWin={handleWin}
+              />
+            )}
+            {activeChallenge.gameType === 'dsa-escape' && (
+              <DsaEscapeGame
+                key={`${activeChallenge.id}-${sessionKey}`}
+                payload={activeChallenge.payload as DsaEscapePayload}
+                onActionCorrect={handleActionCorrect}
+                onActionWrong={handleActionWrong}
+                onWin={handleWin}
+              />
+            )}
+            {activeChallenge.gameType === 'graph-boss' && (
+              <GraphBossGame
+                key={`${activeChallenge.id}-${sessionKey}`}
+                payload={activeChallenge.payload as GraphBossPayload}
                 onActionCorrect={handleActionCorrect}
                 onActionWrong={handleActionWrong}
                 onWin={handleWin}

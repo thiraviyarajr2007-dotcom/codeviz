@@ -116,4 +116,30 @@ describe('CodeViz Interactive Arena (/arena)', () => {
     expect(await screen.findByText(/VICTORY/i)).toBeInTheDocument();
     expect(screen.getByText(/BUG TERMINATOR/i)).toBeInTheDocument();
   });
+
+  it('completes DSA Escape Protocol and Graph Boss Battle end-to-end', async () => {
+    await renderRoute('/arena');
+
+    // Filter to DSA Escape
+    fireEvent.click(screen.getByRole('button', { name: 'DSA Escape' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByText(/DSA Escape Protocol · LINKED-LIST/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^7\s/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^2\s/i }));
+    expect(await screen.findByText(/VICTORY/i)).toBeInTheDocument();
+    expect(screen.getByText(/POINTER NAVIGATOR/i)).toBeInTheDocument();
+
+    // Return to lobby and play Graph Boss Battle
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Arena' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Graph Boss' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByText(/Algorithm Overlord · DIJKSTRA/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Node B/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Node A/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Node T/i }));
+    expect(await screen.findByText(/VICTORY/i)).toBeInTheDocument();
+    expect(screen.getByText(/SYSTEM ARCHITECT/i)).toBeInTheDocument();
+  });
 });
