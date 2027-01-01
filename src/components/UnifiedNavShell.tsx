@@ -22,7 +22,7 @@ export const UnifiedTopBar: React.FC = () => {
 
   const topNavLinks = [
     { label: 'Courses', to: '/courses' },
-    { label: 'Visualizers', to: '/visualize/bubble-sort' },
+    { label: 'Visualizers', to: '/#interactive-labs' },
     { label: 'Practice', to: '/practice' },
     { label: 'Arena', to: '/arena' },
     { label: 'Workspace', to: '/workspace' },
@@ -150,19 +150,28 @@ export const UnifiedTopBar: React.FC = () => {
 
             <Link
               to="/dashboard"
-              className="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-primary transition-colors active:scale-[0.98]"
+              className="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-primary-container !text-white text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-primary transition-colors active:scale-[0.98]"
             >
               Dashboard
             </Link>
 
-            <Link
-              to="/profile"
-              aria-label={`Profile (${state.user.name})`}
-              title={state.user.name}
-              className="w-9 h-9 rounded-full bg-primary-fixed text-primary-ink font-semibold text-xs flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity"
-            >
-              {initials}
-            </Link>
+            {(isFirebaseConfigured || import.meta.env.DEV) ? (
+              <Link
+                to="/profile"
+                aria-label={`Profile (${state.user.name})`}
+                title={state.user.name}
+                className="w-10 h-10 rounded-full bg-primary-fixed text-primary-ink font-semibold text-xs flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity"
+              >
+                {initials}
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs sm:text-sm font-semibold text-on-surface hover:bg-surface-container-low transition-colors"
+              >
+                Sign In
+              </Link>
+            )}
           </div>
         </div>
       </header>
@@ -192,7 +201,7 @@ export const UnifiedTopBar: React.FC = () => {
                     menuButtonRef.current?.focus();
                   }}
                   aria-label="Close navigation menu"
-                  className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors"
+                  className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
                     close
@@ -240,27 +249,42 @@ export const UnifiedTopBar: React.FC = () => {
                 compact={false}
                 showLabel
                 variant="outline"
-                className="w-full justify-between"
+                className="w-full justify-start gap-3"
               />
-              <Link
-                to="/profile"
-                onClick={() => setDrawerOpen(false)}
-                className="flex items-center gap-3 px-2.5 py-2 rounded-lg border border-outline-variant/60 bg-surface-container-low/60 hover:bg-surface-container-low transition-colors"
-              >
-                <div className="w-9 h-9 rounded-full bg-primary-fixed text-primary-ink font-semibold text-xs flex items-center justify-center shrink-0">
-                  {initials}
+              {state.user.signedIn && (isFirebaseConfigured || import.meta.env.DEV) ? (
+                <Link
+                  to="/profile"
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex items-center gap-3 px-2.5 py-2 rounded-lg border border-outline-variant/60 bg-surface-container-low/60 hover:bg-surface-container-low transition-colors"
+                >
+                  <div className="w-9 h-9 rounded-full bg-primary-fixed text-primary-ink font-semibold text-xs flex items-center justify-center shrink-0">
+                    {initials}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-sm text-on-surface truncate">{state.user.name}</p>
+                    <p className="text-xs text-on-surface-variant truncate">
+                      {isFirebaseConfigured ? 'Account session' : 'Local demo session'}
+                    </p>
+                  </div>
+                </Link>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    to="/login"
+                    onClick={() => setDrawerOpen(false)}
+                    className="inline-flex items-center justify-center min-h-[40px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low transition-colors"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    to="/signup"
+                    onClick={() => setDrawerOpen(false)}
+                    className="inline-flex items-center justify-center min-h-[40px] px-3 py-2 rounded-lg bg-primary-container !text-white text-xs font-semibold hover:bg-primary transition-colors"
+                  >
+                    Get Started
+                  </Link>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-sm text-on-surface truncate">{state.user.name}</p>
-                  <p className="text-xs text-on-surface-variant truncate">
-                    {isFirebaseConfigured
-                      ? state.user.signedIn
-                        ? 'Account session'
-                        : 'Guest Mode'
-                      : 'Local demo session'}
-                  </p>
-                </div>
-              </Link>
+              )}
             </div>
           </aside>
         </div>

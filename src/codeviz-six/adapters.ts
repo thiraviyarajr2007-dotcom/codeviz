@@ -13,7 +13,7 @@ const labMetaByPath: Record<string, { diagram: DiagramKind; subtitle: string }> 
   '/visualize/bubble-sort': { diagram: 'sort', subtitle: 'Compare · Swap · Sort' },
   '/visualize/stack-queue-linked-list': { diagram: 'linear', subtitle: 'Push · Pop · Enqueue · Dequeue' },
   '/visualize/binary-trees-graph-traversal': { diagram: 'tree', subtitle: 'DFS · BFS · Traversal' },
-  '/visualize/computed-traces': { diagram: 'tree', subtitle: 'AVL · Segment · Deque · DSU' },
+  '/visualize/computed-traces': { diagram: 'traces', subtitle: 'AVL · Segment · Deque · DSU' },
   '/visualize/python-tracing': { diagram: 'python', subtitle: 'Variables · Loops · Step Run' },
   '/visualize/c-pointers': { diagram: 'pointer', subtitle: 'Pointers · Heap · malloc / free' },
   '/visualize/sql-joins': { diagram: 'sql', subtitle: 'INNER · LEFT · RIGHT · FULL' },

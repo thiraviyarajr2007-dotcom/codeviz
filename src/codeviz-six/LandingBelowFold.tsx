@@ -21,8 +21,8 @@ export function LandingBelowFold() {
   }));
 
   useEffect(() => {
-    if (location.hash === '#visualizers') {
-      requestAnimationFrame(() => document.getElementById('visualizers')?.scrollIntoView());
+    if (location.hash === '#interactive-labs' || location.hash === '#visualizers') {
+      requestAnimationFrame(() => document.getElementById('interactive-labs')?.scrollIntoView());
     }
   }, [location.hash]);
 
@@ -57,12 +57,12 @@ export function LandingBelowFold() {
           {courses.map((course) => <CourseCard key={course.id} course={course} />)}
         </div>
       </section>
-      <section id="visualizers" className="cv6-landing-section">
+      <section id="interactive-labs" className="cv6-landing-section">
         <Heading
           title={`${labs.length} interactive labs`}
           sub="Explore interactive visual labs, run code and build a deeper understanding."
         />
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {labs.map((lab) => (
             <Panel key={lab.title} className="cv6-lab min-w-0">
               <Diagram kind={lab.diagram} />
@@ -87,7 +87,7 @@ export function LandingBelowFold() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
           <Link
             to="/practice"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-lg bg-primary-container text-on-primary text-sm font-semibold hover:bg-primary transition-colors active:scale-[0.98]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-lg bg-primary-container !text-white text-sm font-semibold hover:bg-primary transition-colors active:scale-[0.98]"
           >
             Practice Quiz
           </Link>

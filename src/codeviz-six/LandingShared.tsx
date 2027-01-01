@@ -22,7 +22,7 @@ import './codeviz-six.css';
 
 export type Action = { label: string; href?: string; run?: () => void; disabled?: boolean };
 
-export type DiagramKind = 'python'|'search'|'sort'|'linear'|'tree'|'pointer'|'sql'|'postgres'|'decision'|'function'|'errors';
+export type DiagramKind = 'python'|'search'|'sort'|'linear'|'tree'|'traces'|'pointer'|'sql'|'postgres'|'decision'|'function'|'errors';
 
 export type Course = {
 
@@ -50,7 +50,7 @@ const icons: Record<string,string[]> = {
 
 export function Icon({name, size=18}:{name:string;size?:number}) {return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">{(icons[name]||icons.chevron).map((d,i)=><path key={i} d={d}/>)}</svg>}
 
-export function Button({action,kind='primary',icon,current}:{action:Action;kind?:'primary'|'outline'|'violet'|'quiet';icon?:string;current?:boolean}){const cls=`cv6-button cv6-${kind}`;const contents=<>{icon&&<Icon name={icon}/>}<span>{action.label}</span></>;return action.href&&!action.disabled?<Link aria-label={icon==="bell"?action.label:undefined} aria-current={current?'page':undefined} className={cls} to={action.href} onClick={action.run}>{contents}</Link>:<button className={cls} type="button" disabled={action.disabled||!action.run} onClick={action.run}>{contents}</button>}
+export function Button({action,kind='primary',icon,current}:{action:Action;kind?:'primary'|'outline'|'violet'|'quiet';icon?:string;current?:boolean}){const cls=`cv6-button cv6-${kind} min-h-[44px] sm:min-h-[40px]`;const contents=<>{icon&&<Icon name={icon}/>}<span>{action.label}</span></>;return action.href&&!action.disabled?<Link aria-label={icon==="bell"?action.label:undefined} aria-current={current?'page':undefined} className={cls} to={action.href} onClick={action.run}>{contents}</Link>:<button className={cls} type="button" disabled={action.disabled||!action.run} onClick={action.run}>{contents}</button>}
 
 export function Panel({children,className=''}:{children:ReactNode;className?:string}){return <section className={`cv6-panel ${className}`}>{children}</section>}
 
@@ -128,9 +128,11 @@ export function Diagram({kind}:{kind:DiagramKind}){
 
  case 'tree':body=<>{tree}{[12,18,25,36,46,56].map((h,i)=><rect key={i} x={47+i*19} y={126-h*.4} width="14" height={h*.4} rx="2" fill={i>2?'#C4B5FD':'#93C5FD'} stroke={i>2?violet:blue}/>)}</>;break;
 
+ case 'traces':body=<>{[0,1,2,3].map(i=><g key={i}><rect x={18+i*42} y="16" width="36" height="24" rx="4" fill={i===1||i===2?pale:'#fff'} stroke={i===1||i===2?blue:'#94a3b8'}/><text x={36+i*42} y="32" textAnchor="middle" fontSize="11" fontWeight="700" fill="#111827">{[4,7,2,9][i]}</text></g>)}<rect x="58" y="13" width="80" height="30" rx="6" fill="none" stroke={violet} strokeWidth="2" strokeDasharray="4 2"/><path d="M100 52L64 78M100 52l36 26" stroke={blue} strokeWidth="1.5"/>{[[100,56,'Σ=13'],[64,84,'L'],[136,84,'R']].map(([x,y,t],i)=><g key={i}><rect x={Number(x)-24} y={Number(y)} width="48" height="24" rx="5" fill={i===0?blue:'#F0E9FF'} stroke={i===0?blue:violet}/><text x={Number(x)} y={Number(y)+16} textAnchor="middle" fontSize="11" fontWeight="700" fill={i===0?'#fff':'#6D28D9'}>{t}</text></g>)}</>;break;
+
  case 'linear':body=<>{[0,1,2].map(i=><rect key={i} x="23" y={24+i*23} width="40" height="23" rx="3" fill={pale} stroke={blue}/>)}{arrow(67,58,105,58)}{[0,1,2].map(i=><rect key={i} x={111+i*23} y="46" width="23" height="24" rx="3" fill={pale} stroke={blue}/>)}</>;break;
 
- case 'pointer':body=<>{label(18,12,60,'int *p')}{label(15,61,48,'p')}{arrow(64,73,109,73)}<text x="151" y="53" fontSize="10" textAnchor="middle" fontWeight="600">Heap (Memory)</text>{label(111,61,72,'10',true)}<text x="146" y="99" fontSize="10" textAnchor="middle">0x7ffde3c0</text></>;break;
+ case 'pointer':body=<>{label(18,12,60,'int *p')}{label(15,61,48,'p')}{arrow(64,73,109,73)}<text x="151" y="53" fontSize="10" textAnchor="middle" fontWeight="600" fill="rgb(var(--color-on-surface))">Heap (Memory)</text>{label(111,61,72,'10',true)}<text x="146" y="99" fontSize="10" textAnchor="middle" fill="rgb(var(--color-on-surface-variant))">0x7ffde3c0</text></>;break;
 
  case 'sql':body=<>{[0,1].map(i=><g key={i} transform={`translate(${12+i*96},10)`}><rect width="80" height="53" rx="4" fill="white" stroke={i?violet:blue}/><rect width="80" height="19" rx="4" fill={i?violet:blue}/><text x="40" y="13" fontSize="10" textAnchor="middle" fill="white">{i?'marks':'students'}</text><text x="40" y="33" textAnchor="middle" fontSize="11">{i?'1  95':'1  Arul'}</text><text x="40" y="47" textAnchor="middle" fontSize="11">{i?'2  88':'2  Bala'}</text></g>)}<circle cx="79" cy="95" r="29" fill="#93C5FD" fillOpacity=".7" stroke={blue}/><circle cx="119" cy="95" r="29" fill="#C4B5FD" fillOpacity=".7" stroke={violet}/><text x="99" y="99" textAnchor="middle" fontSize="9" fontWeight="700" fill="#312E81">INNER JOIN</text></>;break;
 
@@ -219,8 +221,29 @@ function BinaryDemo({
   const frames = useMemo(() => binaryFrames(BINARY_VALUES, 23), []);
   const playback = usePlayback(frames.length);
   const frame = frames[playback.index];
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    const t = e.target;
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (t instanceof Element && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="dialog"]')) return;
+    if (document.querySelector('[role="dialog"]')) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      playback.seek(Math.min(frames.length - 1, playback.index + 1));
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      playback.seek(Math.max(0, playback.index - 1));
+    } else if (e.key === ' ' && !(t instanceof Element && t.closest('button, a, [role="button"], summary'))) {
+      e.preventDefault();
+      playback.toggle();
+    }
+  };
   return (
-    <Panel className={`cv6-binary ${introPhase === 'igniting' ? 'cv6-binary-igniting' : ''}`}>
+    <section
+      tabIndex={0}
+      aria-label="Interactive binary search stepper (use Left and Right arrows or Space)"
+      onKeyDown={handleKeyDown}
+      className={`cv6-panel cv6-binary ${introPhase === 'igniting' ? 'cv6-binary-igniting' : ''}`}
+    >
       <div className="cv6-binary-top">
         {pythonIcon ? <img src={pythonIcon} alt="" /> : <PythonMark />}
         <strong>binary_search.py</strong>
@@ -270,7 +293,7 @@ function BinaryDemo({
           <Playback model={playback} compact />
         </div>
       </div>
-    </Panel>
+    </section>
   );
 }
 
