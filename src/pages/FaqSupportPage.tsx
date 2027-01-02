@@ -128,11 +128,6 @@ export const FaqSupportPage: React.FC = () => {
           <h2 className="font-headline-md text-headline-md text-on-surface">
             {isFirebaseConfigured ? 'Contact Support' : 'Contact Support (Demo Form)'}
           </h2>
-          {!isFirebaseConfigured && !submitted && (
-            <div className="p-3 rounded-lg border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant">
-              <strong className="text-on-surface">Preview Mode:</strong> This demo form validates locally and does not send tickets to a server.
-            </div>
-          )}
           {error && (
             <div role="alert" className="p-3 rounded-lg bg-error-container text-on-error-container text-xs font-medium">
               {error}
@@ -149,7 +144,7 @@ export const FaqSupportPage: React.FC = () => {
               </div>
             )
           ) : (
-            <form onSubmit={handleSupportSubmit} className="space-y-4">
+            <form onSubmit={handleSupportSubmit} className="space-y-3">
               <div>
                 <label htmlFor="support-subject" className="block text-xs font-medium text-on-surface mb-1">
                   Subject
@@ -191,8 +186,8 @@ export const FaqSupportPage: React.FC = () => {
                     : 'Preview Support Request'}
                 </button>
                 {!isFirebaseConfigured && (
-                  <span className="text-[11px] text-on-surface-variant">
-                    Local demo only — validates inputs here without sending tickets to a server.
+                  <span className="text-xs text-on-surface-variant">
+                    Preview Mode — validates locally without sending tickets to a server.
                   </span>
                 )}
               </div>

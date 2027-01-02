@@ -65,7 +65,7 @@ export const SignUpPage: React.FC = () => {
 
           {!isFirebaseConfigured && (
             <div className="mb-4 p-3 rounded-lg bg-primary-fixed/50 border border-primary-fixed-dim text-xs text-on-primary-fixed">
-              <strong>Local Demo Sign-Up:</strong> Firebase is not configured. Submitting starts a local browser preview profile; no real account is created and passwords are never saved.
+              <strong>Demo Mode:</strong> Creates a local preview profile only — no real account is created and passwords are never stored.
             </div>
           )}
 
@@ -136,9 +136,9 @@ export const SignUpPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 px-4 bg-primary-container hover:bg-primary text-on-primary text-sm font-semibold rounded-lg shadow-sm transition-[transform,background-color,border-color,color,opacity] active:scale-[0.98] disabled:opacity-60"
+              className="w-full min-h-[44px] py-2.5 px-4 bg-primary-container hover:bg-primary text-on-primary text-sm font-semibold rounded-lg shadow-sm transition-[transform,background-color,border-color,color,opacity] active:scale-[0.98] disabled:opacity-60"
             >
-              {submitting ? 'Creating account...' : isFirebaseConfigured ? 'Create Account' : 'Start Demo Workspace'}
+              {submitting ? 'Creating account...' : isFirebaseConfigured ? 'Create Account' : 'Open Demo Workspace'}
             </button>
           </form>
         </div>
