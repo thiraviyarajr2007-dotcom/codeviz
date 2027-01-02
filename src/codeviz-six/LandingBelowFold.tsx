@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Button, CourseCard, Diagram, Footer, Heading, Panel } from './LandingShared';
+import { Button, CourseCard, Diagram, Footer, Heading } from './LandingShared';
 import { chrome } from './chrome';
 import type { Course, Lab } from './LandingShared';
 import { useAppState } from '../state/AppContext';
@@ -62,16 +62,33 @@ export function LandingBelowFold() {
           title={`${labs.length} interactive labs`}
           sub="Explore interactive visual labs, run code and build a deeper understanding."
         />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {labs.map((lab) => (
-            <Panel key={lab.title} className="cv6-lab min-w-0">
-              <Diagram kind={lab.diagram} />
-              <h3 className="line-clamp-2">{lab.title}</h3>
-              <div>
-                <span className="line-clamp-2">{lab.subtitle}</span>
-                <Button action={{ ...lab.action, label: `Open ${lab.title}` }} kind="quiet" icon="chevron" />
+            <Link
+              key={lab.title}
+              to={lab.action.href || '/visualize/bubble-sort'}
+              className="group flex flex-col justify-between rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 hover:border-primary/50 hover:shadow-sm transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 min-w-0 focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <div className="rounded-xl border border-outline-variant/60 bg-surface-container-low/70 px-3 py-4 flex items-center justify-center h-28 overflow-hidden">
+                <Diagram kind={lab.diagram} />
               </div>
-            </Panel>
+              <div className="pt-3.5 flex items-end justify-between gap-3">
+                <div className="min-w-0 space-y-1">
+                  <h3 className="text-[15px] font-semibold text-on-surface leading-snug line-clamp-1 group-hover:text-primary-ink transition-colors">
+                    {lab.title}
+                  </h3>
+                  <p className="text-xs text-on-surface-variant line-clamp-1">
+                    {lab.subtitle}
+                  </p>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-outline-variant/70 bg-surface-container-low text-on-surface-variant group-hover:bg-primary-container group-hover:text-on-primary group-hover:border-primary-container transition-colors shrink-0"
+                >
+                  <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </span>
+              </div>
+            </Link>
           ))}
         </div>
       </section>
