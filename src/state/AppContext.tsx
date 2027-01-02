@@ -103,13 +103,15 @@ export interface AppState {
 
 const STORAGE_KEY = 'codeviz_prototype_state_v1';
 
-const DEFAULT_STATE: AppState = {
+// Seeded "sample progress" used only when a visitor explicitly opts into the guided demo
+// (or when a Firebase account signs in). New guests always start from the clean GUEST_STATE.
+export const SAMPLE_DEMO_STATE: AppState = {
   user: {
     name: 'Aarav Sharma',
     email: 'aarav.sharma@codeviz.demo',
     handle: '@aarav_dev',
     role: 'student',
-    signedIn: !isFirebaseConfigured,
+    signedIn: false,
   },
   enrolledCourses: ['python', 'dsa', 'dsa-nonlinear', 'c-pointers', 'sql-postgresql'],
   completedLessons: [
@@ -309,18 +311,25 @@ interface AppContextValue {
   updateCoursePricingTier: (id: string, tier: CoursePricingItem['accessTier']) => void;
   importProgressData: (rawJson: string) => { ok: boolean; error?: string };
   startFreshDemo: () => void;
+  /** Opt in to the guided tour with seeded sample progress. Guest-only; no-op for accounts. */
+  loadSampleProgress: () => void;
   resetDemoState: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const EMPTY_ACCOUNT_STATE: AppState = {
-  ...DEFAULT_STATE,
+// Clean first-visit state: a guest with no progress, no notifications, no applications.
+// Feature flags / pricing tables ride along because admin screens read them.
+export const GUEST_STATE: AppState = {
+  ...SAMPLE_DEMO_STATE,
   user: { name: 'Guest', email: '', handle: '@guest', role: 'student', signedIn: false },
   enrolledCourses: [], completedLessons: [], completedProblems: [], verifiedProblems: [], activityDates: [], bookmarkedCourses: [], bookmarkedLessons: [], lessonNotes: {},
   arenaStats: { totalXp: 0, currentStreak: 0, bestStreak: 0, completedChallengeIds: [] },
   quizAnswers: {}, notifications: [], applications: [],
 };
+
+const DEFAULT_STATE: AppState = GUEST_STATE;
+const EMPTY_ACCOUNT_STATE: AppState = GUEST_STATE;
 
 function recordToday(dates: string[]): string[] {
   const today = new Date().toISOString().slice(0, 10);
@@ -886,6 +895,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   };
 
+  const loadSampleProgress = () => {
+    if (isFirebaseConfigured) return;
+    setState((prev) => ({ ...SAMPLE_DEMO_STATE, user: { ...SAMPLE_DEMO_STATE.user, name: prev.user.name === 'Guest' ? SAMPLE_DEMO_STATE.user.name : prev.user.name } }));
+  };
+
   const resetDemoState = () => {
     if (isFirebaseConfigured) return;
     setState(DEFAULT_STATE);
@@ -933,6 +947,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateCoursePricingTier,
         importProgressData,
         startFreshDemo,
+        loadSampleProgress,
         resetDemoState,
       }}
     >

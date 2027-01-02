@@ -1,0 +1,11 @@
+{
+  "vexp": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "cmd /d /c call \"hooks\\vexp-hint.cmd\"",
+        "timeout": 5
+      }
+    ]
+  }
+}

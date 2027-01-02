@@ -5,10 +5,11 @@ import { chrome, makeCourses } from '../codeviz-six/adapters';
 import { COURSES, getContinueLesson } from '../data/catalog';
 import { LEARNING_TRACKS, getTrackLessons } from '../data/learningTracks';
 import { useAppState } from '../state/AppContext';
+import { GuestDemoBanner } from '../components/GuestDemoBanner';
 
 export const AllCoursesPage: React.FC = () => {
-  const { state, toggleBookmarkCourse, isFirebaseConfigured, startFreshDemo } = useAppState();
-  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const { state, toggleBookmarkCourse, isFirebaseConfigured } = useAppState();
+  const [, setBannerDismissed] = useState(false);
   const [tourDismissed, setTourDismissed] = useState(() => localStorage.getItem('codeviz_courses_tour_v1') === '1');
   const dismissTour = () => {
     localStorage.setItem('codeviz_courses_tour_v1', '1');
@@ -24,31 +25,7 @@ export const AllCoursesPage: React.FC = () => {
   </li>)}</ul>;
   const demoBanner = (
     <div className="space-y-2.5 mb-3">
-      {!isFirebaseConfigured && !bannerDismissed && (
-        <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-1.5 rounded-full border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant">
-          <span>
-            <strong className="text-on-surface font-medium">Guest Demo Mode</strong> · {state.user.name}
-          </span>
-          <Link to="/visualize/bubble-sort" className="inline-flex items-center min-h-[40px] sm:min-h-[36px] font-semibold text-primary-ink hover:underline">
-            Try a 15s Live Trace →
-          </Link>
-          <button
-            type="button"
-            onClick={startFreshDemo}
-            className="cv-tactile inline-flex items-center min-h-[40px] sm:min-h-[36px] px-2.5 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface font-medium hover:bg-surface-container transition-colors"
-          >
-            Start Fresh (0%)
-          </button>
-          <button
-            type="button"
-            onClick={() => setBannerDismissed(true)}
-            aria-label="Dismiss demo notice"
-            className="cv-tactile inline-flex items-center justify-center min-h-[40px] min-w-[40px] sm:min-h-[36px] sm:min-w-[36px] text-on-surface-variant hover:text-on-surface px-1 leading-none"
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <GuestDemoBanner />
       {!tourDismissed && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl border border-primary/25 bg-primary-fixed/20 text-xs">
           <div className="space-y-1">
