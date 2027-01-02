@@ -242,6 +242,54 @@ export const ArenaPage: React.FC = () => {
                 </div>
               </div>
 
+              {/* Rank Tier & Pilot Leaderboard */}
+              {(() => {
+                const combinedXp = arenaStats.totalXp + state.completedLessons.length * 25 + state.verifiedProblems.length * 50;
+                const rankTier =
+                  combinedXp >= 1500 ? 'Grandmaster' :
+                  combinedXp >= 700 ? 'Platinum' :
+                  combinedXp >= 300 ? 'Gold' :
+                  combinedXp >= 100 ? 'Silver' : 'Bronze I';
+                const peers = [
+                  { name: `${state.user.name} (You)`, xp: combinedXp, tier: rankTier, isYou: true },
+                  { name: 'Kavya R.', xp: 840, tier: 'Platinum', isYou: false },
+                  { name: 'Rohan M.', xp: 520, tier: 'Gold', isYou: false },
+                  { name: 'Diya S.', xp: 240, tier: 'Silver', isYou: false },
+                ].sort((a, b) => b.xp - a.xp);
+                return (
+                  <div className="mt-5 rounded-xl border border-outline-variant bg-surface-container p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">leaderboard</span>
+                        <h2 className="text-sm font-bold text-on-surface">
+                          Pilot XP Leaderboard · <span className="text-primary">{rankTier}</span> ({combinedXp} XP)
+                        </h2>
+                      </div>
+                      {combinedXp === 0 && (
+                        <span className="text-xs text-on-surface-variant">
+                          Complete 1 lesson or Arena blitz to reach 100 XP
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                      {peers.map((p, idx) => (
+                        <div
+                          key={p.name}
+                          className={`rounded-lg border px-3 py-2 text-xs flex items-center justify-between ${
+                            p.isYou
+                              ? 'border-primary/40 bg-primary-fixed/20 text-on-surface font-semibold'
+                              : 'border-outline-variant bg-surface-container-lowest text-on-surface-variant'
+                          }`}
+                        >
+                          <span className="truncate">#{idx + 1} {p.name}</span>
+                          <span className="shrink-0 font-mono">{p.xp} XP</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* Mode Selector + Track Filter */}
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant pt-5">
                 <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Game Mode">
