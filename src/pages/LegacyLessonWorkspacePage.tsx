@@ -920,10 +920,10 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             ) : (
               <div className="space-y-4 w-full min-w-0">
                 {lesson.conceptOneSentence && (
-                  <div className="w-full min-w-0 p-4 rounded-xl bg-primary-fixed/35 border border-primary-fixed-dim">
-                    <div className="text-xs font-medium text-primary-ink mb-1">Core Concept</div>
-                    <p className="max-w-[65ch] w-full break-words text-sm font-medium text-on-primary-fixed">
-                      {lesson.conceptOneSentence}
+                  <div className="w-full min-w-0 border-l-4 border-primary pl-4 py-1.5 bg-primary-fixed/15 rounded-r-lg">
+                    <div className="text-xs font-semibold text-primary-ink mb-0.5">Core Concept</div>
+                    <p className="max-w-[65ch] w-full break-words text-[15px] font-medium text-on-surface leading-relaxed">
+                      <RichText text={lesson.conceptOneSentence} />
                     </p>
                   </div>
                 )}
@@ -948,7 +948,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 )}
 
                 {lesson.whyItMatters && (
-                  <details className="w-full min-w-0 p-3 rounded-lg bg-surface-container-low border border-outline-variant/70 text-xs">
+                  <details className="w-full min-w-0 pt-3 border-t border-outline-variant/60 text-xs">
                     <summary className="font-semibold text-on-surface cursor-pointer select-none">
                       Why It Matters
                     </summary>

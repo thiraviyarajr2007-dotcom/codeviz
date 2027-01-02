@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { useAppState } from '../state/AppContext';
 
+const OPEN_PILOT_FEEDBACK_EVENT = 'codeviz:open-pilot-feedback';
+
 export const SiteFooter: React.FC = () => {
   const { isFirebaseConfigured } = useAppState();
 
@@ -52,6 +54,15 @@ export const SiteFooter: React.FC = () => {
                   SQL &amp; PostgreSQL
                 </Link>
               </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PILOT_FEEDBACK_EVENT))}
+                  className="inline-flex items-center min-h-[40px] min-w-[44px] sm:min-h-[36px] sm:min-w-0 hover:text-primary-ink transition-colors text-left"
+                >
+                  Send Pilot Feedback
+                </button>
+              </li>
             </ul>
           </div>
 
@@ -78,6 +89,15 @@ export const SiteFooter: React.FC = () => {
                 <Link to="/internships" className="inline-flex items-center min-h-[40px] min-w-[44px] sm:min-h-[36px] sm:min-w-0 hover:text-primary-ink transition-colors">
                   Internships
                 </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PILOT_FEEDBACK_EVENT))}
+                  className="inline-flex items-center min-h-[40px] min-w-[44px] sm:min-h-[36px] sm:min-w-0 hover:text-primary-ink transition-colors text-left"
+                >
+                  Send Pilot Feedback
+                </button>
               </li>
             </ul>
           </div>
@@ -110,17 +130,36 @@ export const SiteFooter: React.FC = () => {
                   </Link>
                 </li>
               )}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PILOT_FEEDBACK_EVENT))}
+                  className="inline-flex items-center min-h-[40px] min-w-[44px] sm:min-h-[36px] sm:min-w-0 hover:text-primary-ink transition-colors text-left"
+                >
+                  Send Pilot Feedback
+                </button>
+              </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-10 pt-6 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-3 text-xs text-on-surface-variant">
           <span>© {new Date().getFullYear()} CodeViz</span>
-          {(isFirebaseConfigured || import.meta.env.DEV) && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-outline-variant bg-surface-container-low text-[11px] font-medium text-on-surface-variant">
-              {isFirebaseConfigured ? 'Account Session' : 'Local Demo Session'}
-            </span>
-          )}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PILOT_FEEDBACK_EVENT))}
+              className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1 rounded-lg border border-outline-variant bg-surface-container-low text-xs font-medium text-on-surface hover:border-primary/50 hover:text-primary-ink transition-colors"
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-[15px] text-primary">rate_review</span>
+              Pilot Feedback
+            </button>
+            {(isFirebaseConfigured || import.meta.env.DEV) && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-outline-variant bg-surface-container-low text-[11px] font-medium text-on-surface-variant">
+                {isFirebaseConfigured ? 'Account Session' : 'Local Demo Session'}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </footer>

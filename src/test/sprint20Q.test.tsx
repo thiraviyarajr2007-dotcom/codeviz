@@ -2,7 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ProblemFilterBar } from '../components/ProblemFilterBar';
-import { PilotFeedbackWidget } from '../components/PilotFeedbackWidget';
+import { PilotFeedbackWidget, OPEN_PILOT_FEEDBACK_EVENT } from '../components/PilotFeedbackWidget';
+import { AppProvider } from '../state/AppContext';
 
 describe('Sprint 20Q Regression Suite', () => {
   it('ProblemFilterBar renders difficulty/status filters and calls onReset', () => {
@@ -30,15 +31,18 @@ describe('Sprint 20Q Regression Suite', () => {
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 
-  it('PilotFeedbackWidget opens dialog on click', () => {
+  it('PilotFeedbackWidget opens dialog on event and targets nexciti.official@gmail.com', () => {
     render(
-      <MemoryRouter initialEntries={['/courses']}>
-        <PilotFeedbackWidget />
-      </MemoryRouter>
+      <AppProvider>
+        <MemoryRouter initialEntries={['/courses']}>
+          <PilotFeedbackWidget />
+        </MemoryRouter>
+      </AppProvider>
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Send pilot feedback' }));
+    fireEvent(window, new CustomEvent(OPEN_PILOT_FEEDBACK_EVENT));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('College Pilot Feedback')).toBeInTheDocument();
+    expect(screen.getByText('Pilot Feedback')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /nexciti\.official@gmail\.com/i })).toBeInTheDocument();
   });
 });
