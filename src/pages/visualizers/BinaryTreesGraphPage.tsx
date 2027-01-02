@@ -386,7 +386,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
                   setMode(m);
                   setStepIndex(0);
                 }}
-                className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold ${
+                className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold ${
                   mode === m ? 'bg-surface-container-lowest text-primary-ink shadow-sm' : 'text-on-surface-variant'
                 }`}
               >
@@ -440,7 +440,7 @@ export const BinaryTreesGraphPage: React.FC = () => {
               setPredictMode((p) => !p);
               setPredFeedback(null);
             }}
-            className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-lg border text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
+            className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-2.5 py-1 rounded-lg border text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
               predictMode
                 ? 'bg-secondary-container text-on-secondary border-secondary-container'
                 : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'

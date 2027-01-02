@@ -328,7 +328,7 @@ export const ComputedTracesPage: React.FC = () => {
               key={s.id}
               type="button"
               onClick={() => selectSim(s.id)}
-              className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+              className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
                 s.id === simId
                   ? 'bg-primary-container text-on-primary'
                   : 'border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low'
@@ -422,14 +422,14 @@ export const ComputedTracesPage: React.FC = () => {
             <div className="flex items-center gap-2">
               <button
                 type="submit"
-                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-semibold hover:bg-primary"
+                className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-semibold hover:bg-primary whitespace-nowrap"
               >
                 Apply Input
               </button>
               <button
                 type="button"
                 onClick={resetCustomInput}
-                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-semibold hover:bg-surface-container"
+                className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-semibold hover:bg-surface-container whitespace-nowrap"
               >
                 Reset Input
               </button>

@@ -482,7 +482,7 @@ export const CPointersPage: React.FC = () => {
             />
             <button
               type="submit"
-              className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold hover:bg-secondary-fixed-dim/70"
+              className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold hover:bg-secondary-fixed-dim/70 whitespace-nowrap"
             >
               Apply
             </button>
