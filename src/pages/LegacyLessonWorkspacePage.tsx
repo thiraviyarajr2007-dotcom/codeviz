@@ -1,15 +1,14 @@
 import { useScratchpad } from '../lib/useScratchpad';
 import { CodeEditor } from '../components/CodeEditor';
-import { GlossaryPanel } from '../components/GlossaryPanel';
-import { StudyGuideView } from '../components/StudyGuideView';
+import { WorkspaceDrawers } from '../components/WorkspaceDrawers';
 import { PythonCodeRunnerPanel } from '../components/PythonCodeRunnerPanel';
 import { SqlCodeRunnerPanel } from '../components/SqlCodeRunnerPanel';
 import { AiHintAssistant } from '../components/AiHintAssistant';
+import { RichText } from '../components/workspace/RichText';
 import { Icon } from '../codeviz-six/CodeVizViews';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { GlossaryTrackSlug } from '../data/glossary';
-import type { StudyGuideTrackSlug } from '../data/studyGuides';
 import { BrandLogo } from '../components/BrandLogo';
 import { EscapeFooter, ThemeIconButton } from '../components/ThemeToggle';
 import { TraceEngineViewer } from '../components/TraceEngineViewer';
@@ -71,6 +70,7 @@ interface LessonWorkspacePageProps {
 
 export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ forceMobile = false }) => {
   const { state, toggleLessonComplete, toggleProblemComplete, markProblemVerified, recordQuizAnswer, toggleBookmarkLesson, saveLessonNote, isFirebaseConfigured } = useAppState();
+  const [activeDrawer, setActiveDrawer] = useState<'glossary' | 'notes' | null>(null);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const courseParam = searchParams.get('course');
@@ -739,24 +739,26 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                   <p className="text-xs text-on-surface-variant">This lesson has a written walkthrough.</p>
                 )}
                 {detailTab === 'walkthrough' && Boolean(lesson.walkthroughSteps?.length) && (
-                  <ol ref={walkthroughRef} tabIndex={-1} className="cv-panel-swap list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-on-surface-variant p-3 rounded-lg bg-surface-container-low/60 border border-outline-variant/60">
+                  <ol ref={walkthroughRef} tabIndex={-1} className="cv-panel-swap list-decimal list-inside space-y-2 text-[15px] text-on-surface-variant p-4 rounded-lg bg-surface-container-low/60 border border-outline-variant/60">
                     {lesson.walkthroughSteps?.map((ws, i) => (
-                      <li key={i}>{ws}</li>
+                      <li key={i}><RichText text={ws} /></li>
                     ))}
                   </ol>
                 )}
 
                 {detailTab === 'mistake' && lesson.commonMistake && (
-                  <div className="cv-panel-swap p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
-                    <div className="grid grid-cols-1 gap-1.5 font-mono text-xs">
-                      <div className="p-2 rounded bg-error-container/50 text-on-error-container">
+                  <div className="cv-panel-swap p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 space-y-2.5">
+                    <div className="grid grid-cols-1 gap-1.5 font-mono text-[14px]">
+                      <div className="p-2.5 rounded bg-error-container/50 text-on-error-container">
                         <span className="font-bold">Avoid:</span> {lesson.commonMistake.wrongCode}
                       </div>
-                      <div className="p-2 rounded bg-emerald-50 text-emerald-900">
+                      <div className="p-2.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200">
                         <span className="font-bold">Use:</span> {lesson.commonMistake.fixedCode}
                       </div>
                     </div>
-                    <p className="text-xs text-amber-900">{lesson.commonMistake.explanation}</p>
+                    <p className="text-[15px] text-amber-900 dark:text-amber-200 leading-relaxed">
+                      <RichText text={lesson.commonMistake.explanation} />
+                    </p>
                   </div>
                 )}
 
@@ -936,7 +938,9 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                     <summary className="font-semibold text-on-surface cursor-pointer select-none">
                       Why It Matters
                     </summary>
-                    <p className="mt-2 max-w-[65ch] w-full break-words text-on-surface-variant leading-relaxed">{lesson.whyItMatters}</p>
+                    <p className="mt-2 max-w-[65ch] w-full break-words text-[15px] text-on-surface-variant leading-relaxed">
+                      <RichText text={lesson.whyItMatters} />
+                    </p>
                   </details>
                 )}
 
@@ -1192,39 +1196,43 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
           </section>
         </div>
 
-        {/* Plain-Language Glossary & Study Guide */}
-        <section className="space-y-3 pt-2" aria-label="Lesson study resources">
-          <details className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 depth-card">
-            <summary className="text-sm font-semibold text-on-surface cursor-pointer select-none">
-              Plain-language glossary ({course.category})
-            </summary>
-            <div className="pt-4">
-              <GlossaryPanel
-                initialTrack={course.slug as GlossaryTrackSlug}
-                onSelectLesson={(targetId) => {
-                  const target = COURSES.flatMap((c) => getOrderedCourseLessons(c)).find((l) => l.id === targetId);
-                  if (target?.route) navigate(target.route);
-                }}
-              />
-            </div>
-          </details>
-          <details className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 depth-card">
-            <summary className="text-sm font-semibold text-on-surface cursor-pointer select-none">
-              Track study guide
-            </summary>
-            <div className="pt-4">
-              <StudyGuideView
-                trackSlug={course.slug as StudyGuideTrackSlug}
-                onSelectLesson={(targetId) => {
-                  const target = COURSES.flatMap((c) => getOrderedCourseLessons(c)).find((l) => l.id === targetId);
-                  if (target?.route) navigate(target.route);
-                }}
-                onPrint={() => window.print()}
-              />
-            </div>
-          </details>
+        {/* Off-page Lesson Study Resources (Drawers & Study Guide Route) */}
+        <section className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-outline-variant" aria-label="Lesson study resources">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveDrawer('glossary')}
+              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">menu_book</span>
+              Lesson Glossary
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveDrawer('notes')}
+              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">edit_note</span>
+              My Study Notes
+            </button>
+            <Link
+              to={`/study-guide/${course.slug}`}
+              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-primary-ink hover:bg-surface-container-low"
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">article</span>
+              Track Study Guide →
+            </Link>
+          </div>
         </section>
       </main>
+      <WorkspaceDrawers
+        activeDrawer={activeDrawer}
+        onClose={() => setActiveDrawer(null)}
+        trackSlug={course.slug as GlossaryTrackSlug}
+        lessonTitle={lesson.title}
+        noteValue={state.lessonNotes?.[lesson.id] ?? ''}
+        onNoteChange={(val) => saveLessonNote(lesson.id, val)}
+      />
     </div>
   );
 };

@@ -47,6 +47,7 @@ function CommandPaletteHost() {
 
 const AllCoursesPage = lazy(() => import('./pages/AllCoursesPage').then((m) => ({ default: m.AllCoursesPage })));
 const CourseDetailsPage = lazy(() => import('./pages/CourseDetailsPage').then((m) => ({ default: m.CourseDetailsPage })));
+const StudyGuidePage = lazy(() => import('./pages/StudyGuidePage').then((m) => ({ default: m.StudyGuidePage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 const SignUpPage = lazy(() => import('./pages/SignUpPage').then((m) => ({ default: m.SignUpPage })));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
@@ -217,6 +218,7 @@ export const AppRoutes: React.FC = () => (
       <Route path="/workspace" element={<LessonWorkspacePage />} />
       <Route path="/workspace/mobile" element={<LessonWorkspacePage forceMobile />} />
       <Route path="/practice" element={<PracticeQuizPage />} />
+      <Route path="/study-guide/:slug" element={<StudyGuidePage />} />
       <Route path="/arena" element={<ArenaPage />} />
       <Route path="/visualize/bubble-sort" element={<BubbleSortPage />} />
       <Route path="/visualize/stack-queue-linked-list" element={<StackQueueLinkedListPage />} />
