@@ -8,8 +8,7 @@ import { useAppState } from '../state/AppContext';
 import { GuestDemoBanner } from '../components/GuestDemoBanner';
 
 export const AllCoursesPage: React.FC = () => {
-  const { state, toggleBookmarkCourse, isFirebaseConfigured } = useAppState();
-  const [, setBannerDismissed] = useState(false);
+  const { state, toggleBookmarkCourse } = useAppState();
   const [tourDismissed, setTourDismissed] = useState(() => localStorage.getItem('codeviz_courses_tour_v1') === '1');
   const dismissTour = () => {
     localStorage.setItem('codeviz_courses_tour_v1', '1');

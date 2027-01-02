@@ -1,12 +1,14 @@
 import { useScratchpad } from '../lib/useScratchpad';
 import { CodeEditor } from '../components/CodeEditor';
 import { WorkspaceDrawers } from '../components/WorkspaceDrawers';
+
+const LazyWorkspaceResourcesTab = lazy(() => import('../components/workspace/WorkspaceResourcesTab'));
 import { PythonCodeRunnerPanel } from '../components/PythonCodeRunnerPanel';
 import { SqlCodeRunnerPanel } from '../components/SqlCodeRunnerPanel';
 import { AiHintAssistant } from '../components/AiHintAssistant';
 import { RichText } from '../components/workspace/RichText';
 import { Icon } from '../codeviz-six/CodeVizViews';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { GlossaryTrackSlug } from '../data/glossary';
 import { BrandLogo } from '../components/BrandLogo';
@@ -71,6 +73,7 @@ interface LessonWorkspacePageProps {
 export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ forceMobile = false }) => {
   const { state, toggleLessonComplete, toggleProblemComplete, markProblemVerified, recordQuizAnswer, toggleBookmarkLesson, saveLessonNote, isFirebaseConfigured } = useAppState();
   const [activeDrawer, setActiveDrawer] = useState<'glossary' | 'notes' | null>(null);
+  const [workspaceMode, setWorkspaceMode] = useState<'learn' | 'check' | 'practice' | 'resources'>('learn');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const courseParam = searchParams.get('course');
@@ -488,50 +491,61 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
           </div>
         </div>
 
-        {/* Recommended Beginner Path + Workspace Focus Controls */}
+        {/* 4-Step Segmented Mode Switcher + Workspace Focus Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav
-            aria-label="Recommended learning path"
-            className="px-3.5 py-2 rounded-xl border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant"
+          <div
+            role="tablist"
+            aria-label="Lesson workspace modes"
+            className="flex items-center gap-1.5 p-1 rounded-xl border border-outline-variant bg-surface-container-low overflow-x-auto max-w-full"
           >
-            <details>
-              <summary className="cursor-pointer font-medium text-on-surface">Recommended path <span className="font-normal text-on-surface-variant">· Read → Step trace → Quick Check → Verify</span></summary>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-2">
-            <span>1. Read concept</span>
-            <span aria-hidden="true">→</span>
-            <span>2. Step trace</span>
-            <span aria-hidden="true">→</span>
-            <span className={savedCheck?.isCorrect ? 'font-semibold text-emerald-700 dark:text-emerald-300' : ''}>
-              3. Quick Check{savedCheck?.isCorrect ? ' ✓' : ''}
-            </span>
-            {activeProblem && (
-              <>
-                <span aria-hidden="true">→</span>
-                <span
-                  className={
-                    state.verifiedProblems.includes(activeProblem.id) || state.completedProblems.includes(activeProblem.id)
-                      ? 'font-semibold text-emerald-700 dark:text-emerald-300'
-                      : ''
+            {([
+              ['learn', '1. Learn & Trace'],
+              ['check', `2. Quick Check${savedCheck?.isCorrect ? ' ✓' : ''}`],
+              ['practice', `3. Practice${activeProblem && (state.verifiedProblems.includes(activeProblem.id) || state.completedProblems.includes(activeProblem.id)) ? ' ✓' : ''}`],
+              ['resources', '4. Resources'],
+            ] as const).map(([modeId, label]) => (
+              <button
+                key={modeId}
+                type="button"
+                role="tab"
+                aria-selected={workspaceMode === modeId}
+                onClick={() => {
+                  setWorkspaceMode(modeId);
+                  if (modeId === 'check') {
+                    setDetailTab('check');
+                    setMobileTab('explain');
+                  } else if (modeId === 'learn') {
+                    setDetailTab('walkthrough');
                   }
-                >
-                  4. Solve &amp; verify
-                  {state.verifiedProblems.includes(activeProblem.id) || state.completedProblems.includes(activeProblem.id) ? ' ✓' : ''}
-                </span>
-              </>
-            )}
-            <span aria-hidden="true">→</span>
-            <span className={isCompleted ? 'font-semibold text-emerald-700 dark:text-emerald-300' : ''}>
-              {activeProblem ? '5.' : '4.'} Mark complete{isCompleted ? ' ✓' : ''}
-            </span>
-              </div>
-            </details>
-          </nav>
+                }}
+                className={`min-h-[40px] sm:min-h-[36px] px-3.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                  workspaceMode === modeId
+                    ? 'bg-primary-container text-on-primary shadow-sm'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
 
           <WorkspaceViewPicker<WorkspacePane> label="Workspace pane" options={workspacePanes} value={mobileTab}
             onChange={setMobileTab} className={forceMobile ? 'block w-full' : 'md:hidden w-full'} />
           {!forceMobile && <WorkspaceViewPicker<WorkspaceFocus> label="Workspace focus" options={workspaceFocusModes}
             value={focus} onChange={setFocus} className="hidden md:block shrink-0" />}
         </div>
+
+        {workspaceMode === 'resources' && (
+          <Suspense fallback={<div className="p-6 text-sm text-on-surface-variant">Loading course resources...</div>}>
+            <LazyWorkspaceResourcesTab
+              courseSlug={course.slug}
+              onSelectLesson={(targetId) => {
+                const target = COURSES.flatMap((c) => getOrderedCourseLessons(c)).find((l) => l.id === targetId);
+                if (target?.route) navigate(target.route);
+              }}
+            />
+          </Suspense>
+        )}
 
         {/* Binary Search Stepper Bar */}
         {isBinarySearchLesson && (
