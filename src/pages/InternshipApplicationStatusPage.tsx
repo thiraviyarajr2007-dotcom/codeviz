@@ -60,9 +60,9 @@ export const InternshipApplicationStatusPage: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-5 py-4 text-xs text-on-surface-variant">{app.track}</td>
-                    <td className="px-5 py-4 text-xs font-mono text-on-surface-variant">{app.appliedDate}</td>
+                    <td className="px-5 py-4 text-xs font-mono text-on-surface-variant whitespace-nowrap">{app.appliedDate}</td>
                     <td className="px-5 py-4">
-                      <span className={`px-2.5 py-1 rounded-full border text-xs font-semibold ${statusBadge(app.status)}`}>
+                      <span className={`inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-full border text-xs font-semibold ${statusBadge(app.status)}`}>
                         {app.status}
                       </span>
                     </td>

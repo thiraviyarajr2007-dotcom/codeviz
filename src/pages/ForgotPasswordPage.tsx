@@ -98,17 +98,26 @@ export const ForgotPasswordPage: React.FC = () => {
                   className="w-full px-3 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
-              <button
-                type="submit"
-                disabled={submitting || !isFirebaseConfigured}
-                className="w-full py-2.5 px-4 bg-primary-container hover:bg-primary text-on-primary text-sm font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {submitting
-                  ? 'Sending...'
-                  : isFirebaseConfigured
-                  ? 'Send Reset Email'
-                  : 'Password recovery not available in demo'}
-              </button>
+              {isFirebaseConfigured ? (
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full min-h-[44px] py-2.5 px-4 bg-primary-container hover:bg-primary text-on-primary text-sm font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {submitting ? 'Sending...' : 'Send Reset Email'}
+                </button>
+              ) : (
+                <div
+                  role="status"
+                  className="p-3 rounded-lg border border-outline-variant bg-surface-container-low text-xs font-medium text-on-surface-variant text-center"
+                >
+                  Password recovery is not available in Local Demo mode. Return to{' '}
+                  <Link to="/login" className="font-semibold text-primary-ink hover:underline">
+                    Log in
+                  </Link>{' '}
+                  to continue.
+                </div>
+              )}
             </form>
           )}
         </div>

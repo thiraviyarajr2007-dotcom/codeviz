@@ -52,4 +52,10 @@
     white-space: pre-wrap !important;
     overflow-wrap: anywhere !important;
   }
+
+  footer,
+  form,
+  .depth-card {
+    break-inside: avoid;
+  }
 }

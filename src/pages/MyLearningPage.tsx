@@ -40,7 +40,7 @@ export const MyLearningPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setTab('enrolled')}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+            className={`min-h-[40px] sm:min-h-[36px] px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
               tab === 'enrolled'
                 ? 'bg-primary-fixed text-primary-ink'
                 : 'text-on-surface-variant hover:bg-surface-container-low'
@@ -51,13 +51,13 @@ export const MyLearningPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setTab('bookmarked')}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+            className={`min-h-[40px] sm:min-h-[36px] px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
               tab === 'bookmarked'
                 ? 'bg-secondary-fixed text-secondary-ink'
                 : 'text-on-surface-variant hover:bg-surface-container-low'
             }`}
           >
-            Bookmarked ({state.bookmarkedCourses.length})
+            Bookmarked ({COURSES.filter((c) => state.bookmarkedCourses.includes(c.slug)).length})
           </button>
         </div>
 
