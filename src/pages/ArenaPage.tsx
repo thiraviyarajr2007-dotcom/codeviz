@@ -202,11 +202,11 @@ export const ArenaPage: React.FC = () => {
             <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 sm:p-8">
               <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                 <div className="max-w-2xl">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                     <span className="material-symbols-outlined text-[14px]" aria-hidden="true">sports_esports</span>
                     CodeViz Arena · Season 01
                   </div>
-                  <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-on-surface sm:text-4xl">
+                  <h1 className="mt-3 text-3xl font-semibold tracking-tight text-on-surface sm:text-4xl">
                     Solve real technical missions, not textbook MCQs
                   </h1>
                   <p className="mt-2 text-sm text-on-surface-variant sm:text-base">
@@ -219,7 +219,7 @@ export const ArenaPage: React.FC = () => {
                     <div className="flex items-center gap-1 text-xs text-on-surface-variant">
                       <span className="material-symbols-outlined text-[15px] text-amber-500" aria-hidden="true">local_fire_department</span> Streak
                     </div>
-                    <div className="mt-1 text-2xl font-extrabold text-on-surface">
+                    <div className="mt-1 text-2xl font-semibold tabular-nums text-on-surface">
                       {String(arenaStats.currentStreak).padStart(2, '0')}
                     </div>
                   </div>
@@ -227,7 +227,7 @@ export const ArenaPage: React.FC = () => {
                     <div className="flex items-center gap-1 text-xs text-on-surface-variant">
                       <span className="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">emoji_events</span> Arena XP
                     </div>
-                    <div className="mt-1 text-2xl font-extrabold text-on-surface">
+                    <div className="mt-1 text-2xl font-semibold tabular-nums text-on-surface">
                       {arenaStats.totalXp.toLocaleString()}
                     </div>
                   </div>
@@ -235,7 +235,7 @@ export const ArenaPage: React.FC = () => {
                     <div className="flex items-center gap-1 text-xs text-on-surface-variant">
                       <span className="material-symbols-outlined text-[15px] text-emerald-500" aria-hidden="true">verified_user</span> Cleared
                     </div>
-                    <div className="mt-1 text-2xl font-extrabold text-on-surface">
+                    <div className="mt-1 text-2xl font-semibold tabular-nums text-on-surface">
                       {arenaStats.completedChallengeIds.length}/{ARENA_CHALLENGES.length}
                     </div>
                   </div>
