@@ -268,7 +268,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
               </Link>
               <Link
                 to="/dashboard"
-                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+                className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
               >
                 Dashboard
               </Link>
@@ -464,7 +464,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             {prevLesson ? (
               <Link
                 to={`/workspace?course=${course.slug}&lesson=${prevLesson.id}`}
-                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+                className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
               >
                 ← Prev Lesson
               </Link>
@@ -476,7 +476,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
             {nextLesson ? (
               <Link
                 to={`/workspace?course=${course.slug}&lesson=${nextLesson.id}`}
-                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+                className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
               >
                 Next Lesson →
               </Link>
@@ -831,7 +831,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                             setQcChoice(null);
                             setQcChecked(false);
                           }}
-                          className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
+                          className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-container-low"
                         >
                           Try Again
                         </button>
@@ -997,7 +997,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                           aria-pressed={idx === activeProbIdx}
                           type="button"
                           onClick={() => setActiveProbIdx(idx)}
-                          className={`cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                          className={`cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold border ${
                             idx === activeProbIdx
                               ? 'bg-primary-container text-on-primary border-primary-container'
                               : 'bg-surface-container-low border-outline-variant text-on-surface-variant'
@@ -1067,7 +1067,7 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                       <button
                         type="button"
                         onClick={pad.reset}
-                        className="cv-tactile inline-flex items-center min-h-[36px] px-2.5 py-1 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
+                        className="cv-tactile inline-flex items-center min-h-[40px] sm:min-h-[36px] px-2.5 py-1 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
                       >
                         Reset to Starter Code
                       </button>
@@ -1116,21 +1116,21 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                         <button
                           type="button"
                           onClick={() => setShowHint((v) => !v)}
-                          className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold hover:bg-surface-container-low"
+                          className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold hover:bg-surface-container-low"
                         >
                           {showHint ? 'Hide Hints' : 'Show Hints'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowWalkthrough((v) => !v)}
-                          className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold hover:bg-surface-container-low"
+                          className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold hover:bg-surface-container-low"
                         >
                           {showWalkthrough ? 'Hide guided walkthrough' : 'Show guided walkthrough'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowSolution((v) => !v)}
-                          className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold"
+                          className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant text-xs font-semibold"
                         >
                           {showSolution ? 'Hide Reference Solution' : 'Reveal Reference Solution'}
                         </button>

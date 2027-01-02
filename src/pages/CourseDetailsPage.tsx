@@ -57,11 +57,11 @@ export const CourseDetailsPage: React.FC = () => {
         <strong className="text-on-surface">Section Milestones:</strong> {completedSections}/{sections.length} completed
       </span>
       <div className="flex items-center gap-3">
-        <Link to="/courses/dsa" className="cv-tactile inline-flex items-center min-h-[36px] font-semibold text-primary-ink hover:underline">
+        <Link to="/courses/dsa" className="cv-tactile inline-flex items-center min-h-[40px] sm:min-h-[36px] font-semibold text-primary-ink hover:underline">
           Next Track: Linear DSA →
         </Link>
         {!isFirebaseConfigured && (
-          <Link to="/profile" className="cv-tactile inline-flex items-center min-h-[36px] font-semibold text-on-surface-variant hover:text-on-surface hover:underline">
+          <Link to="/profile" className="cv-tactile inline-flex items-center min-h-[40px] sm:min-h-[36px] font-semibold text-on-surface-variant hover:text-on-surface hover:underline">
             Profile &amp; Backup
           </Link>
         )}

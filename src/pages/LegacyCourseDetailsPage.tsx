@@ -159,7 +159,7 @@ export const LegacyCourseDetailsPage: React.FC = () => {
                     ) : (
                       <Link
                         to={lesson.route || `/workspace?course=${course.slug}&lesson=${lesson.id}`}
-                        className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold hover:bg-primary-fixed-dim/60 transition-colors"
+                        className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold hover:bg-primary-fixed-dim/60 transition-colors"
                       >
                         Open
                       </Link>
@@ -184,7 +184,7 @@ export const LegacyCourseDetailsPage: React.FC = () => {
             <span>
               <strong className="text-on-surface">Guest Demo Mode:</strong> Exploring as {state.user.name} — progress saves locally in this browser.
             </span>
-            <Link to="/profile" className="cv-tactile inline-flex items-center min-h-[36px] font-semibold text-primary-ink hover:underline">
+            <Link to="/profile" className="cv-tactile inline-flex items-center min-h-[40px] sm:min-h-[36px] font-semibold text-primary-ink hover:underline">
               Profile &amp; Backup →
             </Link>
           </div>
@@ -290,7 +290,7 @@ export const LegacyCourseDetailsPage: React.FC = () => {
             <h2 className="font-headline-md text-headline-md text-on-surface">Curriculum &amp; Visual Labs</h2>
             <Link
               to={`/practice?course=${course.slug}`}
-              className="cv-tactile inline-flex items-center min-h-[36px] text-sm font-semibold text-primary-ink hover:underline"
+              className="cv-tactile inline-flex items-center min-h-[40px] sm:min-h-[36px] text-sm font-semibold text-primary-ink hover:underline"
             >
               Course Practice Quiz →
             </Link>
