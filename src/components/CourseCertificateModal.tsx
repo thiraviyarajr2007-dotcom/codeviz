@@ -115,7 +115,7 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
         </div>
 
         <div className="rounded-xl border-2 border-primary bg-surface-container-low p-6 sm:p-8 text-center space-y-3">
-          <div className="text-xs font-bold uppercase tracking-widest text-primary-ink">
+          <div className="text-xs font-semibold text-primary-ink">
             CodeViz Learning Platform
           </div>
           <h2 id="certificate-modal-title" className="text-2xl sm:text-3xl font-bold text-on-surface">
