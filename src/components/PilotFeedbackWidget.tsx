@@ -69,7 +69,7 @@ export const PilotFeedbackWidget: React.FC = () => {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Send pilot feedback"
-        className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-full border border-outline-variant bg-surface-container-lowest/95 backdrop-blur text-xs font-semibold text-on-surface shadow-md hover:bg-surface-container-low transition-colors print:hidden"
+        className="fixed bottom-20 sm:bottom-4 right-4 z-40 inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-full border border-outline-variant bg-surface-container-lowest/95 backdrop-blur text-xs font-semibold text-on-surface shadow-md hover:bg-surface-container-low transition-colors print:hidden"
       >
         <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-primary">
           rate_review

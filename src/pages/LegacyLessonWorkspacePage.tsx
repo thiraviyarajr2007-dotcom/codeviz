@@ -1176,17 +1176,10 @@ export const LegacyLessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({ 
                 >
                   Course Syllabus
                 </Link>
-                {!forceMobile ? (
-                  <Link
-                    to={`/workspace/mobile?course=${course.slug}&lesson=${lesson.id}`}
-                    className="cv-tactile inline-flex items-center min-h-[36px] px-3.5 py-2 rounded-lg bg-surface-container-low text-xs font-medium text-on-surface-variant hover:text-on-surface"
-                  >
-                    Mobile View
-                  </Link>
-                ) : (
+                {forceMobile && (
                   <Link
                     to={`/workspace?course=${course.slug}&lesson=${lesson.id}`}
-                    className="cv-tactile inline-flex items-center min-h-[36px] px-3.5 py-2 rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold hover:bg-primary-fixed-dim/60"
+                    className="cv-tactile inline-flex items-center min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-lg bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold hover:bg-primary-fixed-dim/60"
                   >
                     Desktop View
                   </Link>
