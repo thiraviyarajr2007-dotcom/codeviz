@@ -176,7 +176,7 @@ export const StudentProfileProgressPage: React.FC = () => {
             <p className="text-xs text-on-surface-variant mt-1">
               {state.completedProblems.length} total practiced · {state.applications.length} demo apps
             </p>
-            <Link to="/internships/applications" className="cv-tactile inline-flex items-center min-h-[36px] text-xs text-primary-ink font-semibold hover:underline mt-1">
+            <Link to="/internships/applications" className="cv-tactile inline-flex items-center min-h-[40px] sm:min-h-[36px] text-xs text-primary-ink font-semibold hover:underline mt-1">
               View Application Status →
             </Link>
           </div>

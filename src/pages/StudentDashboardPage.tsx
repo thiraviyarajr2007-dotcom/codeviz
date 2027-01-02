@@ -104,7 +104,7 @@ export const StudentDashboardPage: React.FC = () => {
               </button>
               <Link
                 to={`/workspace?course=${challenge.courseSlug}&lesson=${challenge.lessonId}`}
-                className="cv-tactile inline-flex items-center justify-center min-h-[36px] px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
+                className="cv-tactile inline-flex items-center justify-center min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary"
               >
                 Solve Now →
               </Link>
