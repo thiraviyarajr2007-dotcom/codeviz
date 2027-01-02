@@ -6,7 +6,7 @@ import { COURSES, formatMinutes, getContinueLesson } from '../data/catalog';
 import { useAppState } from '../state/AppContext';
 import { LegacyCourseDetailsPage } from './LegacyCourseDetailsPage';
 
-const diagrams: DiagramKind[] = ['python','decision','python','search','function','errors','tree','sort'];
+const diagrams: DiagramKind[] = ['python','decision','python','search','function','errors','tree','sort','python','decision','search'];
 
 export const CourseDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();

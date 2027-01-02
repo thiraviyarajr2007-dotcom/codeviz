@@ -146,7 +146,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
       <a className="cv6-skip-link" href="#main-content">Skip to content</a>
       {/* Top Bar */}
       <header className="sticky top-0 z-30 glass-chrome border-b border-outline-variant/60">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 min-h-14 py-1.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <BrandLogo to="/dashboard" size="sm" />
             <span className="text-outline-variant hidden sm:inline">/</span>
@@ -163,7 +163,7 @@ export const VisualizerShell: React.FC<VisualizerShellProps> = ({
                 location.pathname
               }
               onChange={(e) => navigate(e.target.value)}
-              className="hidden sm:block min-h-[36px] rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface py-1.5 pl-2.5 pr-8 w-[17rem]"
+              className="hidden sm:block min-h-[36px] rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface py-1.5 pl-2.5 pr-8 w-44 md:w-56 lg:w-[17rem] max-w-full"
             >
               {VISUALIZER_LINKS.map((v) => (
                 <option key={v.path} value={v.path}>
